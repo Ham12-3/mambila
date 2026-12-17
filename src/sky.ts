@@ -70,6 +70,9 @@ export interface Sky {
   resize(): void;
   /** Each cascade's shadow-camera frustum this frame (cascade 0 nearest); empty before attach. */
   shadowFrusta(): THREE.Frustum[];
+  /** Sky colour in a world direction (TSL), for water reflections. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  skyColour(dir: any): any;
 }
 
 export function setupSky(
@@ -110,6 +113,7 @@ export function setupSky(
 
   return {
     sun,
+    skyColour: air.skyColour,
     attach(camera, renderer) {
       node._init({ camera, renderer });
       node.lights.forEach((lw: THREE.DirectionalLight, i: number) => lw.shadow.camera.layers.set(1 + i));

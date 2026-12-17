@@ -71,17 +71,17 @@
     },
     {
       "name": "stream-gully",
-      "note": "In a thin strip of stream forest in the open grassland.",
+      "note": "On the bank of a traced stream in a thin strip of stream forest in the open grassland, looking downstream (east).",
       "lonlat": [
-        11.07738,
-        7.11814
+        11.0772,
+        7.11896
       ],
-      "x_m": 8560.0,
-      "z_m": 2440.0,
-      "ground_altitude_m": 1483.6,
+      "x_m": 8540.0,
+      "z_m": 2349.0,
+      "ground_altitude_m": 1478.0,
       "height_above_ground_m": 1.7,
-      "yaw_deg": 0,
-      "pitch_deg": -4,
+      "yaw_deg": 100,
+      "pitch_deg": -10,
       "fov_deg": 70,
       "reference_photo": "reference/photos/05-streams-gullies/PUT-PHOTO-HERE.jpg"
     },

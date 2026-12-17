@@ -45,7 +45,9 @@ export function createTerrainMesh(
   const skirt: N = attribute("skirt", "float");
   const local: N = attribute("position", "vec3"); // (u, 0, v) in [0, 1]
   const cell: N = node.z.div(NODE_GRID);
-  const xz: N = clamp(node.xy.add(local.xz.mul(node.z)), vec2(0, 0), vec2(extent.x, extent.y));
+  // Vertices sit on data-cell centres (half a cell in from the corners), so the drawn ground passes through
+  // each cell's own height: a one-cell-wide stream channel is not averaged away with its banks.
+  const xz: N = clamp(node.xy.add(local.xz.mul(node.z)).add(mpp / 2), vec2(0, 0), vec2(extent.x, extent.y));
 
   const hc = heights.sample(xz);
   const w = heights.nearWeight(xz, hc.x);

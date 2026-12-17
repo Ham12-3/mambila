@@ -13,6 +13,7 @@ import { createHeightField } from "./heightField";
 import { readParams } from "./params";
 import { createRenderer } from "./renderer";
 import { setupSky, sunPosition } from "./sky";
+import { createStreamMeshes, traceStreams } from "./streams";
 import { createSunHorizon } from "./sunHorizon";
 import { loadTerrainData } from "./terrainData";
 import { loadTerrainInfo } from "./terrainInfo";
@@ -50,6 +51,9 @@ async function main(): Promise<void> {
   satellite.anisotropy = 16;
 
   const scene = new THREE.Scene();
+  // Streams first: they lower the ground along each stream, and everything below reads the ground.
+  const streams = traceStreams(terrain);
+  console.info(`[streams] ${streams.runs.length} runs, ${streams.lengthKm.toFixed(0)} km of water, traced in ${streams.ms.toFixed(0)} ms; water under the ground at ${(streams.hidden * 100).toFixed(1)}% of points`);
   const ground = await loadGroundMaterials(terrain);
   const heights = createHeightField(terrain);
   const terrainMesh = createTerrainMesh(terrain, heights, satellite, ground, params.trees);
@@ -82,6 +86,8 @@ async function main(): Promise<void> {
   const haze = params.haze && (params.view ? findView(params.view).haze !== false : true);
   const horizon = createSunHorizon(terrain, sunPosition(params.time, params.season).direction);
   const sky = setupSky(scene, params.time, params.season, info.min_height_m, horizon, haze);
+  const streamMeshes = createStreamMeshes(streams, terrain, heights, sky);
+  scene.add(streamMeshes.group);
   console.info(`[sun] ${sky.sun.elevation.toFixed(1)}° up, azimuth ${sky.sun.azimuth.toFixed(0)}° (${params.season} season, ${params.time} h); land shadows ${horizon.ms.toFixed(0)} ms`);
 
   const aspect = window.innerWidth / window.innerHeight;
@@ -150,9 +156,10 @@ async function main(): Promise<void> {
   renderer.setAnimationLoop((time) => {
     timer.update(time);
     controls?.update(Math.min(timer.getDelta(), 0.1));
-    if (import.meta.env.DEV) { window.__CAMERA__ = camera; window.__SCENE__ = scene; window.__GROUND__ = terrain.groundAt; (window as unknown as { __RENDERER_OBJ__: unknown }).__RENDERER_OBJ__ = renderer; }
+    if (import.meta.env.DEV) { window.__CAMERA__ = camera; window.__SCENE__ = scene; window.__GROUND__ = terrain.groundAt; (window as unknown as { __RENDERER_OBJ__: unknown; __STREAMS__: unknown }).__RENDERER_OBJ__ = renderer; (window as unknown as { __STREAMS__: unknown }).__STREAMS__ = streams; }
     terrainMesh.update(camera);
     grass.update(camera);
+    streamMeshes.update(camera);
     sky.update(camera);
     forest?.update(camera, sky.shadowFrusta());
     if (controls) wind.time.value = timer.getElapsed(); // frozen in ?view captures

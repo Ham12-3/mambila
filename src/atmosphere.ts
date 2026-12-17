@@ -44,6 +44,8 @@ export interface Atmosphere {
   background: N;
   /** Haze for scene.fogNode. */
   fog: N;
+  /** Sky colour (no sun disc) seen from the camera in a world direction, for reflections. */
+  skyColour(dir: N): N;
 }
 
 /**
@@ -130,7 +132,8 @@ export function createAtmosphere(minAltitude: number, sunDir: THREE.Vector3, dus
   const haze: N = varying(vec4(hazeRay.L.div(max(factor, 1e-4)), factor), "vHaze");
   const fogNode: N = fog(haze.xyz, haze.w);
 
-  return { sun, skyAmbient, groundAmbient, background, fog: fogNode };
+  const skyColour = (dir: N): N => along(cameraPosition.y, normalize(vec3(dir.x, max(dir.y, 0.02), dir.z)), float(SKY_RAY_M)).L;
+  return { sun, skyAmbient, groundAmbient, background, fog: fogNode, skyColour };
 }
 
 /** Sun transmittance from space to the plateau (Kasten-Young air mass, the same for air and dust). */

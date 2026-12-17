@@ -185,6 +185,7 @@ export function createForest(
             kind = CARAPA; height = Math.min(height + 2, 28);
           }
         }
+        if (bilinear(data.wet, x, z) > 0.6) continue; // stream banks (streams.ts)
         const y = data.groundAt(x, z);
         lists[kind].push(x, z, height, crownColourAt(x, z));
         ys[kind].push(y);
@@ -217,6 +218,7 @@ export function createForest(
         else if (r < 0.65) { k = 2; size = 4 + rnd() * 7; } // log (length)
         else continue;
         if (k >= under.length) continue;
+        if (bilinear(data.wet, x, z) > (k === 1 ? 0.85 : 0.6)) continue; // ferns may stand on stream banks
         lists[k].push(x, z, size, crownColourAt(x, z));
         ys[k].push(data.groundAt(x, z));
       }

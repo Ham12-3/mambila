@@ -13,6 +13,8 @@ export interface TerrainData {
   ground: Float32Array;
   /** Land-cover class per pixel (data/landcover/landcover.json: 10 forest, 30 grass, ...). Row 0 = north. */
   classes: Uint8Array;
+  /** 0..1 per cell: wet stream banks (filled by streams.ts; 0 elsewhere). */
+  wet: Float32Array;
   /** Bilinear lookups, clamped to the edge of the data. */
   rawAt(x: number, z: number): number;
   groundAt(x: number, z: number): number;
@@ -59,7 +61,7 @@ export async function loadTerrainData(info: TerrainInfo): Promise<TerrainData> {
   };
 
   return {
-    info, raw, ground, classes,
+    info, raw, ground, classes, wet: new Float32Array(n),
     rawAt: (x, z) => sample(raw, x, z),
     groundAt: (x, z) => sample(ground, x, z),
     surfaceAt(x, z, cam) {

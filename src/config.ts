@@ -146,3 +146,23 @@ export const CELTIS_LEAF_OWN_COLOUR = 0.15;
 export const CROTON_LODS_M: [number, number, number] = [30, 70, 150];
 /** How much Croton leaves keep their own (pale grey-green) colour rather than the satellite colour. */
 export const CROTON_LEAF_OWN_COLOUR = 0.2;
+
+/**
+ * Streams (phase 7, streams.ts): traced from the ground heights by flow accumulation. GUESSES (no stream photos
+ * yet): water shows in forest from STREAM_MIN_AREA_KM2 of catchment, in open grass only from
+ * STREAM_OPEN_AREA_KM2 (the small grass channels are dry in December).
+ */
+export const STREAM_MIN_AREA_KM2 = 0.3;
+export const STREAM_OPEN_AREA_KM2 = 3;
+/** Blurred forest cover (0..1) that counts as "in forest" for the rule above. */
+export const STREAM_FOREST_COVER = 0.3;
+/** Water surface below the ground line along the stream. */
+export const STREAM_BANK_DEPTH_M = 0.5;
+/** The channel is never cut deeper than this into the data (CLAUDE.md rule 1: detail under 2 m). */
+export const STREAM_MAX_CARVE_M = 2;
+/** Water is drawn out to this distance (inside FOREST_NEAR_M, where the drawn ground is the carved one). */
+export const STREAM_VISIBLE_M = 1300;
+/** Bank rocks are drawn out to this distance. */
+export const STREAM_ROCKS_M = 200;
+/** Ripple drift, m/s. */
+export const STREAM_FLOW_SPEED = 0.4;

@@ -79,6 +79,13 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
   }));
 
   const weights = buildWeights(data);
+  // Wet stream banks (data.wet from streams.ts), one byte per cell, read without a sampler.
+  const wetPx = new Uint8Array(data.wet.length);
+  for (let i = 0; i < wetPx.length; i++) wetPx[i] = Math.round(data.wet[i] * 255);
+  const wetTex = new THREE.DataTexture(wetPx, data.info.width_px, data.info.height_px, THREE.RedFormat, THREE.UnsignedByteType);
+  wetTex.minFilter = wetTex.magFilter = THREE.NearestFilter;
+  wetTex.generateMipmaps = false;
+  wetTex.needsUpdate = true;
   const nbr = await loader.loadAsync(`${import.meta.env.BASE_URL}data/satellite/nbr.png`);
   nbr.colorSpace = THREE.NoColorSpace;
   nbr.flipY = false; // row 0 is north, which is z = 0
@@ -165,7 +172,10 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
 
       // Normal map: image right = +x (east), image up = +z (south), as the textures are laid flat.
       const bump: N = blend(true).mul(GROUND_NORMAL_STRENGTH);
-      const lit: N = blend(false);
+      // Wet banks: darker, cooler mud (GUESS: no stream photos yet).
+      const wet: N = grid(wetTex, xz.div(vec2(width_m, height_m))).r;
+      const base: N = blend(false).toVar();
+      const lit: N = mix(base, base.mul(vec3(0.42, 0.4, 0.36)), wet.mul(0.85));
       return { color: lit, normal: normalize(geoNormal.add(vec3(bump.x, 0, bump.y))) };
     },
   };

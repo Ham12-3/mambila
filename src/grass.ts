@@ -67,7 +67,8 @@ export function createGrass(
     const dist: N = vec3(p.x, baseY, p.y).sub(cameraPosition).length();
     const uvMap: N = p.div(extent);
 
-    const grassDensity: N = texture(density, uvMap).level(float(0)).r;
+    const densityWet: N = texture(density, uvMap).level(float(0));
+    const grassDensity: N = densityWet.r.mul(float(1).sub(smoothstep(0.4, 0.5, densityWet.g)));
     const clump: N = texture(noise, p.div(13)).level(float(0)).r.mul(0.65)
       .add(texture(noise, p.div(4.3)).level(float(0)).r.mul(0.35));
     const patchy: N = smoothstep(0.35, 0.6, clump);
@@ -215,7 +216,13 @@ function buildTussock(o: { blades: number; segments: number; width: number; seed
 function buildDensity(data: TerrainData): THREE.DataTexture {
   const { width_px: W, height_px: H } = data.info;
   const px = new Uint8Array(W * H * 4);
-  for (let i = 0; i < W * H; i++) px[i * 4] = Math.round((CLASS_DENSITY[data.classes[i]] ?? 0) * 255);
+  // No grass on wet stream banks (data.wet, from streams.ts).
+  // G holds the wet value itself: a stream is narrower than one 10 m cell, so the shader also drops tussocks
+  // where the filtered wet value is high (the water and about 2 m of bare bank either side).
+  for (let i = 0; i < W * H; i++) {
+    px[i * 4] = Math.round((CLASS_DENSITY[data.classes[i]] ?? 0) * (1 - smoothWet(data.wet[i])) * 255);
+    px[i * 4 + 1] = Math.round(data.wet[i] * 255);
+  }
   const tex = new THREE.DataTexture(px, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.colorSpace = THREE.NoColorSpace;
   tex.minFilter = tex.magFilter = THREE.LinearFilter;
@@ -239,3 +246,5 @@ function buildNoise(size: number): THREE.DataTexture {
   tex.needsUpdate = true;
   return tex;
 }
+
+const smoothWet = (w: number) => { const t = Math.min(Math.max((w - 0.3) / 0.4, 0), 1); return t * t * (3 - 2 * t); };
