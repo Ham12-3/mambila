@@ -16,6 +16,7 @@ Look at `overview.jpg` first: elevation, land cover and satellite side by side, 
 | `landcover/mask_*.png` | One black/white mask per class. Use these to place trees, grass and farms |
 | `landcover/landcover.json` | Percent of the area per class (grass about 56%, forest about 41%, farm about 2%) |
 | `satellite/satellite_rgb.jpg` | Real colour from space, Sentinel-2, 16 Dec 2026, 0% cloud. Dry season, so grass is brown |
+| `satellite/nbr.png` | Burn ratio from the same scene (near-infrared vs short-wave infrared), value = (NBR + 1) x 127.5. Low = freshly burnt grass: the dark purple-brown patches in the colour image are burn scars |
 
 ## Three.js convention
 

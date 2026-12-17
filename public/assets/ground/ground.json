@@ -1,0 +1,81 @@
+{
+  "source": "Poly Haven (CC0)",
+  "materials": {
+    "grass": {
+      "id": "grass_ground",
+      "url": "https://polyhaven.com/a/grass_ground",
+      "authors": [
+        "Charlotte Baglioni"
+      ],
+      "tile_m": 2.51,
+      "diffuse": "grass_ground_diff_2k.jpg",
+      "normal": "grass_ground_nor_gl_1k.jpg",
+      "mean_linear": [
+        0.15707,
+        0.11828,
+        0.0485
+      ]
+    },
+    "forest": {
+      "id": "forest_leaves_03",
+      "url": "https://polyhaven.com/a/forest_leaves_03",
+      "authors": [
+        "Rob Tuytel",
+        "Dimitrios Savva"
+      ],
+      "tile_m": 2.3,
+      "diffuse": "forest_leaves_03_diff_2k.jpg",
+      "normal": "forest_leaves_03_nor_gl_1k.jpg",
+      "mean_linear": [
+        0.06831,
+        0.0441,
+        0.01729
+      ]
+    },
+    "bare": {
+      "id": "red_laterite_soil_stones",
+      "url": "https://polyhaven.com/a/red_laterite_soil_stones",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "tile_m": 2,
+      "diffuse": "red_laterite_soil_stones_diff_2k.jpg",
+      "normal": "red_laterite_soil_stones_nor_gl_1k.jpg",
+      "mean_linear": [
+        0.13086,
+        0.04912,
+        0.0278
+      ]
+    },
+    "farm": {
+      "id": "farm_soil",
+      "url": "https://polyhaven.com/a/farm_soil",
+      "authors": [
+        "Amal Kumar"
+      ],
+      "tile_m": 2,
+      "diffuse": "farm_soil_diff_2k.jpg",
+      "normal": "farm_soil_nor_gl_1k.jpg",
+      "mean_linear": [
+        0.09791,
+        0.05097,
+        0.02131
+      ]
+    },
+    "burnt": {
+      "id": "burned_ground_01",
+      "url": "https://polyhaven.com/a/burned_ground_01",
+      "authors": [
+        "Rob Tuytel"
+      ],
+      "tile_m": 1,
+      "diffuse": "burned_ground_01_diff_2k.jpg",
+      "normal": "burned_ground_01_nor_gl_1k.jpg",
+      "mean_linear": [
+        0.13759,
+        0.10154,
+        0.07261
+      ]
+    }
+  }
+}

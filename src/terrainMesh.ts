@@ -7,13 +7,15 @@
 //   canopy) and blends them by distance to the camera: lowered ground in the near band, raw canopy
 //   surface beyond it (config.ts). Normals come from the same heights.
 // - Skirts (an extra ring of vertices pulled down) hide cracks where detail levels meet.
-// - Colour: the Sentinel-2 satellite image draped over the top.
+// - Colour: the Sentinel-2 satellite image draped over the top; close up, real ground textures chosen
+//   by land cover and tinted to the satellite colour (groundMaterials.ts).
 import * as THREE from "three/webgpu";
 import {
   attribute, cameraPosition, cameraViewMatrix, clamp, float, floor, ivec2, max, min, mix, normalize,
   smoothstep, texture, textureLoad, uniform, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import { FOREST_BLEND_M, FOREST_NEAR_M, LOD_SPLIT_FACTOR, NODE_GRID } from "./config";
+import type { GroundMaterials } from "./groundMaterials";
 import type { TerrainData } from "./terrainData";
 
 const LEAF_SIZE_M = 640;
@@ -31,7 +33,7 @@ export interface TerrainMesh {
   readonly nodeCount: number;
 }
 
-export function createTerrainMesh(data: TerrainData, satellite: THREE.Texture): TerrainMesh {
+export function createTerrainMesh(data: TerrainData, satellite: THREE.Texture, ground: GroundMaterials): TerrainMesh {
   const { info } = data;
   const W = info.width_px, H = info.height_px, mpp = info.metres_per_pixel;
   const extent = new THREE.Vector2(info.width_m, info.height_m);
@@ -83,10 +85,12 @@ export function createTerrainMesh(data: TerrainData, satellite: THREE.Texture): 
 
   const material = new THREE.MeshStandardNodeMaterial({ roughness: 1, metalness: 0 });
   material.positionNode = vec3(xz.x, y, xz.y);
-  const vNormal = varying(normalW, "vTerrainNormal");
-  material.normalNode = normalize(cameraViewMatrix.mul(vec4(vNormal, 0)).xyz);
+  const vNormal: N = varying(normalW, "vTerrainNormal");
+  const vWorld: N = varying(vec3(xz.x, y, xz.y), "vTerrainWorld");
   const vUv = varying(xz.div(vec2(extent.x, extent.y)), "vTerrainUv");
-  material.colorNode = texture(satellite, vUv).rgb;
+  const shaded = ground.shade(vWorld, texture(satellite, vUv).rgb, normalize(vNormal));
+  material.normalNode = normalize(cameraViewMatrix.mul(vec4(shaded.normal, 0)).xyz);
+  material.colorNode = shaded.color;
 
   // --- geometry: one tile with a skirt ring ---
   const geometry = new THREE.InstancedBufferGeometry();

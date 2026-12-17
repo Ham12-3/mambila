@@ -1,8 +1,9 @@
-// Mambilla 3D: real terrain of Ngel Nyaki with satellite colour, basic sun, sky and haze.
+// Mambilla 3D: real terrain of Ngel Nyaki with satellite colour, close-up ground materials, basic sun, sky and haze.
 // Phases and rules: CLAUDE.md and prompts/.
 import * as THREE from "three/webgpu";
 import Stats from "stats-gl";
 import { FlyWalkControls } from "./controls";
+import { loadGroundMaterials } from "./groundMaterials";
 import { readParams } from "./params";
 import { createRenderer } from "./renderer";
 import { setupSky } from "./sky";
@@ -32,7 +33,8 @@ async function main(): Promise<void> {
   satellite.anisotropy = 16;
 
   const scene = new THREE.Scene();
-  const terrainMesh = createTerrainMesh(terrain, satellite);
+  const ground = await loadGroundMaterials(terrain);
+  const terrainMesh = createTerrainMesh(terrain, satellite, ground);
   scene.add(terrainMesh.mesh);
   const haze = params.haze && (params.view ? findView(params.view).haze !== false : true);
   const sky = setupSky(scene, params.time, params.season, haze);

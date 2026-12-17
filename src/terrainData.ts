@@ -11,6 +11,8 @@ export interface TerrainData {
   raw: Float32Array;
   /** raw minus the canopy offset: the ground under the trees. */
   ground: Float32Array;
+  /** Land-cover class per pixel (data/landcover/landcover.json: 10 forest, 30 grass, ...). Row 0 = north. */
+  classes: Uint8Array;
   /** Bilinear lookups, clamped to the edge of the data. */
   rawAt(x: number, z: number): number;
   groundAt(x: number, z: number): number;
@@ -57,7 +59,7 @@ export async function loadTerrainData(info: TerrainInfo): Promise<TerrainData> {
   };
 
   return {
-    info, raw, ground,
+    info, raw, ground, classes,
     rawAt: (x, z) => sample(raw, x, z),
     groundAt: (x, z) => sample(ground, x, z),
     surfaceAt(x, z, cam) {

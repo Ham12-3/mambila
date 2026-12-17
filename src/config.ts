@@ -24,3 +24,23 @@ export const EYE_HEIGHT_M = 1.7;
 /** Basic haze (phase 6 replaces it). Thinner with height, like dust in the dry-season air. */
 export const HAZE_DENSITY = 1.2e-4; // per metre, at y = 0 (the lowest point of the area)
 export const HAZE_SCALE_HEIGHT_M = 1200;
+
+/**
+ * Close-up ground materials (phase 3). Closer than DETAIL_NEAR_M the ground shows full texture detail;
+ * by DETAIL_FAR_M it is the plain satellite colour again. Distances are 3D from the camera.
+ */
+export const DETAIL_NEAR_M = 50;
+export const DETAIL_FAR_M = 250;
+/** Detail also fades where the view skims along the ground: cos(angle to the surface normal), 0 = edge-on. */
+export const GRAZING_FADE_FROM = 0.02;
+export const GRAZING_FADE_TO = 0.08;
+/** How strongly the ground textures' normal maps bend the light (0 = flat). */
+export const GROUND_NORMAL_STRENGTH = 1;
+/** Land-cover edges are 10 m pixels; noise moves them by up to this much so they are not straight. */
+export const LANDCOVER_EDGE_WARP_M = 6;
+/**
+ * Burnt grass from data/satellite/nbr.png (Normalised Burn Ratio). Unburnt dry grass is about 0.15;
+ * grass starts to look burnt below BURN_NBR_START and is fully burnt at BURN_NBR_FULL.
+ */
+export const BURN_NBR_START = 0.02;
+export const BURN_NBR_FULL = -0.1;

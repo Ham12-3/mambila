@@ -7,5 +7,10 @@
     }
   ],
   "note": "Least cloudy scenes first. Cloud shadows may remain; use this for large-scale colour only.",
-  "attribution": "Contains modified Copernicus Sentinel data, processed via Element 84 Earth Search"
+  "attribution": "Contains modified Copernicus Sentinel data, processed via Element 84 Earth Search",
+  "nbr": {
+    "file": "nbr.png",
+    "encoding": "value = (NBR + 1) * 127.5",
+    "bands": "Sentinel-2 B8A (nir08) and B12 (swir22)"
+  }
 }

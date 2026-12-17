@@ -13,11 +13,14 @@ Outputs (all the same size, same grid, north up):
   data/landcover/mask_<name>.png    0/255 masks: forest, shrub, grass, farm, built, bare, water, wetland
   data/satellite/satellite_rgb.jpg  Sentinel-2 true colour
   data/satellite/satellite.json     which scenes were used
+  data/satellite/nbr.png            Normalised Burn Ratio from the same scenes: value = (NBR + 1) * 127.5
+                                    (low = recently burnt grass; burn scars show as dark patches in the colour)
 
 Install once:  python3 -m pip install rasterio pystac-client pillow numpy
 Run:           python3 scripts/fetch_geo.py                     (Ngel Nyaki, 12 km x 12 km, 10 m pixels)
                python3 scripts/fetch_geo.py --preset plateau     (whole plateau, 30 m pixels)
                python3 scripts/fetch_geo.py --bbox 11.00 7.03 11.12 7.14 --res 5
+               python3 scripts/fetch_geo.py --skip terrain landcover satellite   (burn ratio only)
 """
 import argparse
 import json
@@ -305,13 +308,52 @@ def do_satellite(bbox, grid, out, dates, max_cloud, months):
     }, indent=2))
 
 
+def do_burn(grid, out):
+    """Normalised Burn Ratio (NIR - SWIR2) / (NIR + SWIR2) from the scenes in satellite.json, so it lines
+    up with satellite_rgb.jpg. Fresh burn scars are below about -0.05; unburnt dry grass is near 0.15."""
+    from pystac_client import Client
+    d = out / "satellite"
+    meta_path = d / "satellite.json"
+    if not meta_path.exists():
+        log("burn ratio needs satellite.json: run the satellite step first")
+        return
+    meta = json.loads(meta_path.read_text())
+    ids = [s["id"] for s in meta["scenes"]]
+    client = Client.open("https://earth-search.aws.element84.com/v1")
+    items = {i.id: i for coll in ("sentinel-2-l2a", "sentinel-2-c1-l2a")
+             for i in client.search(collections=[coll], ids=ids).items()}
+    nbr = np.full((grid["height"], grid["width"]), np.nan, dtype=np.float32)
+    with rasterio.Env(AWS_NO_SIGN_REQUEST="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+        for sid in ids:  # same order as the colour image: first scene wins
+            it = items.get(sid)
+            if it is None:
+                log(f"burn ratio: scene {sid} not found")
+                continue
+            bands = {}
+            for b in ("nir08", "swir22"):
+                a = np.zeros((grid["height"], grid["width"]), dtype=np.float32)
+                with rasterio.open("/vsicurl/" + s3_to_https(it.assets[b].href)) as src:
+                    reproject(rasterio.band(src, 1), a, dst_transform=grid["transform"], dst_crs=grid["crs"],
+                              resampling=Resampling.bilinear, dst_nodata=0)
+                bands[b] = a
+            valid = (bands["nir08"] > 0) & (bands["swir22"] > 0) & np.isnan(nbr)
+            part = (bands["nir08"] - bands["swir22"]) / np.maximum(bands["nir08"] + bands["swir22"], 1)
+            nbr[valid] = part[valid]
+            log(f"burn ratio from {sid}, coverage {np.mean(~np.isnan(nbr)):.1%}")
+    nbr = np.nan_to_num(nbr, nan=1.0)  # no data: treat as not burnt
+    Image.fromarray(np.round((np.clip(nbr, -1, 1) + 1) * 127.5).astype(np.uint8)).save(d / "nbr.png")
+    meta["nbr"] = {"file": "nbr.png", "encoding": "value = (NBR + 1) * 127.5",
+                   "bands": "Sentinel-2 B8A (nir08) and B12 (swir22)"}
+    meta_path.write_text(json.dumps(meta, indent=2))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--preset", choices=PRESETS, default="ngel-nyaki")
     ap.add_argument("--bbox", nargs=4, type=float, metavar=("LON_MIN", "LAT_MIN", "LON_MAX", "LAT_MAX"))
     ap.add_argument("--res", type=float, help="metres per pixel (default from preset)")
     ap.add_argument("--out", default=str(ROOT / "data"))
-    ap.add_argument("--skip", nargs="*", default=[], choices=["terrain", "landcover", "satellite"])
+    ap.add_argument("--skip", nargs="*", default=[], choices=["terrain", "landcover", "satellite", "burn"])
     ap.add_argument("--dates", default="2022-01-01/2026-12-31")
     ap.add_argument("--months", nargs="*", type=int, help="only use scenes from these months, e.g. --months 11 12 1")
     ap.add_argument("--max-cloud", type=float, default=15)
@@ -334,6 +376,8 @@ def main():
         do_landcover(bbox, grid, out, a.landcover_file)
     if "satellite" not in a.skip:
         do_satellite(bbox, grid, out, a.dates, a.max_cloud, set(a.months) if a.months else None)
+    if "burn" not in a.skip:
+        do_burn(grid, out)
     log(f"done. Files are in {out}")
 
 

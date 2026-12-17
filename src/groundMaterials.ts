@@ -1,0 +1,177 @@
+// Close-up ground materials (phase 3).
+//
+// Far away the satellite image is the ground colour. Near the camera the terrain blends in real
+// ground textures (CC0, Poly Haven, fetched by scripts/fetch_ground_textures.mjs), chosen per spot by
+// the land cover in data/landcover/classes.png.
+//
+// Colour matching: every texture except the forest floor is divided by its own mean colour and
+// multiplied by the satellite colour at the same spot. So close up the texture adds only its detail
+// (grass blades, stones, shadows) and the average colour is exactly the satellite's: no visible jump
+// where the detail fades out. The forest floor keeps its own leaf-litter colour, because the satellite
+// sees the canopy there, not the ground.
+//
+// Burnt grass: data/satellite/nbr.png (burn ratio from the same Sentinel-2 scene, made by
+// scripts/fetch_geo.py) turns grass into burnt ground where the December 2026 image shows fresh burn scars.
+import * as THREE from "three/webgpu";
+import {
+  cameraPosition, dFdx, dFdy, float, floor, Fn, fract, If, luminance, max, mix, mx_noise_float, normalize, sin, smoothstep, texture, vec2, vec3,
+} from "three/tsl";
+import {
+  BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
+} from "./config";
+import type { TerrainData } from "./terrainData";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type N = any;
+
+type MaterialName = "grass" | "forest" | "bare" | "farm" | "burnt";
+/** Channel of the weights texture for each land-cover material (R, G, B, A). */
+const ORDER: MaterialName[] = ["grass", "forest", "bare", "farm"];
+
+/** Land-cover class (landcover.json) -> material. Classes not listed fall back to grass. */
+const CLASS_MATERIAL: Record<number, Exclude<MaterialName, "burnt">> = {
+  10: "forest",
+  20: "grass", // shrub
+  30: "grass",
+  40: "farm",
+  50: "bare", // built-up: compacted red soil around houses
+  60: "bare",
+  80: "farm", // water: muddy banks (the streams are narrower than a pixel)
+  90: "grass", // wetland
+};
+
+interface Manifest {
+  materials: Record<MaterialName, {
+    id: string; tile_m: number; diffuse: string; normal: string; mean_linear: [number, number, number];
+  }>;
+}
+
+export interface GroundMaterials {
+  /**
+   * Final colour and world normal for a terrain fragment.
+   * @param world  fragment position (world, metres)
+   * @param satellite  satellite colour at that spot (linear)
+   * @param normal  geometric world normal from the heights
+   */
+  shade(world: N, satellite: N, normal: N): { color: N; normal: N };
+}
+
+export async function loadGroundMaterials(data: TerrainData): Promise<GroundMaterials> {
+  const base = `${import.meta.env.BASE_URL}assets/ground`;
+  const manifest: Manifest = await (await fetch(`${base}/ground.json`)).json();
+  const loader = new THREE.TextureLoader();
+  const load = async (file: string, srgb: boolean) => {
+    const t = await loader.loadAsync(`${base}/${file}`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 16;
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    return t;
+  };
+  const mats = await Promise.all([...ORDER, "burnt" as const].map(async (name) => {
+    const m = manifest.materials[name];
+    const [diffuse, normal] = await Promise.all([load(m.diffuse, true), load(m.normal, false)]);
+    return { name, tile: m.tile_m, mean: new THREE.Vector3(...m.mean_linear), diffuse, normal };
+  }));
+
+  const weights = buildWeights(data);
+  const nbr = await loader.loadAsync(`${import.meta.env.BASE_URL}data/satellite/nbr.png`);
+  nbr.colorSpace = THREE.NoColorSpace;
+  nbr.flipY = false; // row 0 is north, which is z = 0
+  nbr.generateMipmaps = false;
+  nbr.minFilter = nbr.magFilter = THREE.LinearFilter;
+  const { width_m, height_m } = data.info;
+
+  return {
+    shade(world, satellite, geoNormal) {
+      const xz: N = vec2(world.x, world.z);
+      const dist: N = world.sub(cameraPosition).length();
+      // Detail fades with distance, and where the view skims along the ground: past the 16x anisotropic
+      // filtering limit (about 3.5 degrees) the textures shimmer into moire bands.
+      const toCamera: N = cameraPosition.sub(world).div(max(dist, 1e-3));
+      const skim: N = smoothstep(GRAZING_FADE_FROM, GRAZING_FADE_TO, geoNormal.dot(toCamera));
+      const detail: N = float(1).sub(smoothstep(DETAIL_NEAR_M, DETAIL_FAR_M, dist)).mul(skim);
+      // Texture derivatives come from the plain position, outside any branch (WGSL only allows
+      // derivatives in uniform control flow); every sample below uses them explicitly.
+      const dX: N = dFdx(xz), dY: N = dFdy(xz);
+      const c = Math.cos(0.7), s = Math.sin(0.7);
+      const turn = (v: N): N => vec2(v.x.mul(c).sub(v.y.mul(s)), v.x.mul(s).add(v.y.mul(c)));
+
+      // Everything below only matters where there is detail, and only for materials that are present,
+      // so it sits in branches: far away the terrain costs one satellite read, as before.
+      const blend = (wantNormal: boolean) => Fn(() => {
+        const out: N = (wantNormal ? vec2(0, 0) : satellite).toVar();
+        If(detail.greaterThan(0.002), () => {
+          // Land-cover weights, with the 10 m pixel edges moved about by noise so they are not straight.
+          const warp: N = vec2(
+            mx_noise_float(xz.mul(0.08)), mx_noise_float(xz.mul(0.08).add(vec2(17.3, 5.1))),
+          ).mul(LANDCOVER_EDGE_WARP_M);
+          const uvMap: N = xz.add(warp).div(vec2(width_m, height_m));
+          const wRaw: N = texture(weights, uvMap).level(float(0));
+          const w: N = wRaw.div(max(wRaw.x.add(wRaw.y).add(wRaw.z).add(wRaw.w), 1e-3));
+          // Burnt grass, from the burn ratio (stored as (NBR + 1) / 2).
+          const burnRatio: N = texture(nbr, uvMap).level(float(0)).r.mul(2).sub(1);
+          const burnt: N = smoothstep(BURN_NBR_START, BURN_NBR_FULL, burnRatio);
+          const wAt = [w.x.mul(float(1).sub(burnt)), w.y, w.z, w.w, w.x.mul(burnt)];
+
+          // Hiding the tiling: each texture is read twice at shifted positions, with the shift changing
+          // in patches across the ground (Inigo Quilez, "texture repetition", technique 3), plus once at a
+          // larger scale, turned, for slow variation.
+          const xzBent: N = xz.add(warp.mul(0.15));
+          const patch: N = mx_noise_float(xz.mul(0.06)).mul(0.5).add(0.5).mul(8);
+          const patchI: N = floor(patch);
+          const patchBlend: N = smoothstep(0.2, 0.8, fract(patch));
+          const shiftA: N = sin(vec2(3, 7).mul(patchI)), shiftB: N = sin(vec2(3, 7).mul(patchI.add(1)));
+          const varied = (tex: THREE.Texture, uv: N, scale: number): N => {
+            const gx: N = dX.div(scale), gy: N = dY.div(scale);
+            return mix(texture(tex, uv.add(shiftA)).grad(gx, gy), texture(tex, uv.add(shiftB)).grad(gx, gy), patchBlend);
+          };
+          const satLuma: N = luminance(satellite);
+
+          const acc: N = (wantNormal ? vec2(0, 0) : vec3(0, 0, 0)).toVar();
+          mats.forEach((m, i) => {
+            If(wAt[i].greaterThan(0.002), () => {
+              const uvSmall: N = xzBent.div(m.tile);
+              if (wantNormal) {
+                acc.addAssign(varied(m.normal, uvSmall, m.tile).xy.mul(2).sub(1).mul(wAt[i]));
+                return;
+              }
+              const large = m.tile * 3.7;
+              const diff: N = varied(m.diffuse, uvSmall, m.tile).rgb.mul(0.7)
+                .add(texture(m.diffuse, turn(xzBent).div(large)).grad(turn(dX).div(large), turn(dY).div(large)).rgb.mul(0.3));
+              const ownMean: N = vec3(m.mean.x, m.mean.y, m.mean.z);
+              // Forest floor: its own colour (the satellite sees canopy). Burnt ground: its own ash colours
+              // at the satellite's brightness. Everything else: the satellite colour with the texture's detail.
+              const col: N = m.name === "forest" ? diff
+                : m.name === "burnt" ? diff.mul(satLuma.div(luminance(ownMean)))
+                : satellite.mul(diff.div(ownMean));
+              acc.addAssign(col.mul(wAt[i]));
+            });
+          });
+          out.assign(wantNormal ? acc.mul(detail) : mix(satellite, acc, detail));
+        });
+        return out;
+      })();
+
+      // Normal map: image right = +x (east), image up = +z (south), as the textures are laid flat.
+      const bump: N = blend(true).mul(GROUND_NORMAL_STRENGTH);
+      return { color: blend(false), normal: normalize(geoNormal.add(vec3(bump.x, 0, bump.y))) };
+    },
+  };
+}
+
+/** RGBA8 texture on the data grid: how much of each material, from the land-cover classes. */
+function buildWeights(data: TerrainData): THREE.DataTexture {
+  const { width_px: W, height_px: H } = data.info;
+  const px = new Uint8Array(W * H * 4);
+  for (let i = 0; i < W * H; i++) {
+    const name = CLASS_MATERIAL[data.classes[i]] ?? "grass";
+    px[i * 4 + ORDER.indexOf(name)] = 255;
+  }
+  const tex = new THREE.DataTexture(px, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
+  tex.colorSpace = THREE.NoColorSpace;
+  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.generateMipmaps = false;
+  tex.flipY = false; // row 0 is north, which is z = 0
+  tex.needsUpdate = true;
+  return tex;
+}
