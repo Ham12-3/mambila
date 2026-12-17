@@ -9,11 +9,26 @@
       canvas { display: block; }
       #help { position: fixed; left: 10px; bottom: 10px; padding: 4px 8px; border-radius: 4px;
               font: 12px/1.4 system-ui, sans-serif; color: #fff; background: rgba(0, 0, 0, 0.45); pointer-events: none; }
+      #loading { position: fixed; inset: 0; z-index: 10; display: grid; place-content: center; gap: 14px;
+                 text-align: center; font: 15px/1.5 system-ui, sans-serif; color: #2a2a22;
+                 background: linear-gradient(#cfd8dd, #d9cdb4); transition: opacity 0.6s; }
+      #loading.lifted { opacity: 0; pointer-events: none; }
+      #loading h1 { margin: 0; font-size: 34px; font-weight: 600; letter-spacing: 0.02em; }
+      #loading .where { color: #5a5848; }
+      #loading .bar { width: min(360px, 70vw); height: 6px; margin: 6px auto 0; border-radius: 3px; background: rgba(0, 0, 0, 0.12); }
+      #loading .bar > div { width: 0; height: 100%; border-radius: 3px; background: #6d7a3c; transition: width 0.25s; }
+      #loading .status { font-size: 13px; color: #5a5848; min-height: 1.5em; }
       #error { position: fixed; inset: 0; display: none; place-items: center; padding: 2rem;
                font: 16px/1.5 system-ui, sans-serif; color: #300; background: #fdd; white-space: pre-wrap; }
     </style>
   </head>
   <body>
+    <div id="loading">
+      <h1>Mambilla 3D</h1>
+      <div class="where">Ngel Nyaki Forest Reserve, Mambilla Plateau, Nigeria</div>
+      <div class="bar"><div></div></div>
+      <div class="status">Loading…</div>
+    </div>
     <div id="error"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>
