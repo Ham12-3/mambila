@@ -1,11 +1,14 @@
-// Basic light, sky and haze so colours can be judged. Phase 6 replaces this with a
-// physically based sky, shadows and tone mapping.
+// Sun, sky, haze and shadows (phase 6).
+// The sun's position is computed for the place and date; its colour, the sky, the haze and the ambient light
+// come from one model (atmosphere.ts). Shadows: cascaded shadow maps from the real trees near the camera,
+// and the sun-horizon map (sunHorizon.ts) for hills everywhere and for the canopy further out.
 import * as THREE from "three/webgpu";
-import {
-  cameraPosition, float, fog, max, mix, normalWorldGeometry, positionWorld, pow, select, uniform,
-} from "three/tsl";
-import { HAZE_DENSITY, HAZE_SCALE_HEIGHT_M } from "./config";
+import { positionWorld, uniform, varying } from "three/tsl";
+import { CSMShadowNode } from "three/addons/csm/CSMShadowNode.js";
+import { createAtmosphere } from "./atmosphere";
+import { SHADOW_CASCADES, SHADOW_FAR_M, SHADOW_MAP_PX } from "./config";
 import type { Season } from "./params";
+import type { SunHorizon } from "./sunHorizon";
 
 /** Centre of the area (realism brief). */
 const LAT = 7.085, LON = 11.06, UTC_OFFSET_H = 1; // West Africa Time
@@ -14,16 +17,8 @@ const SEASON_DATE: Record<Season, { month: number; day: number }> = {
   dry: { month: 12, day: 16 },
   wet: { month: 8, day: 15 },
 };
-
-/**
- * Look per season. Dry: pale, warm harmattan haze. Wet: grey, cooler.
- * Dry light is set so the map from above (haze off) is as bright as the satellite image
- * (checked Dec 2026: linear mean within a few % per channel). Wet is scaled the same way, not checked.
- */
-const LOOK: Record<Season, { zenith: number; horizon: number; sun: number; sunI: number; sky: number; ground: number; ambI: number; haze: number }> = {
-  dry: { zenith: 0x9db1c4, horizon: 0xd8d4c8, sun: 0xfff1dc, sunI: 3.4, sky: 0xd5dce2, ground: 0x7a5f46, ambI: 1.3, haze: 1 },
-  wet: { zenith: 0x8e9aa6, horizon: 0xb9bfc2, sun: 0xf4f4f0, sunI: 2.1, sky: 0xc4ccd2, ground: 0x4f5a3c, ambI: 1.8, haze: 1.4 },
-};
+/** How far the shadow cameras reach toward the sun beyond the view, so tall trees outside it still cast. */
+const LIGHT_MARGIN_M = 250;
 
 export interface SunPosition {
   /** Degrees above the horizon. */
@@ -67,41 +62,75 @@ export function sunPosition(hour: number, season: Season, year = 2026): SunPosit
 
 export interface Sky {
   sun: SunPosition;
-  /** Place the sun light around a target so its direction stays right (shadows come in phase 6). */
-  update(target: THREE.Vector3): void;
+  /** Call once the camera exists: the shadow cascades follow it. */
+  attach(camera: THREE.Camera, renderer: THREE.WebGPURenderer): void;
+  /** Each frame, before the forest picks its shadow casters. */
+  update(camera: THREE.Camera): void;
+  /** Call after the camera's projection changes. */
+  resize(): void;
+  /** Each cascade's shadow-camera frustum this frame (cascade 0 nearest); empty before attach. */
+  shadowFrusta(): THREE.Frustum[];
 }
 
-export function setupSky(scene: THREE.Scene, hour: number, season: Season, haze = true): Sky {
-  const look = LOOK[season];
+export function setupSky(
+  scene: THREE.Scene, hour: number, season: Season, minAltitude: number, horizon: SunHorizon | null, haze = true,
+): Sky {
   const sun = sunPosition(hour, season);
-  // Fade the sun out as it sets; keep a little light at night so the scene is not black.
-  const day = THREE.MathUtils.smoothstep(sun.elevation, -4, 6);
+  const air = createAtmosphere(minAltitude, sun.direction, season === "wet" ? 1.4 : 1);
 
-  const sunLight = new THREE.DirectionalLight(look.sun, look.sunI * day);
+  const sunLight = new THREE.DirectionalLight(air.sun, 1);
+  // Land and far-canopy shadows multiply the sun wherever it lights something.
+  const sunColour = uniform(air.sun);
+  // three.js reads light.colorNode (WebGPU lights), not in its types.
+  // Hills between the sun and a point (sunHorizon.ts), per vertex: the map is 10 m cells, and per pixel it cost ~1 ms.
+  (sunLight as unknown as { colorNode: unknown }).colorNode = horizon
+    ? sunColour.mul(varying(horizon.visibility(positionWorld), "vSunHorizon")) : sunColour;
+  sunLight.castShadow = true;
+  const s = sunLight.shadow;
+  s.mapSize.set(SHADOW_MAP_PX, SHADOW_MAP_PX);
+  s.camera.near = 1;
+  s.camera.far = LIGHT_MARGIN_M + SHADOW_FAR_M * 2;
+  s.bias = -0.0004;
+  s.normalBias = 0.06;
+  const csm = new CSMShadowNode(sunLight, { cascades: SHADOW_CASCADES, maxFar: SHADOW_FAR_M, mode: "practical", lightMargin: LIGHT_MARGIN_M });
+  csm.fade = true; // soft hand-over between cascades, and the shadows fade out toward SHADOW_FAR_M
+  s.shadowNode = csm;
   scene.add(sunLight, sunLight.target);
-  scene.add(new THREE.HemisphereLight(look.sky, look.ground, look.ambI * (0.15 + 0.85 * day)));
 
-  // Sky: horizon colour (same as the haze) up to a pale zenith. Below the horizon stays horizon colour.
-  const zenith = uniform(new THREE.Color(look.zenith).multiplyScalar(0.2 + 0.8 * day));
-  const horizon = uniform(new THREE.Color(look.horizon).multiplyScalar(0.2 + 0.8 * day));
-  scene.backgroundNode = mix(horizon, zenith, pow(max(normalWorldGeometry.y, 0), 0.45));
+  scene.add(new THREE.HemisphereLight(air.skyAmbient, air.groundAmbient, 1));
+  scene.backgroundNode = air.background;
+  if (haze) scene.fogNode = air.fog;
 
-  // Haze: exponential fog that thins with height (dust settles low). Integrated along each view ray,
-  // so looking down from high up sees little of it and long views across the plateau fade to pale.
-  const density = float(HAZE_DENSITY * look.haze), scale = float(HAZE_SCALE_HEIGHT_M);
-  const ray = positionWorld.sub(cameraPosition);
-  const h0 = cameraPosition.y, h1 = positionWorld.y;
-  const e0 = h0.negate().div(scale).exp(), e1 = h1.negate().div(scale).exp();
-  const dh = h1.sub(h0);
-  const avgDensity = select(dh.abs().greaterThan(1), scale.mul(e0.sub(e1)).div(dh), e0);
-  const factor = float(1).sub(ray.length().mul(avgDensity).mul(density).negate().exp());
-  if (haze) scene.fogNode = fog(horizon, factor);
+  // CSMShadowNode makes its cascade lights when first drawn; make them now so the forest can pick shadow
+  // casters per cascade (each cascade's camera sees only its own layer: 1, 2, 3).
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const node = csm as any;
+  let attached = false;
+  const frusta: THREE.Frustum[] = [];
 
   return {
     sun,
-    update(target) {
-      sunLight.target.position.copy(target);
-      sunLight.position.copy(target).addScaledVector(sun.direction, 1000);
+    attach(camera, renderer) {
+      node._init({ camera, renderer });
+      node.lights.forEach((lw: THREE.DirectionalLight, i: number) => lw.shadow.camera.layers.set(1 + i));
+      attached = true;
     },
+    update(camera) {
+      sunLight.target.position.copy(camera.position);
+      sunLight.position.copy(camera.position).addScaledVector(sun.direction, 1000);
+      sunLight.updateMatrixWorld();
+      sunLight.target.updateMatrixWorld();
+      if (!attached) return;
+      node.updateBefore();
+      frusta.length = 0;
+      for (const lw of node.lights as THREE.DirectionalLight[]) {
+        lw.shadow.updateMatrices(lw);
+        frusta.push(lw.shadow.getFrustum());
+      }
+    },
+    resize() {
+      if (attached) csm.updateFrustums();
+    },
+    shadowFrusta: () => frusta,
   };
 }

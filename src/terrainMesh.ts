@@ -65,11 +65,11 @@ export function createTerrainMesh(
   const vNormal: N = varying(normalW, "vTerrainNormal");
   const vWorld: N = varying(vec3(xz.x, y, xz.y), "vTerrainWorld");
   const vUv = varying(xz.div(vec2(extent.x, extent.y)), "vTerrainUv");
-  // Ground under trees is darker (no shadows until phase 6): forest cover times the near-band weight,
-  // which is also how much the trees have grown in (forest.ts).
+  // How far the trees have grown in (forest.ts) across the near band's edge.
   const vNear: N = varying(w, "vTerrainNear");
-  const canopy: N = trees ? ground.forestAt(vec2(vWorld.x, vWorld.z)).mul(vNear) : undefined;
-  const shaded = ground.shade(vWorld, texture(satellite, vUv).rgb, normalize(vNormal), canopy);
+  const shaded = ground.shade(vWorld, texture(satellite, vUv).rgb, normalize(vNormal));
+  // Sky light under the canopy (per vertex is enough); the sun's shadows come from the lights (sky.ts).
+  if (trees) material.aoNode = varying(heights.canopyAO(vec3(xz.x, y, xz.y)), "vTerrainAO");
   material.normalNode = normalize(cameraViewMatrix.mul(vec4(shaded.normal, 0)).xyz);
   // Beyond the near band the raw surface is the forest. Give it a crown-sized mottle so it reads as
   // treetops like the placed trees do, not a smooth sheet (otherwise the line where trees stop shows).
@@ -111,6 +111,7 @@ export function createTerrainMesh(
 
   const mesh = new THREE.Mesh(geometry, material);
   mesh.frustumCulled = false; // the quadtree culls nodes itself
+  mesh.receiveShadow = true;
   mesh.name = "terrain";
 
   // --- quadtree ---

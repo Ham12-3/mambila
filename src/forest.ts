@@ -18,8 +18,8 @@ import {
   sin, cos, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import {
-  FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M, TREE_SPACING_M,
-  UNDER_CANOPY_SHADE, UNDERSTORY_M, UNDERSTORY_SPACING_M,
+  FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, SHADOW_CASCADES, TREE_AO_SHARE, TREE_SHADOW_RECEIVE_LOD, SHADOW_FAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M,
+  TREE_SPACING_M, UNDERSTORY_M, UNDERSTORY_SPACING_M,
 } from "./config";
 import type { HeightField } from "./heightField";
 import { boxBlur, type TerrainData } from "./terrainData";
@@ -34,7 +34,9 @@ const RANGE_M = FOREST_NEAR_M + FOREST_BLEND_M;
 /** Crowns lit by the sun come out darker than flat ground of the same colour; this matches them to the
  *  satellite-coloured canopy surface beyond the near band (checked in the drone capture). */
 const CROWN_BRIGHTNESS = 1.25;
-const TRUNK_COLOUR = new THREE.Color(0.075, 0.062, 0.05); // linear, before canopy shade: dark grey-brown bark
+const TRUNK_COLOUR = new THREE.Color(0.075, 0.062, 0.05); // linear albedo: dark grey-brown bark
+/** Shadow casters are picked this far beyond the shadow range, for long shadows of tall trees. */
+const CASTER_PAD_M = 150;
 
 type Lod = 0 | 1 | 2 | 3; // near, mid, far (real species only), impostor
 const STRIDE = 4; // x, z, height, crown colour (sRGB packed as r * 65536 + g * 256 + b)
@@ -55,10 +57,15 @@ interface Chunk {
 
 export interface Forest {
   group: THREE.Group;
-  /** Choose trees and detail levels for this camera. Call once per frame. */
-  update(camera: THREE.Camera): void;
+  /**
+   * Choose trees and detail levels for this camera, and the shadow casters for each shadow cascade
+   * (sky.ts: shadowFrusta). Call once per frame, after the sky.
+   */
+  update(camera: THREE.Camera, shadowFrusta?: THREE.Frustum[]): void;
   /** Drawn last update: trees near, mid, far, impostor, then understory items. */
   readonly counts: [number, number, number, number, number];
+  /** Triangles drawn into the shadow maps last update (not visible triangles). */
+  readonly shadowTriangles: number;
 }
 
 export function createForest(
@@ -298,28 +305,27 @@ export function createForest(
       const nW: N = normalize(vec3(lnLit.x.mul(c).sub(lnLit.z.mul(s)), lnLit.y, lnLit.x.mul(s).add(lnLit.z.mul(c))));
       const vN: N = varying(nW, `v${understory ? "Under" : "Tree"}N${lod}`);
       material.normalNode = normalize(cameraViewMatrix.mul(vec4(vN, 0)).xyz);
-      const trunk: N = vec3(TRUNK_COLOUR.r, TRUNK_COLOUR.g, TRUNK_COLOUR.b).mul(UNDER_CANOPY_SHADE * (understory ? 1.4 : 1));
-      // Understory leaves are under the canopy: darker, and a little greener than the crowns seen from above.
-      const leaves: N = understory ? crownColour.mul(vec3(0.9, 1.1, 0.85)).mul(UNDER_CANOPY_SHADE * 1.3) : crownColour;
+      // Sky light under the canopy (the sun is shadowed by the shadow maps and sunHorizon.ts).
+      material.aoNode = varying(mix(1, heights.canopyAO(material.positionNode), TREE_AO_SHARE), `v${understory ? "Under" : "Tree"}AO${lod}`);
+      const trunk: N = vec3(TRUNK_COLOUR.r, TRUNK_COLOUR.g, TRUNK_COLOUR.b);
+      // Understory leaves: a little greener than the crowns seen from above.
+      const leaves: N = understory ? crownColour.mul(vec3(0.9, 1.1, 0.85)) : crownColour;
       if (tex) {
         // Real species: textures, leaves tinted so their mean matches the satellite colour of the forest
-        // there; bark in shade below the crown, in sun above it.
+        // there. Alpha goes in the colour so the shadow maps cut the leaf shapes out too.
         const vUv: N = varying(attribute("uv", "vec2"), `vTreeUv${lod}`);
         const vPart: N = varying(part, `vTreePart${lod}`);
         const vShade: N = varying(shade, `vTreeShade${lod}`);
         const vTint: N = varying(leafTint(tex, crownColour), `vTreeTint${lod}`);
-        // Pale bark keeps more light in shade than the placeholders' flat trunks: light bounces off it.
-        const vSun: N = varying(mix(SPECIES_BARK_SHADE, 1, smoothstep(0.5, 0.65, local.y)), `vTreeSun${lod}`);
         const leafTex: N = texture(tex.leaves, vUv);
         const barkTex: N = texture(tex.bark, vUv);
         const isLeaf: N = vPart.greaterThan(0.5);
-        material.colorNode = select(isLeaf, leafTex.rgb.mul(vTint), barkTex.rgb.mul(vSun)).mul(vShade);
-        material.opacityNode = select(isLeaf, leafTex.a, float(1));
+        material.colorNode = vec4(select(isLeaf, leafTex.rgb.mul(vTint), barkTex.rgb).mul(vShade), select(isLeaf, leafTex.a, float(1)));
         material.alphaTest = 0.5;
       } else {
         const colour: N = select(part.greaterThan(0.5), leaves.mul(shade), trunk);
         const vC: N = varying(colour, `v${understory ? "Under" : "Tree"}C${lod}`);
-        material.colorNode = vC;
+        material.colorNode = vec4(vC, 1);
       }
     } else if (tex) {
       // Real species impostor: a camera-facing quad showing the atlas view closest to the camera's
@@ -378,13 +384,38 @@ export function createForest(
 
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false; // chunks are culled on the CPU
+    mesh.receiveShadow = lod <= TREE_SHADOW_RECEIVE_LOD; // further crowns and impostors: canopy AO and sun-horizon shade
     mesh.name = material.name;
     group.add(mesh);
     return { mesh, attr, data: arr, count: 0 };
   }
 
+  // Shadow casters: per kind and cascade, the trees that cascade's shadow camera sees, drawn only into that
+  // cascade (layer 1 + cascade, sky.ts) with the detail level that matches its distance: near, mid, far.
+  function makeCaster(main: Batch, cascade: number): Batch {
+    const src = main.mesh.geometry as THREE.InstancedBufferGeometry;
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = src.index;
+    for (const [k, a] of Object.entries(src.attributes)) if (k !== "tree") geometry.setAttribute(k, a);
+    const arr = new Float32Array(1024 * STRIDE);
+    const attr = new THREE.InstancedBufferAttribute(arr, STRIDE);
+    attr.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute("tree", attr);
+    geometry.instanceCount = 0;
+    const mesh = new THREE.Mesh(geometry, main.mesh.material);
+    mesh.frustumCulled = false;
+    mesh.castShadow = true;
+    mesh.layers.set(1 + cascade);
+    mesh.name = `${main.mesh.name}-shadow${cascade}`;
+    group.add(mesh);
+    return { mesh, attr, data: arr, count: 0 };
+  }
+  const casters: Batch[][] = kinds.map((kind, k) => Array.from({ length: SHADOW_CASCADES }, (_, c) =>
+    makeCaster(batches[k][Math.min(c, kind.far ? 2 : 1)]!, c)));
+
   // --- per frame ---
-  const frustum = new THREE.Frustum(), projView = new THREE.Matrix4(), box = new THREE.Box3();
+  const frustum = new THREE.Frustum(), projView = new THREE.Matrix4(), box = new THREE.Box3(), sphere = new THREE.Sphere();
+  let shadowTris = 0;
   const lastPos = new THREE.Vector3(Infinity, 0, 0), lastQuat = new THREE.Quaternion();
   const counts: [number, number, number, number, number] = [0, 0, 0, 0, 0];
 
@@ -402,10 +433,18 @@ export function createForest(
     b.count++;
   };
 
+  const flush = (b: Batch) => {
+    (b.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = b.count;
+    b.attr.clearUpdateRanges();
+    b.attr.addUpdateRange(0, b.count * STRIDE);
+    b.attr.needsUpdate = true;
+  };
+
   return {
     group,
     counts,
-    update(camera) {
+    get shadowTriangles() { return shadowTris; },
+    update(camera, shadowFrusta = []) {
       camera.updateMatrixWorld();
       const m = camera.matrixWorld.elements;
       camRight.value.set(m[0], m[1], m[2]);
@@ -465,29 +504,58 @@ export function createForest(
           }
         }
       }
-      counts[0] = counts[1] = counts[2] = counts[3] = 0;
-      for (const b of underBatches) {
-        (b.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = b.count;
-        b.attr.clearUpdateRanges();
-        b.attr.addUpdateRange(0, b.count * STRIDE);
-        b.attr.needsUpdate = true;
+      // Shadow casters: every tree near enough that a cascade's shadow camera sees it, in front of the
+      // camera or not (a tree behind it can throw its shadow into view).
+      for (const row of casters) for (const b of row) b.count = 0;
+      if (shadowFrusta.length) {
+        const R = SHADOW_FAR_M + CASTER_PAD_M, R2 = R * R;
+        const k0x = Math.max(0, Math.floor((cam.x - R) / FOREST_CHUNK_M));
+        const k1x = Math.min(chunksX - 1, Math.floor((cam.x + R) / FOREST_CHUNK_M));
+        const k0z = Math.max(0, Math.floor((cam.z - R) / FOREST_CHUNK_M));
+        const k1z = Math.min(chunksZ - 1, Math.floor((cam.z + R) / FOREST_CHUNK_M));
+        for (let cz = k0z; cz <= k1z; cz++) {
+          for (let cx = k0x; cx <= k1x; cx++) {
+            const chunk = getChunk(cx, cz);
+            if (!Number.isFinite(chunk.yMin)) continue;
+            box.min.set(cx * FOREST_CHUNK_M - 15, chunk.yMin - 5, cz * FOREST_CHUNK_M - 15);
+            box.max.set((cx + 1) * FOREST_CHUNK_M + 15, chunk.yMax + 60, (cz + 1) * FOREST_CHUNK_M + 15);
+            if (!shadowFrusta.some((f) => f.intersectsBox(box))) continue;
+            for (let k = 0; k < kinds.length; k++) {
+              const t = chunk.trees[k], ys = chunk.ys[k];
+              for (let i = 0; i < ys.length; i++) {
+                const x = t[i * STRIDE], z = t[i * STRIDE + 1], h = t[i * STRIDE + 2];
+                const dx = x - cam.x, dz = z - cam.z;
+                if (dx * dx + dz * dz > R2) continue;
+                sphere.center.set(x, ys[i] + h * 0.55, z);
+                sphere.radius = h * 0.6;
+                for (let c = 0; c < shadowFrusta.length; c++) {
+                  if (shadowFrusta[c].intersectsSphere(sphere)) push(casters[k][c], t, i);
+                }
+              }
+            }
+          }
+        }
       }
+
+      counts[0] = counts[1] = counts[2] = counts[3] = 0;
+      for (const b of underBatches) flush(b);
       counts[4] = underBatches.reduce((a, b) => a + b.count, 0);
       batches.forEach((row) => row.forEach((b, lod) => {
         if (!b) return;
-        const g = b.mesh.geometry as THREE.InstancedBufferGeometry;
-        g.instanceCount = b.count;
-        b.attr.clearUpdateRanges();
-        b.attr.addUpdateRange(0, b.count * STRIDE);
-        b.attr.needsUpdate = true;
+        flush(b);
         counts[lod] += b.count;
       }));
+      shadowTris = 0;
+      for (const row of casters) {
+        for (const b of row) {
+          flush(b);
+          const g = b.mesh.geometry;
+          shadowTris += b.count * ((g.index ? g.index.count : g.attributes.position.count) / 3);
+        }
+      }
     },
   };
 }
-
-/** How dark real-species bark gets below the canopy (1 = full sun). */
-const SPECIES_BARK_SHADE = 0.6;
 
 /** Multiplier for a species' leaf texture: its mean colour moves `ownColour` of the way from the satellite
  *  colour of the forest there back to the leaves' own colour, and the baked inner-crown shade is undone on

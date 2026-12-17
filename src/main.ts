@@ -1,7 +1,10 @@
-// Mambilla 3D: real terrain of Ngel Nyaki with satellite colour, close-up ground materials, dry-season grass, forest, basic sun, sky and haze.
+// Mambilla 3D: real terrain of Ngel Nyaki with satellite colour, close-up ground materials, dry-season grass, forest,
+// sun, sky, haze and shadows.
 // Phases and rules: CLAUDE.md and prompts/.
 import * as THREE from "three/webgpu";
 import Stats from "stats-gl";
+import { pass } from "three/tsl";
+import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { FlyWalkControls } from "./controls";
 import { createForest } from "./forest";
 import { createGrass } from "./grass";
@@ -9,12 +12,13 @@ import { loadGroundMaterials } from "./groundMaterials";
 import { createHeightField } from "./heightField";
 import { readParams } from "./params";
 import { createRenderer } from "./renderer";
-import { setupSky } from "./sky";
+import { setupSky, sunPosition } from "./sky";
+import { createSunHorizon } from "./sunHorizon";
 import { loadTerrainData } from "./terrainData";
 import { loadTerrainInfo } from "./terrainInfo";
 import { createTerrainMesh } from "./terrainMesh";
 import {
-  CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
+  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
 import { loadSpecies } from "./treeAssets";
 import { placeholderKinds, understoryKinds } from "./treeKinds";
@@ -35,6 +39,10 @@ async function main(): Promise<void> {
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.AgXToneMapping;
+  renderer.toneMappingExposure = EXPOSURE;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
   document.body.appendChild(renderer.domElement);
 
   satellite.colorSpace = THREE.SRGBColorSpace;
@@ -45,6 +53,9 @@ async function main(): Promise<void> {
   const ground = await loadGroundMaterials(terrain);
   const heights = createHeightField(terrain);
   const terrainMesh = createTerrainMesh(terrain, heights, satellite, ground, params.trees);
+  // WebGL2 allows 16 textures per shader and the ground needs 17 with tree shadows: the fallback drops tree
+  // shadows on the ground (hill shadows and canopy shade stay).
+  if (window.__RENDERER__ !== "webgpu") terrainMesh.mesh.receiveShadow = false;
   scene.add(terrainMesh.mesh);
   // Real species replace placeholders as they are made (phase 5): Pouteria altissima is the emergent.
   const kinds = params.trees ? placeholderKinds() : [];
@@ -69,8 +80,9 @@ async function main(): Promise<void> {
   const grass = createGrass(terrain, heights, ground, satellite);
   scene.add(...grass.meshes);
   const haze = params.haze && (params.view ? findView(params.view).haze !== false : true);
-  const sky = setupSky(scene, params.time, params.season, haze);
-  console.info(`[sun] ${sky.sun.elevation.toFixed(1)}° up, azimuth ${sky.sun.azimuth.toFixed(0)}° (${params.season} season, ${params.time} h)`);
+  const horizon = createSunHorizon(terrain, sunPosition(params.time, params.season).direction);
+  const sky = setupSky(scene, params.time, params.season, info.min_height_m, horizon, haze);
+  console.info(`[sun] ${sky.sun.elevation.toFixed(1)}° up, azimuth ${sky.sun.azimuth.toFixed(0)}° (${params.season} season, ${params.time} h); land shadows ${horizon.ms.toFixed(0)} ms`);
 
   const aspect = window.innerWidth / window.innerHeight;
   let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera;
@@ -99,6 +111,17 @@ async function main(): Promise<void> {
     });
   }
 
+  sky.attach(camera, renderer);
+
+  // Tone mapping (renderer.toneMapping) is applied at the end; a slight bloom on the sun and the sky round it.
+  let pipeline: THREE.RenderPipeline | null = null;
+  if (BLOOM_STRENGTH > 0) {
+    pipeline = new THREE.RenderPipeline(renderer);
+    const scenePass = pass(scene, camera);
+    const colour = scenePass.getTextureNode("output");
+    pipeline.outputNode = colour.add(bloom(colour, BLOOM_STRENGTH, 0.4, BLOOM_THRESHOLD));
+  }
+
   let stats: Stats | null = null;
   if (params.stats) {
     stats = new Stats({ trackGPU: false });
@@ -112,25 +135,37 @@ async function main(): Promise<void> {
     else { const h = camera.top; camera.left = -h * a; camera.right = h * a; }
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
+    sky.resize();
   });
+
+  // Eye adaptation: brighter exposure deep under the canopy (how far below the raw canopy surface the camera is).
+  const adaptTarget = (): number => {
+    const below = terrain.rawAt(camera.position.x, camera.position.z) - camera.position.y;
+    return EXPOSURE * THREE.MathUtils.lerp(1, ADAPT_MAX, THREE.MathUtils.smoothstep(below, 0, AO_DEPTH_M));
+  };
+  renderer.toneMappingExposure = adaptTarget();
 
   const timer = new THREE.Timer();
   let frames = 0;
   renderer.setAnimationLoop((time) => {
     timer.update(time);
     controls?.update(Math.min(timer.getDelta(), 0.1));
-    if (import.meta.env.DEV) { window.__CAMERA__ = camera; window.__SCENE__ = scene; window.__GROUND__ = terrain.groundAt; }
+    if (import.meta.env.DEV) { window.__CAMERA__ = camera; window.__SCENE__ = scene; window.__GROUND__ = terrain.groundAt; (window as unknown as { __RENDERER_OBJ__: unknown }).__RENDERER_OBJ__ = renderer; }
     terrainMesh.update(camera);
     grass.update(camera);
-    forest?.update(camera);
+    sky.update(camera);
+    forest?.update(camera, sky.shadowFrusta());
     if (controls) wind.time.value = timer.getElapsed(); // frozen in ?view captures
-    sky.update(camera.position);
-    renderer.render(scene, camera);
+    const k = controls ? Math.min(1, timer.getDelta() * 1.5) : 1; // adapts over a second or so when moving
+    renderer.toneMappingExposure += (adaptTarget() - renderer.toneMappingExposure) * k;
+    if (pipeline) pipeline.render();
+    else renderer.render(scene, camera);
     stats?.update();
     // For budget checks (CLAUDE.md rule 6): read by scripts and the console.
     window.__PERF__ = {
       drawCalls: renderer.info.render.drawCalls,
-      triangles: renderer.info.render.triangles,
+      triangles: renderer.info.render.triangles - (forest?.shadowTriangles ?? 0),
+      shadowTriangles: forest?.shadowTriangles ?? 0,
       terrainNodes: terrainMesh.nodeCount,
       trees: forest ? [...forest.counts] : [0, 0, 0, 0, 0],
     };

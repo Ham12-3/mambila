@@ -17,8 +17,9 @@ import {
   cameraPosition, dFdx, dFdy, float, floor, Fn, fract, If, luminance, max, mix, mx_noise_float, normalize, sin, smoothstep, texture, vec2, vec3,
 } from "three/tsl";
 import {
-  BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, UNDER_CANOPY_SHADE, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
+  BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
 } from "./config";
+import { bilinear } from "./bilinear";
 import type { TerrainData } from "./terrainData";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -52,9 +53,8 @@ export interface GroundMaterials {
    * @param world  fragment position (world, metres)
    * @param satellite  satellite colour at that spot (linear)
    * @param normal  geometric world normal from the heights
-   * @param canopy  0..1, how much tree canopy is overhead (darkens the ground: stand-in for shadows)
    */
-  shade(world: N, satellite: N, normal: N, canopy?: N): { color: N; normal: N };
+  shade(world: N, satellite: N, normal: N): { color: N; normal: N };
   /** 0..1: forest land cover at world xz (no edge noise). */
   forestAt(xz: N): N;
   /** 0..1: how burnt the grass is at world xz (from data/satellite/nbr.png). Safe in any control flow. */
@@ -83,16 +83,18 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
   nbr.colorSpace = THREE.NoColorSpace;
   nbr.flipY = false; // row 0 is north, which is z = 0
   nbr.generateMipmaps = false;
-  nbr.minFilter = nbr.magFilter = THREE.LinearFilter;
-  const { width_m, height_m } = data.info;
+  nbr.minFilter = nbr.magFilter = THREE.NearestFilter; // read with textureLoad (bilinear.ts): no sampler
+  const { width_m, height_m, width_px, height_px } = data.info;
+  // Data grids are read without samplers (bilinear.ts): the ground shader is at the sampler limit.
+  const grid = (tex: THREE.Texture, uv: N): N => bilinear(tex, width_px, height_px, uv);
 
   const burntAt = (uv: N): N =>
-    smoothstep(BURN_NBR_START, BURN_NBR_FULL, texture(nbr, uv).level(float(0)).r.mul(2).sub(1));
+    smoothstep(BURN_NBR_START, BURN_NBR_FULL, grid(nbr, uv).r.mul(2).sub(1));
 
   return {
     burnt: (xz) => burntAt(xz.div(vec2(width_m, height_m))),
-    forestAt: (xz) => texture(weights, xz.div(vec2(width_m, height_m))).level(float(0)).g,
-    shade(world, satellite, geoNormal, canopy) {
+    forestAt: (xz) => grid(weights, xz.div(vec2(width_m, height_m))).g,
+    shade(world, satellite, geoNormal) {
       const xz: N = vec2(world.x, world.z);
       const dist: N = world.sub(cameraPosition).length();
       // Detail fades with distance, and where the view skims along the ground: past the 16x anisotropic
@@ -116,7 +118,7 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
             mx_noise_float(xz.mul(0.08)), mx_noise_float(xz.mul(0.08).add(vec2(17.3, 5.1))),
           ).mul(LANDCOVER_EDGE_WARP_M);
           const uvMap: N = xz.add(warp).div(vec2(width_m, height_m));
-          const wRaw: N = texture(weights, uvMap).level(float(0));
+          const wRaw: N = grid(weights, uvMap);
           const w: N = wRaw.div(max(wRaw.x.add(wRaw.y).add(wRaw.z).add(wRaw.w), 1e-3));
           // Burnt grass, from the burn ratio (stored as (NBR + 1) / 2).
           const burnt: N = burntAt(uvMap);
@@ -164,8 +166,7 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
       // Normal map: image right = +x (east), image up = +z (south), as the textures are laid flat.
       const bump: N = blend(true).mul(GROUND_NORMAL_STRENGTH);
       const lit: N = blend(false);
-      const color: N = canopy ? lit.mul(mix(1, UNDER_CANOPY_SHADE, canopy)) : lit;
-      return { color, normal: normalize(geoNormal.add(vec3(bump.x, 0, bump.y))) };
+      return { color: lit, normal: normalize(geoNormal.add(vec3(bump.x, 0, bump.y))) };
     },
   };
 }
@@ -180,7 +181,7 @@ function buildWeights(data: TerrainData): THREE.DataTexture {
   }
   const tex = new THREE.DataTexture(px, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.colorSpace = THREE.NoColorSpace;
-  tex.minFilter = tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = tex.magFilter = THREE.NearestFilter; // read with textureLoad (bilinear.ts): no sampler
   tex.generateMipmaps = false;
   tex.flipY = false; // row 0 is north, which is z = 0
   tex.needsUpdate = true;

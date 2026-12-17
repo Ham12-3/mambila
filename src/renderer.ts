@@ -8,8 +8,16 @@ export type RendererKind = "webgpu" | "webgl2" | "software";
 
 const SOFTWARE = /swiftshader|llvmpipe|software|basic render/i;
 
+/** The ground shader samples about 20 textures (ground materials, satellite, shadow cascades); WebGPU's default
+ *  limit is 16. Ask for more when the GPU has it (Apple GPUs: 48). */
+const WANT_SAMPLED_TEXTURES = 32;
+
 export async function createRenderer(forceWebGL: boolean): Promise<THREE.WebGPURenderer> {
+  const gpu = (navigator as unknown as { gpu?: { requestAdapter(o?: object): Promise<any> } }).gpu;
+  const adapter = forceWebGL ? null : await gpu?.requestAdapter({ powerPreference: "high-performance" });
+  const most = adapter?.limits?.maxSampledTexturesPerShaderStage ?? 16;
   const renderer = new THREE.WebGPURenderer({
+    requiredLimits: { maxSampledTexturesPerShaderStage: Math.min(most, WANT_SAMPLED_TEXTURES) },
     antialias: true,
     // The area is 13 km wide and the aerial view is 6 km up: plain depth would flicker.
     logarithmicDepthBuffer: true,

@@ -123,6 +123,7 @@ export function createGrass(
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false; // placed in the shader
     mesh.name = o.name;
+    mesh.receiveShadow = true;
 
     const forward = new THREE.Vector3();
     return {

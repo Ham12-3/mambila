@@ -21,9 +21,49 @@ export const NODE_GRID = 64;
 /** Eye height in walk mode and for walking viewpoints. */
 export const EYE_HEIGHT_M = 1.7;
 
-/** Basic haze (phase 6 replaces it). Thinner with height, like dust in the dry-season air. */
-export const HAZE_DENSITY = 1.2e-4; // per metre, at y = 0 (the lowest point of the area)
-export const HAZE_SCALE_HEIGHT_M = 1200;
+/**
+ * Light and air (phase 6, atmosphere.ts). Sky, haze, the sun's colour and the ambient light all come from
+ * one model with two kinds of particle: air (scatters blue, thin, 8 km scale height) and harmattan dust
+ * (nearly grey, scatters forward, low). No sky or haze photos yet: the dust numbers are GUESSES, set so the
+ * far side of the area (13 km) keeps about 40% of its own colour and the sun turns orange low down.
+ */
+export const DUST_DENSITY = 9.85e-5; // extinction per metre at y = 0 (the lowest point of the area), green light
+export const DUST_SCALE_HEIGHT_M = 2000; // thinner above the plateau, so the sky overhead stays blue
+export const DUST_ANISOTROPY = 0.7; // Henyey-Greenstein g: dust scatters strongly forward (glow round the sun)
+/** How much light the haze sends back (multiple scattering, ground bounce), relative to single scattering. */
+export const HAZE_BRIGHTNESS = 0.16;
+/** Sun irradiance above the dust (three.js light units). Set so the map from above matches the satellite. */
+export const SUN_ABOVE_DUST = 5.4;
+/** Tone mapping (AgX) exposure; set so the map from above matches the satellite (checked Dec 2026, 4 spots). */
+export const EXPOSURE = 0.72;
+/**
+ * Eye adaptation: under the canopy the exposure rises up to this many times, by how deep below the top of
+ * the real canopy (raw surface model) the camera is, as a camera or an eye would adjust. GUESS.
+ */
+export const ADAPT_MAX = 2.6;
+/** Slight bloom on the sun and the bright sky round it. Strength 0 turns it off. */
+export const BLOOM_STRENGTH = 0.12;
+export const BLOOM_THRESHOLD = 1.5;
+/**
+ * Shadows: cascaded shadow maps from real trees out to SHADOW_FAR_M; beyond that, and for hills at any
+ * distance, a sun-horizon map from the height data (sunHorizon.ts). Measured Dec 2026 at 1440p in
+ * forest-interior: 3 cascades / 250 m / 2048 px ran at 31 fps; these settings at 47 fps.
+ */
+export const SHADOW_FAR_M = 150;
+export const SHADOW_CASCADES = 2;
+export const SHADOW_MAP_PX = 1536;
+/** Tree shadows fall on trees only at this LOD and nearer (0 = full detail, the nearest ~30-60 m). Further crowns
+ *  get their shade from the canopy AO; shadows on them cost ~6 ms in dense forest. Ground and grass always take them. */
+export const TREE_SHADOW_RECEIVE_LOD = 0;
+/**
+ * Sky light under the canopy: ambient light falls to AO_FLOOR this far below the top of the real canopy
+ * surface (the raw height data). GUESS for how dark the forest floor is.
+ */
+export const AO_FLOOR = 0.3;
+/** Trees and undergrowth go only part of the way to AO_FLOOR: leaves let light through and catch it from the
+ *  side, so crowns seen from below are not as dark as the ground. 0 = no AO on trees, 1 = same as the ground. GUESS. */
+export const TREE_AO_SHARE = 0.55;
+export const AO_DEPTH_M = 16;
 
 /**
  * Close-up ground materials (phase 3). Closer than DETAIL_NEAR_M the ground shows full texture detail;
@@ -75,11 +115,6 @@ export const TREE_LOD_NEAR_M = 60;
 export const TREE_LOD_MID_M = 500;
 /** Placement is worked out lazily in square chunks of this size and kept. */
 export const FOREST_CHUNK_M = 128;
-/**
- * Stand-in for shadows until phase 6: things under the canopy (forest floor, trunks, understory) are
- * darkened by this factor, because nothing casts shadows yet and full sun under trees looks wrong.
- */
-export const UNDER_CANOPY_SHADE = 0.35;
 /** Understory (shrubs, ferns, fallen logs) inside the forest, only this close to the camera. */
 export const UNDERSTORY_M = 70;
 export const UNDERSTORY_SPACING_M = 3;

@@ -7,7 +7,7 @@ import * as THREE from "three/webgpu";
 import {
   cameraPosition, clamp, float, floor, ivec2, min, mix, smoothstep, textureLoad, uniform, vec2, vec3,
 } from "three/tsl";
-import { FOREST_BLEND_M, FOREST_NEAR_M } from "./config";
+import { AO_DEPTH_M, AO_FLOOR, FOREST_BLEND_M, FOREST_NEAR_M } from "./config";
 import type { TerrainData } from "./terrainData";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,6 +20,11 @@ export interface HeightField {
   nearWeight(xz: N, rawY: N): N;
   /** Height of the drawn surface at xz for the current camera. */
   surface(xz: N): N;
+  /**
+   * Sky light reaching a world position (for material.aoNode): 1 at or above the top of the real canopy
+   * (the raw surface model), down to AO_FLOOR deep under it. Open ground and far terrain stay at 1.
+   */
+  canopyAO(world: N): N;
 }
 
 export function createHeightField(data: TerrainData): HeightField {
@@ -54,6 +59,10 @@ export function createHeightField(data: TerrainData): HeightField {
     surface(xz) {
       const h: N = sample(xz);
       return mix(h.x, h.y, nearWeight(xz, h.x));
+    },
+    canopyAO(world) {
+      const below: N = sample(vec2(world.x, world.z)).x.sub(world.y);
+      return mix(float(AO_FLOOR), float(1), smoothstep(AO_DEPTH_M, 0, below));
     },
   };
 }
