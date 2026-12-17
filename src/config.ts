@@ -62,3 +62,24 @@ export const GRASS_HEIGHT_MAX_M = 0.7;
 export const WIND_STRENGTH = 0.35;
 /** Direction the wind comes from (compass degrees). Dry-season harmattan comes from the north-east. */
 export const WIND_FROM_DEG = 45;
+
+/**
+ * Forest (phase 4). Trees are placed from the forest land cover inside the near band only
+ * (FOREST_NEAR_M + FOREST_BLEND_M); beyond it the raw surface model is the forest. They shrink into the
+ * rising canopy surface across the blend band, so there is no ring.
+ */
+/** Spacing of candidate tree spots (metres): about one canopy tree per 75 m2, crowns overlapping. */
+export const TREE_SPACING_M = 8;
+/** Level of detail by 3D distance: full trees, then simple trees, then camera-facing impostors. */
+export const TREE_LOD_NEAR_M = 100;
+export const TREE_LOD_MID_M = 500;
+/** Placement is worked out lazily in square chunks of this size and kept. */
+export const FOREST_CHUNK_M = 128;
+/**
+ * Stand-in for shadows until phase 6: things under the canopy (forest floor, trunks, understory) are
+ * darkened by this factor, because nothing casts shadows yet and full sun under trees looks wrong.
+ */
+export const UNDER_CANOPY_SHADE = 0.35;
+/** Understory (shrubs, ferns, fallen logs) inside the forest, only this close to the camera. */
+export const UNDERSTORY_M = 70;
+export const UNDERSTORY_SPACING_M = 3;

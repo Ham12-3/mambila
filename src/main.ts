@@ -1,8 +1,9 @@
-// Mambilla 3D: real terrain of Ngel Nyaki with satellite colour, close-up ground materials, dry-season grass, basic sun, sky and haze.
+// Mambilla 3D: real terrain of Ngel Nyaki with satellite colour, close-up ground materials, dry-season grass, forest, basic sun, sky and haze.
 // Phases and rules: CLAUDE.md and prompts/.
 import * as THREE from "three/webgpu";
 import Stats from "stats-gl";
 import { FlyWalkControls } from "./controls";
+import { createForest } from "./forest";
 import { createGrass } from "./grass";
 import { loadGroundMaterials } from "./groundMaterials";
 import { createHeightField } from "./heightField";
@@ -12,6 +13,7 @@ import { setupSky } from "./sky";
 import { loadTerrainData } from "./terrainData";
 import { loadTerrainInfo } from "./terrainInfo";
 import { createTerrainMesh } from "./terrainMesh";
+import { placeholderKinds, understoryKinds } from "./treeKinds";
 import { cameraForView, findView, isWalkingView } from "./viewpoints";
 import { wind } from "./wind";
 
@@ -38,8 +40,10 @@ async function main(): Promise<void> {
   const scene = new THREE.Scene();
   const ground = await loadGroundMaterials(terrain);
   const heights = createHeightField(terrain);
-  const terrainMesh = createTerrainMesh(terrain, heights, satellite, ground);
+  const terrainMesh = createTerrainMesh(terrain, heights, satellite, ground, params.trees);
   scene.add(terrainMesh.mesh);
+  const forest = params.trees ? createForest(terrain, heights, satellite, placeholderKinds(), understoryKinds()) : null;
+  if (forest) scene.add(forest.group);
   const grass = createGrass(terrain, heights, ground, satellite);
   scene.add(...grass.meshes);
   const haze = params.haze && (params.view ? findView(params.view).haze !== false : true);
@@ -93,8 +97,10 @@ async function main(): Promise<void> {
   renderer.setAnimationLoop((time) => {
     timer.update(time);
     controls?.update(Math.min(timer.getDelta(), 0.1));
+    if (import.meta.env.DEV) window.__CAMERA__ = camera;
     terrainMesh.update(camera);
     grass.update(camera);
+    forest?.update(camera);
     if (controls) wind.time.value = timer.getElapsed(); // frozen in ?view captures
     sky.update(camera.position);
     renderer.render(scene, camera);
@@ -104,6 +110,7 @@ async function main(): Promise<void> {
       drawCalls: renderer.info.render.drawCalls,
       triangles: renderer.info.render.triangles,
       terrainNodes: terrainMesh.nodeCount,
+      trees: forest ? [...forest.counts] : [0, 0, 0],
     };
     // Frame 1 is submitted by the time frame 2 starts.
     if (++frames === 2) window.__SCENE_READY__ = true;

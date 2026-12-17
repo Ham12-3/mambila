@@ -1,0 +1,415 @@
+// The forest near the camera (phase 4): trees placed from the real forest land cover.
+//
+// Placement (CPU, deterministic, worked out lazily per FOREST_CHUNK_M chunk and kept):
+// - candidate spots on a jittered TREE_SPACING_M grid; a spot is forest where data/landcover says so,
+//   with a sharp edge (the mask is read bilinearly and cut at about half);
+// - deep forest gets scattered emergents; edges and thin strips get more small trees;
+// - thin stream forests keep only spots in the lowest ground (valley bottoms), so trees follow the streams;
+// - canopy tree height follows the canopy offset there, so near-band trees reach about the height of the
+//   raw surface model that is the forest further away.
+//
+// Drawing: GPU instancing, one draw call per tree kind and level of detail (near mesh, mid mesh, far
+// camera-facing impostor). Only inside the near band. Across the blend band the trees shrink by the same
+// weight that raises the ground back to the raw canopy surface, so they sink into it with no ring.
+// Heights come from heightField.ts, so trees stand exactly on the drawn ground.
+import * as THREE from "three/webgpu";
+import {
+  abs, atan, attribute, floor, cameraPosition, cameraViewMatrix, float, fract, max, mix, normalize, pow, select,
+  sin, cos, smoothstep, sqrt, uniform, varying, vec3, vec4,
+} from "three/tsl";
+import {
+  FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M, TREE_SPACING_M,
+  UNDER_CANOPY_SHADE, UNDERSTORY_M, UNDERSTORY_SPACING_M,
+} from "./config";
+import type { HeightField } from "./heightField";
+import { boxBlur, type TerrainData } from "./terrainData";
+import type { TreeKind } from "./treeKinds";
+import { wind } from "./wind";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type N = any;
+
+const FOREST_CLASS = 10;
+const RANGE_M = FOREST_NEAR_M + FOREST_BLEND_M;
+/** Crowns lit by the sun come out darker than flat ground of the same colour; this matches them to the
+ *  satellite-coloured canopy surface beyond the near band (checked in the drone capture). */
+const CROWN_BRIGHTNESS = 1.25;
+const TRUNK_COLOUR = new THREE.Color(0.075, 0.062, 0.05); // linear, before canopy shade: dark grey-brown bark
+
+type Lod = 0 | 1 | 2; // near, mid, impostor
+const STRIDE = 4; // x, z, height, crown colour (sRGB packed as r * 65536 + g * 256 + b)
+/** Mean deep-forest satellite colour, for a tree with no forest pixel nearby. */
+const FALLBACK_CROWN = 38 * 65536 + 52 * 256 + 34;
+
+interface Chunk {
+  /** Per kind: x, z, height, seed for every tree. */
+  trees: Float32Array[];
+  /** Ground height (approx) per tree, per kind, for distances. */
+  ys: Float32Array[];
+  yMin: number;
+  yMax: number;
+  /** Understory, per understory kind, built only when the camera comes close. */
+  under?: Float32Array[];
+  underYs?: Float32Array[];
+}
+
+export interface Forest {
+  group: THREE.Group;
+  /** Choose trees and detail levels for this camera. Call once per frame. */
+  update(camera: THREE.Camera): void;
+  /** Drawn last update: trees near, mid, impostor, then understory items. */
+  readonly counts: [number, number, number, number];
+}
+
+export function createForest(
+  data: TerrainData, heights: HeightField, satellite: THREE.Texture, kinds: TreeKind[], under: TreeKind[] = [],
+): Forest {
+  const { info } = data;
+  const W = info.width_px, H = info.height_px, mpp = info.metres_per_pixel;
+
+  // CPU maps: forest (0/1) and forest thickness (blurred over about 60 m: 1 deep inside, low in strips).
+  const mask = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) mask[i] = data.classes[i] === FOREST_CLASS ? 1 : 0;
+  const thick = boxBlur(boxBlur(mask, W, H, 3), W, H, 3);
+  const bilinear = (a: Float32Array, x: number, z: number): number => {
+    const px = x / mpp - 0.5, pz = z / mpp - 0.5;
+    const x0 = Math.max(0, Math.min(W - 1, Math.floor(px))), z0 = Math.max(0, Math.min(H - 1, Math.floor(pz)));
+    const x1 = Math.min(x0 + 1, W - 1), z1 = Math.min(z0 + 1, H - 1);
+    const fx = Math.min(Math.max(px - x0, 0), 1), fz = Math.min(Math.max(pz - z0, 0), 1);
+    return (a[z0 * W + x0] * (1 - fx) + a[z0 * W + x1] * fx) * (1 - fz) + (a[z1 * W + x0] * (1 - fx) + a[z1 * W + x1] * fx) * fz;
+  };
+  const smooth = (e0: number, e1: number, v: number) => {
+    const t = Math.min(Math.max((v - e0) / (e1 - e0), 0), 1);
+    return t * t * (3 - 2 * t);
+  };
+
+  // Crown colour per tree from the satellite, averaged over nearby forest pixels only. Edge pixels of the
+  // 10 m satellite image mix in grass, which made edge crowns pale tan; deep-forest pixels count most.
+  const sat = readPixels(satellite.image as CanvasImageSource & { width: number; height: number });
+  const sx = sat.width / W, sz = sat.height / H;
+  const crownColourAt = (x: number, z: number): number => {
+    const px = Math.floor(x / mpp), pz = Math.floor(z / mpp);
+    let r = 0, g = 0, b = 0, wsum = 0;
+    for (let dz = -3; dz <= 3; dz++) {
+      for (let dx = -3; dx <= 3; dx++) {
+        const qx = px + dx, qz = pz + dz;
+        if (qx < 0 || qz < 0 || qx >= W || qz >= H || mask[qz * W + qx] === 0) continue;
+        const w = thick[qz * W + qx] ** 3;
+        const o = (Math.min(Math.floor(qz * sz), sat.height - 1) * sat.width + Math.min(Math.floor(qx * sx), sat.width - 1)) * 4;
+        r += sat.data[o] * w; g += sat.data[o + 1] * w; b += sat.data[o + 2] * w; wsum += w;
+      }
+    }
+    if (wsum === 0) return FALLBACK_CROWN;
+    return Math.round(r / wsum) * 65536 + Math.round(g / wsum) * 256 + Math.round(b / wsum);
+  };
+
+  const kindIndex = (name: string) => Math.max(0, kinds.findIndex((k) => k.name === name));
+  const KIND = { canopy: kindIndex("canopy"), emergent: kindIndex("emergent"), small: kindIndex("small") };
+
+  const chunks = new Map<number, Chunk>();
+  const chunksX = Math.ceil(info.width_m / FOREST_CHUNK_M), chunksZ = Math.ceil(info.height_m / FOREST_CHUNK_M);
+
+  function buildChunk(cx: number, cz: number): Chunk {
+    let s = (cx * 73856093) ^ (cz * 19349663) ^ 0x5bd1e995;
+    const rnd = () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const lists: number[][] = kinds.map(() => []);
+    const ys: number[][] = kinds.map(() => []);
+    let yMin = Infinity, yMax = -Infinity;
+    const n = Math.round(FOREST_CHUNK_M / TREE_SPACING_M);
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const x = cx * FOREST_CHUNK_M + (i + 0.1 + rnd() * 0.8) * TREE_SPACING_M;
+        const z = cz * FOREST_CHUNK_M + (j + 0.1 + rnd() * 0.8) * TREE_SPACING_M;
+        if (x >= info.width_m || z >= info.height_m) continue;
+        const m = bilinear(mask, x, z);
+        if (m < 0.35) continue;
+        const thickness = bilinear(thick, x, z);
+        let p = smooth(0.4, 0.6, m) * 0.92; // sharp edge, a few gaps inside
+        // Thin strips: keep the valley bottom only.
+        if (thickness < 0.7) {
+          const g = data.groundAt(x, z);
+          const avg = (data.groundAt(x - 15, z) + data.groundAt(x + 15, z) + data.groundAt(x, z - 15) + data.groundAt(x, z + 15)) / 4;
+          const low = smooth(1.5, -0.5, g - avg);
+          p *= low + (1 - low) * smooth(0.35, 0.7, thickness);
+        }
+        if (rnd() > p) continue;
+        const offset = data.rawAt(x, z) - data.groundAt(x, z);
+        const r = rnd();
+        let kind: number, height: number;
+        if (thickness > 0.85 && r < 0.035) {
+          kind = KIND.emergent; height = 30 + rnd() * 8;
+        } else if (r < (thickness < 0.6 ? 0.3 : 0.08)) {
+          kind = KIND.small; height = 7 + rnd() * 5;
+        } else {
+          kind = KIND.canopy; height = Math.min(Math.max(Math.max(offset, 14) + (rnd() - 0.5) * 5, 10), 26);
+        }
+        const y = data.groundAt(x, z);
+        lists[kind].push(x, z, height, crownColourAt(x, z));
+        ys[kind].push(y);
+        yMin = Math.min(yMin, y); yMax = Math.max(yMax, y + height);
+      }
+    }
+    return { trees: lists.map((l) => new Float32Array(l)), ys: ys.map((l) => new Float32Array(l)), yMin, yMax };
+  }
+
+  /** Shrubs, ferns and logs on a finer grid, inside the forest only (not in thin edges). */
+  function buildUnder(cx: number, cz: number, chunk: Chunk) {
+    let s = (cx * 83492791) ^ (cz * 2654435761) ^ 0x2545f491;
+    const rnd = () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    const lists: number[][] = under.map(() => []), ys: number[][] = under.map(() => []);
+    const n = Math.round(FOREST_CHUNK_M / UNDERSTORY_SPACING_M);
+    const step = FOREST_CHUNK_M / n;
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const x = cx * FOREST_CHUNK_M + (i + rnd()) * step, z = cz * FOREST_CHUNK_M + (j + rnd()) * step;
+        if (x >= info.width_m || z >= info.height_m || bilinear(mask, x, z) < 0.6) continue;
+        const r = rnd();
+        let k: number, size: number;
+        if (r < 0.3) { k = 0; size = 1 + rnd() * 2.2; } // shrub
+        else if (r < 0.62) { k = 1; size = 0.7 + rnd() * 0.8; } // fern
+        else if (r < 0.65) { k = 2; size = 4 + rnd() * 7; } // log (length)
+        else continue;
+        if (k >= under.length) continue;
+        lists[k].push(x, z, size, crownColourAt(x, z));
+        ys[k].push(data.groundAt(x, z));
+      }
+    }
+    chunk.under = lists.map((l) => new Float32Array(l));
+    chunk.underYs = ys.map((l) => new Float32Array(l));
+  }
+
+  const getChunk = (cx: number, cz: number): Chunk => {
+    const key = cz * chunksX + cx;
+    let c = chunks.get(key);
+    if (!c) { c = buildChunk(cx, cz); chunks.set(key, c); }
+    return c;
+  };
+
+  // --- drawing ---
+  const camRight = uniform(new THREE.Vector3(1, 0, 0));
+  const camUp = uniform(new THREE.Vector3(0, 1, 0));
+  const camBack = uniform(new THREE.Vector3(0, 0, 1));
+  const group = new THREE.Group();
+  group.name = "forest";
+
+  interface Batch { mesh: THREE.Mesh; attr: THREE.InstancedBufferAttribute; data: Float32Array; count: number }
+  const batches: Batch[][] = kinds.map((kind) => ([0, 1, 2] as Lod[]).map((lod) => makeBatch(kind, lod)));
+  const underBatches: Batch[] = under.map((kind) => makeBatch(kind, 0, true));
+
+  function makeBatch(kind: TreeKind, lod: Lod, understory = false): Batch {
+    const src = lod === 0 ? kind.near : lod === 1 ? kind.mid : impostorQuad;
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = src.index;
+    for (const [k, a] of Object.entries(src.attributes)) geometry.setAttribute(k, a);
+    const capacity = 1024;
+    const arr = new Float32Array(capacity * STRIDE);
+    const attr = new THREE.InstancedBufferAttribute(arr, STRIDE);
+    attr.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute("tree", attr);
+    geometry.instanceCount = 0;
+
+    // Per tree.
+    const inst: N = attribute("tree", "vec4");
+    const p: N = inst.xy;
+    const packed: N = inst.w;
+    const seed: N = fract(sin(p.x.mul(12.9898).add(p.y.mul(78.233))).mul(43758.5453));
+    const srgb: N = vec3(floor(packed.div(65536)), floor(packed.div(256)).mod(256), packed.mod(256)).div(255);
+    const sat: N = pow(srgb, vec3(2.2));
+    const hs: N = heights.sample(p);
+    const w: N = heights.nearWeight(p, hs.x);
+    const baseY: N = mix(hs.x, hs.y, w);
+    const treeH: N = inst.z.mul(w); // shrink into the rising canopy surface across the blend band
+    const widthJitter: N = mix(0.85, 1.15, fract(seed.mul(13.7)));
+    const tint: N = mix(vec3(1.06, 1.0, 0.88), vec3(0.9, 1.04, 1.02), fract(seed.mul(3.71))).mul(mix(0.8, 1.2, fract(seed.mul(7.13))));
+    const crownColour: N = sat.mul(tint).mul(CROWN_BRIGHTNESS);
+
+    const material = new THREE.MeshStandardNodeMaterial({ roughness: 0.9, metalness: 0 });
+    if (kind.name === "fern") material.side = THREE.DoubleSide; // fronds are single strips
+    material.name = `${understory ? "under" : "tree"}-${kind.name}-${lod}`;
+
+    if (lod < 2) {
+      const local: N = attribute("position", "vec3");
+      const ln: N = attribute("normal", "vec3");
+      const part: N = attribute("part", "float");
+      const shade: N = attribute("shade", "float");
+      const yaw: N = seed.mul(Math.PI * 2);
+      const c: N = cos(yaw), s: N = sin(yaw);
+      const sxz: N = treeH.mul(widthJitter);
+      const lx: N = local.x.mul(sxz), lz: N = local.z.mul(sxz);
+      const sway: N = wind.direction.mul(wind.strength.mul(0.012).mul(treeH).mul(pow(local.y, 2)).mul(part)
+        .mul(sin(wind.time.mul(0.8).add(seed.mul(40)))));
+      material.positionNode = vec3(
+        p.x.add(lx.mul(c).sub(lz.mul(s))).add(sway.x),
+        // Sunk a little so nothing floats on slopes; shrubs more, as they sit low and wide.
+        baseY.sub(treeH.mul(kind.name === "shrub" ? 0.12 : 0.015)).add(local.y.mul(treeH)),
+        p.y.add(lx.mul(s).add(lz.mul(c))).add(sway.y),
+      );
+      const nW: N = normalize(vec3(ln.x.mul(c).sub(ln.z.mul(s)), ln.y, ln.x.mul(s).add(ln.z.mul(c))));
+      const vN: N = varying(nW, `v${understory ? "Under" : "Tree"}N${lod}`);
+      material.normalNode = normalize(cameraViewMatrix.mul(vec4(vN, 0)).xyz);
+      const trunk: N = vec3(TRUNK_COLOUR.r, TRUNK_COLOUR.g, TRUNK_COLOUR.b).mul(UNDER_CANOPY_SHADE * (understory ? 1.4 : 1));
+      // Understory leaves are under the canopy: darker, and a little greener than the crowns seen from above.
+      const leaves: N = understory ? crownColour.mul(vec3(0.9, 1.1, 0.85)).mul(UNDER_CANOPY_SHADE * 1.3) : crownColour;
+      const colour: N = select(part.greaterThan(0.5), leaves.mul(shade), trunk);
+      const vC: N = varying(colour, `v${understory ? "Under" : "Tree"}C${lod}`);
+      material.colorNode = vC;
+    } else {
+      // Impostor: a camera-facing quad with a round, lumpy crown drawn in the fragment shader and lit as
+      // if it were a sphere, so it shades like the meshes it replaces.
+      const quad: N = attribute("position", "vec3"); // x, y in -1..1
+      const centre: N = vec3(p.x, baseY.add(treeH.mul(kind.crown.centreY)), p.y);
+      const rXZ: N = treeH.mul(kind.crown.radiusXZ).mul(widthJitter);
+      const toCam: N = normalize(cameraPosition.sub(centre));
+      const rY: N = mix(treeH.mul(kind.crown.radiusY), rXZ, abs(toCam.y));
+      material.positionNode = centre.add(camRight.mul(quad.x.mul(rXZ))).add(camUp.mul(quad.y.mul(rY)));
+      const uv: N = varying(quad.xy, "vImpUv");
+      const vSeed: N = varying(seed, "vImpSeed");
+      const vCrown: N = varying(crownColour, "vImpC");
+      const ang: N = atan(uv.y, uv.x);
+      const edge: N = sin(ang.mul(5).add(vSeed.mul(20))).mul(0.08).add(sin(ang.mul(11).add(vSeed.mul(9))).mul(0.05)).add(0.85);
+      const r: N = uv.length();
+      material.opacityNode = select(r.lessThan(edge), 1, 0);
+      material.alphaTest = 0.5;
+      const nn: N = uv.div(edge);
+      const nz: N = sqrt(max(float(1).sub(nn.dot(nn)), 0));
+      const nW: N = normalize(camRight.mul(nn.x).add(camUp.mul(nn.y)).add(camBack.mul(nz)).add(vec3(0, 0.35, 0)));
+      material.normalNode = normalize(cameraViewMatrix.mul(vec4(nW, 0)).xyz);
+      material.colorNode = vCrown.mul(mix(0.55, 1, smoothstep(-1, 1, uv.y)));
+    }
+
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false; // chunks are culled on the CPU
+    mesh.name = material.name;
+    group.add(mesh);
+    return { mesh, attr, data: arr, count: 0 };
+  }
+
+  // --- per frame ---
+  const frustum = new THREE.Frustum(), projView = new THREE.Matrix4(), box = new THREE.Box3();
+  const lastPos = new THREE.Vector3(Infinity, 0, 0), lastQuat = new THREE.Quaternion();
+  const counts: [number, number, number, number] = [0, 0, 0, 0];
+
+  const push = (b: Batch, src: Float32Array, k: number) => {
+    if ((b.count + 1) * STRIDE > b.data.length) {
+      const bigger = new Float32Array(b.data.length * 2);
+      bigger.set(b.data);
+      b.data = bigger;
+      b.attr = new THREE.InstancedBufferAttribute(bigger, STRIDE);
+      b.attr.setUsage(THREE.DynamicDrawUsage);
+      (b.mesh.geometry as THREE.InstancedBufferGeometry).setAttribute("tree", b.attr);
+    }
+    const o = b.count * STRIDE, i = k * STRIDE;
+    b.data[o] = src[i]; b.data[o + 1] = src[i + 1]; b.data[o + 2] = src[i + 2]; b.data[o + 3] = src[i + 3];
+    b.count++;
+  };
+
+  return {
+    group,
+    counts,
+    update(camera) {
+      camera.updateMatrixWorld();
+      const m = camera.matrixWorld.elements;
+      camRight.value.set(m[0], m[1], m[2]);
+      camUp.value.set(m[4], m[5], m[6]);
+      camBack.value.set(m[8], m[9], m[10]);
+      // Re-pick only when the camera has moved or turned a little.
+      const cam = camera.position;
+      if (cam.distanceTo(lastPos) < 2 && Math.abs(camera.quaternion.dot(lastQuat)) > 0.99995) return;
+      lastPos.copy(cam); lastQuat.copy(camera.quaternion);
+
+      projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(projView, camera.coordinateSystem);
+      for (const row of batches) for (const b of row) b.count = 0;
+      for (const b of underBatches) b.count = 0;
+
+      const c0x = Math.max(0, Math.floor((cam.x - RANGE_M) / FOREST_CHUNK_M));
+      const c1x = Math.min(chunksX - 1, Math.floor((cam.x + RANGE_M) / FOREST_CHUNK_M));
+      const c0z = Math.max(0, Math.floor((cam.z - RANGE_M) / FOREST_CHUNK_M));
+      const c1z = Math.min(chunksZ - 1, Math.floor((cam.z + RANGE_M) / FOREST_CHUNK_M));
+      const r2 = RANGE_M * RANGE_M, n2 = TREE_LOD_NEAR_M * TREE_LOD_NEAR_M, m2 = TREE_LOD_MID_M * TREE_LOD_MID_M;
+      for (let cz = c0z; cz <= c1z; cz++) {
+        for (let cx = c0x; cx <= c1x; cx++) {
+          // Skip chunks wholly out of range before building them.
+          const nx = Math.max(cx * FOREST_CHUNK_M, Math.min(cam.x, (cx + 1) * FOREST_CHUNK_M)) - cam.x;
+          const nz = Math.max(cz * FOREST_CHUNK_M, Math.min(cam.z, (cz + 1) * FOREST_CHUNK_M)) - cam.z;
+          if (nx * nx + nz * nz > r2) continue;
+          const chunk = getChunk(cx, cz);
+          if (!Number.isFinite(chunk.yMin)) continue;
+          box.min.set(cx * FOREST_CHUNK_M - 15, chunk.yMin - 5, cz * FOREST_CHUNK_M - 15);
+          box.max.set((cx + 1) * FOREST_CHUNK_M + 15, chunk.yMax + 25, (cz + 1) * FOREST_CHUNK_M + 15);
+          if (!frustum.intersectsBox(box)) continue;
+          // Understory, near the camera only.
+          if (under.length && nx * nx + nz * nz < UNDERSTORY_M * UNDERSTORY_M) {
+            if (!chunk.under) buildUnder(cx, cz, chunk);
+            const u2 = UNDERSTORY_M * UNDERSTORY_M;
+            for (let k = 0; k < under.length; k++) {
+              const t = chunk.under![k], ys = chunk.underYs![k];
+              for (let i = 0; i < ys.length; i++) {
+                const dx = t[i * STRIDE] - cam.x, dz = t[i * STRIDE + 1] - cam.z, dy = ys[i] - cam.y;
+                const h2 = dx * dx + dz * dz;
+                if (h2 + dy * dy > u2) continue;
+                // Hide a shrub or fern the camera stands in (as if pushed aside); logs stay.
+                const clear = t[i * STRIDE + 2] * 0.5 + 0.4;
+                if (k < 2 && h2 < clear * clear && cam.y - ys[i] < t[i * STRIDE + 2] + 0.5) continue;
+                push(underBatches[k], t, i);
+              }
+            }
+          }
+          for (let k = 0; k < kinds.length; k++) {
+            const t = chunk.trees[k], ys = chunk.ys[k];
+            for (let i = 0; i < ys.length; i++) {
+              const dx = t[i * STRIDE] - cam.x, dz = t[i * STRIDE + 1] - cam.z, dy = ys[i] + 10 - cam.y;
+              const d2 = dx * dx + dy * dy + dz * dz;
+              if (d2 > r2) continue;
+              push(batches[k][d2 < n2 ? 0 : d2 < m2 ? 1 : 2], t, i);
+            }
+          }
+        }
+      }
+      counts[0] = counts[1] = counts[2] = 0;
+      for (const b of underBatches) {
+        (b.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = b.count;
+        b.attr.clearUpdateRanges();
+        b.attr.addUpdateRange(0, b.count * STRIDE);
+        b.attr.needsUpdate = true;
+      }
+      counts[3] = underBatches.reduce((a, b) => a + b.count, 0);
+      batches.forEach((row) => row.forEach((b, lod) => {
+        const g = b.mesh.geometry as THREE.InstancedBufferGeometry;
+        g.instanceCount = b.count;
+        b.attr.clearUpdateRanges();
+        b.attr.addUpdateRange(0, b.count * STRIDE);
+        b.attr.needsUpdate = true;
+        counts[lod] += b.count;
+      }));
+    },
+  };
+}
+
+/** Quad in -1..1 for impostors. */
+const impostorQuad = (() => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3));
+  g.setAttribute("normal", new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], 3));
+  g.setIndex([0, 1, 2, 0, 2, 3]);
+  return g;
+})();
+
+/** RGBA pixels of an image (the satellite texture's), read once on the CPU. */
+function readPixels(img: CanvasImageSource & { width: number; height: number }): ImageData {
+  const canvas = new OffscreenCanvas(img.width, img.height);
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) throw new Error("no 2D canvas to read the satellite image");
+  ctx.drawImage(img, 0, 0);
+  return ctx.getImageData(0, 0, img.width, img.height);
+}

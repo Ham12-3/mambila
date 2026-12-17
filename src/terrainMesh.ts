@@ -11,7 +11,7 @@
 //   by land cover and tinted to the satellite colour (groundMaterials.ts).
 import * as THREE from "three/webgpu";
 import {
-  attribute, cameraViewMatrix, clamp, max, mix, normalize, texture, varying, vec2, vec3, vec4,
+  attribute, cameraViewMatrix, clamp, float, max, mix, normalize, texture, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import { LOD_SPLIT_FACTOR, NODE_GRID } from "./config";
 import type { GroundMaterials } from "./groundMaterials";
@@ -34,7 +34,7 @@ export interface TerrainMesh {
 }
 
 export function createTerrainMesh(
-  data: TerrainData, heights: HeightField, satellite: THREE.Texture, ground: GroundMaterials,
+  data: TerrainData, heights: HeightField, satellite: THREE.Texture, ground: GroundMaterials, trees = true,
 ): TerrainMesh {
   const { info } = data;
   const mpp = info.metres_per_pixel;
@@ -65,9 +65,19 @@ export function createTerrainMesh(
   const vNormal: N = varying(normalW, "vTerrainNormal");
   const vWorld: N = varying(vec3(xz.x, y, xz.y), "vTerrainWorld");
   const vUv = varying(xz.div(vec2(extent.x, extent.y)), "vTerrainUv");
-  const shaded = ground.shade(vWorld, texture(satellite, vUv).rgb, normalize(vNormal));
+  // Ground under trees is darker (no shadows until phase 6): forest cover times the near-band weight,
+  // which is also how much the trees have grown in (forest.ts).
+  const vNear: N = varying(w, "vTerrainNear");
+  const canopy: N = trees ? ground.forestAt(vec2(vWorld.x, vWorld.z)).mul(vNear) : undefined;
+  const shaded = ground.shade(vWorld, texture(satellite, vUv).rgb, normalize(vNormal), canopy);
   material.normalNode = normalize(cameraViewMatrix.mul(vec4(shaded.normal, 0)).xyz);
-  material.colorNode = shaded.color;
+  // Beyond the near band the raw surface is the forest. Give it a crown-sized mottle so it reads as
+  // treetops like the placed trees do, not a smooth sheet (otherwise the line where trees stop shows).
+  // Mipmaps average the mottle to 1 far away, so the satellite colour is unchanged there.
+  const far: N = float(1).sub(vNear);
+  const forestHere: N = ground.forestAt(vec2(vWorld.x, vWorld.z));
+  const mottle: N = texture(canopyMottle(), vec2(vWorld.x, vWorld.z).div(MOTTLE_TILE_M)).r.mul(2);
+  material.colorNode = shaded.color.mul(mix(float(1), mottle, forestHere.mul(far).mul(MOTTLE_STRENGTH)));
 
   // --- geometry: one tile with a skirt ring ---
   const geometry = new THREE.InstancedBufferGeometry();
@@ -191,4 +201,58 @@ function buildHeightBounds(data: TerrainData, leaf: number, root: number) {
       return Number.isFinite(l) ? [l, h] : [0, 0];
     },
   };
+}
+
+/** Size of one tile of the canopy mottle (metres), and how strong it is. */
+const MOTTLE_TILE_M = 120;
+const MOTTLE_STRENGTH = 0.9;
+
+let mottleTexture: THREE.DataTexture | null = null;
+/**
+ * A tileable pattern of round, lit crowns with dark gaps (about 9 m apart), stored as half its brightness
+ * so the shader's x2 gives a mean of exactly 1.
+ */
+function canopyMottle(): THREE.DataTexture {
+  if (mottleTexture) return mottleTexture;
+  const N = 256, CELLS = 13; // 120 m / 13 = 9.2 m crowns
+  let seed = 12345;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const pts: number[] = [];
+  for (let j = 0; j < CELLS; j++) for (let i = 0; i < CELLS; i++) pts.push(i + 0.15 + rnd() * 0.7, j + 0.15 + rnd() * 0.7, 0.7 + rnd() * 0.6);
+  const val = new Float32Array(N * N);
+  let sum = 0;
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const px = (x + 0.5) / N * CELLS, py = (y + 0.5) / N * CELLS;
+      let best = 9, bright = 1, lit = 0;
+      const ci = Math.floor(px), cj = Math.floor(py);
+      for (let dj = -1; dj <= 1; dj++) {
+        for (let di = -1; di <= 1; di++) {
+          const i = (ci + di + CELLS) % CELLS, j = (cj + dj + CELLS) % CELLS, k = (j * CELLS + i) * 3;
+          const qx = pts[k] + (ci + di - ((ci + di + CELLS) % CELLS)), qy = pts[k + 1] + (cj + dj - ((cj + dj + CELLS) % CELLS));
+          const d = Math.hypot(px - qx, py - qy);
+          if (d < best) { best = d; bright = pts[k + 2]; lit = (qy - py) * 0.6 - (px - qx) * 0.3; }
+        }
+      }
+      // Domed crown: brighter on the sunny side, dark in the gaps between crowns.
+      const v = bright * (1 - 0.75 * Math.min(best / 0.7, 1) ** 2) * (1 + lit * 0.5);
+      val[y * N + x] = Math.max(v, 0.05);
+      sum += val[y * N + x];
+    }
+  }
+  const mean = sum / (N * N);
+  const data = new Uint8Array(N * N * 4);
+  for (let i = 0; i < N * N; i++) {
+    const b = Math.min(255, Math.round((val[i] / mean) * 0.5 * 255));
+    data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = b; data[i * 4 + 3] = 255;
+  }
+  const tex = new THREE.DataTexture(data, N, N, THREE.RGBAFormat);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.generateMipmaps = true;
+  tex.minFilter = THREE.LinearMipmapLinearFilter;
+  tex.magFilter = THREE.LinearFilter;
+  tex.anisotropy = 8;
+  tex.needsUpdate = true;
+  mottleTexture = tex;
+  return tex;
 }

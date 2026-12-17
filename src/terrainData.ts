@@ -91,7 +91,7 @@ async function loadGray(url: string): Promise<Uint8Array> {
 }
 
 /** Separable box blur with clamped edges. */
-function boxBlur(src: Float32Array, W: number, H: number, r: number): Float32Array {
+export function boxBlur(src: Float32Array, W: number, H: number, r: number): Float32Array {
   const tmp = new Float32Array(src.length), out = new Float32Array(src.length);
   const k = 1 / (2 * r + 1);
   for (let z = 0; z < H; z++) {

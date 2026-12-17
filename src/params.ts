@@ -5,6 +5,7 @@
 //   ?stats=1|0         show or hide the FPS counter (default: shown, hidden in ?view captures)
 //   ?renderer=webgl2   force the WebGL2 fallback, for testing
 //   ?haze=0            turn the haze off, for checking colours against the satellite image
+//   ?trees=0           hide trees and understory, for checking the forest edge against the satellite image
 
 export type Season = "dry" | "wet";
 
@@ -15,6 +16,7 @@ export interface SceneParams {
   stats: boolean;
   forceWebGL: boolean;
   haze: boolean;
+  trees: boolean;
 }
 
 /** Version 1 is dry season, mid-morning (realism brief). */
@@ -40,6 +42,7 @@ export function readParams(search: string = location.search): SceneParams {
   const forceWebGL = q.get("renderer") === "webgl2";
 
   const haze = q.get("haze") !== "0";
+  const trees = q.get("trees") !== "0";
 
-  return { view, time, season, stats, forceWebGL, haze };
+  return { view, time, season, stats, forceWebGL, haze, trees };
 }
