@@ -44,3 +44,21 @@ export const LANDCOVER_EDGE_WARP_M = 6;
  */
 export const BURN_NBR_START = 0.02;
 export const BURN_NBR_FULL = -0.1;
+
+/**
+ * Dry-season grass (phase 3b). Tussocks are drawn on a grid that follows the camera: full blades out to
+ * GRASS_NEAR_M, simpler tussocks out to GRASS_MID_M, then the ground textures from phase 3.
+ * Heights and density are guesses until there are reference photos (captures/latest/NOTES.md).
+ */
+export const GRASS_NEAR_M = 14;
+export const GRASS_NEAR_SPACING_M = 0.45;
+export const GRASS_MID_M = 60;
+export const GRASS_MID_SPACING_M = 0.9;
+/** Tussock height range (metres) on unburnt grass. Burnt grass regrows at a quarter of this. */
+export const GRASS_HEIGHT_MIN_M = 0.3;
+export const GRASS_HEIGHT_MAX_M = 0.7;
+
+/** Wind for grass now and trees in phase 7. 0 = still, 1 = strong breeze. */
+export const WIND_STRENGTH = 0.35;
+/** Direction the wind comes from (compass degrees). Dry-season harmattan comes from the north-east. */
+export const WIND_FROM_DEG = 45;

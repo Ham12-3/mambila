@@ -1,9 +1,11 @@
-// Mambilla 3D: real terrain of Ngel Nyaki with satellite colour, close-up ground materials, basic sun, sky and haze.
+// Mambilla 3D: real terrain of Ngel Nyaki with satellite colour, close-up ground materials, dry-season grass, basic sun, sky and haze.
 // Phases and rules: CLAUDE.md and prompts/.
 import * as THREE from "three/webgpu";
 import Stats from "stats-gl";
 import { FlyWalkControls } from "./controls";
+import { createGrass } from "./grass";
 import { loadGroundMaterials } from "./groundMaterials";
+import { createHeightField } from "./heightField";
 import { readParams } from "./params";
 import { createRenderer } from "./renderer";
 import { setupSky } from "./sky";
@@ -11,6 +13,7 @@ import { loadTerrainData } from "./terrainData";
 import { loadTerrainInfo } from "./terrainInfo";
 import { createTerrainMesh } from "./terrainMesh";
 import { cameraForView, findView, isWalkingView } from "./viewpoints";
+import { wind } from "./wind";
 
 /** Where the free camera starts when there is no ?view. */
 const FREE_START_VIEW = "drone-over-forest-edge";
@@ -34,8 +37,11 @@ async function main(): Promise<void> {
 
   const scene = new THREE.Scene();
   const ground = await loadGroundMaterials(terrain);
-  const terrainMesh = createTerrainMesh(terrain, satellite, ground);
+  const heights = createHeightField(terrain);
+  const terrainMesh = createTerrainMesh(terrain, heights, satellite, ground);
   scene.add(terrainMesh.mesh);
+  const grass = createGrass(terrain, heights, ground, satellite);
+  scene.add(...grass.meshes);
   const haze = params.haze && (params.view ? findView(params.view).haze !== false : true);
   const sky = setupSky(scene, params.time, params.season, haze);
   console.info(`[sun] ${sky.sun.elevation.toFixed(1)}° up, azimuth ${sky.sun.azimuth.toFixed(0)}° (${params.season} season, ${params.time} h)`);
@@ -88,6 +94,8 @@ async function main(): Promise<void> {
     timer.update(time);
     controls?.update(Math.min(timer.getDelta(), 0.1));
     terrainMesh.update(camera);
+    grass.update(camera);
+    if (controls) wind.time.value = timer.getElapsed(); // frozen in ?view captures
     sky.update(camera.position);
     renderer.render(scene, camera);
     stats?.update();

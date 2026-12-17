@@ -3,19 +3,19 @@
 // - One grid tile (NODE_GRID x NODE_GRID quads, plus a skirt ring) is drawn once per quadtree node,
 //   with the node's position and size as an instanced attribute. Leaf nodes are 640 m (10 m quads,
 //   the data resolution); bigger nodes cover more ground with the same number of quads.
-// - The vertex shader reads heights from a float texture (R = raw surface model, G = ground under the
-//   canopy) and blends them by distance to the camera: lowered ground in the near band, raw canopy
-//   surface beyond it (config.ts). Normals come from the same heights.
+// - The vertex shader reads heights from heightField.ts (raw surface model and ground under the canopy)
+//   and blends them by distance to the camera: lowered ground in the near band, raw canopy surface
+//   beyond it (config.ts). Normals come from the same heights.
 // - Skirts (an extra ring of vertices pulled down) hide cracks where detail levels meet.
 // - Colour: the Sentinel-2 satellite image draped over the top; close up, real ground textures chosen
 //   by land cover and tinted to the satellite colour (groundMaterials.ts).
 import * as THREE from "three/webgpu";
 import {
-  attribute, cameraPosition, cameraViewMatrix, clamp, float, floor, ivec2, max, min, mix, normalize,
-  smoothstep, texture, textureLoad, uniform, varying, vec2, vec3, vec4,
+  attribute, cameraViewMatrix, clamp, max, mix, normalize, texture, varying, vec2, vec3, vec4,
 } from "three/tsl";
-import { FOREST_BLEND_M, FOREST_NEAR_M, LOD_SPLIT_FACTOR, NODE_GRID } from "./config";
+import { LOD_SPLIT_FACTOR, NODE_GRID } from "./config";
 import type { GroundMaterials } from "./groundMaterials";
+import type { HeightField } from "./heightField";
 import type { TerrainData } from "./terrainData";
 
 const LEAF_SIZE_M = 640;
@@ -33,35 +33,12 @@ export interface TerrainMesh {
   readonly nodeCount: number;
 }
 
-export function createTerrainMesh(data: TerrainData, satellite: THREE.Texture, ground: GroundMaterials): TerrainMesh {
+export function createTerrainMesh(
+  data: TerrainData, heights: HeightField, satellite: THREE.Texture, ground: GroundMaterials,
+): TerrainMesh {
   const { info } = data;
-  const W = info.width_px, H = info.height_px, mpp = info.metres_per_pixel;
+  const mpp = info.metres_per_pixel;
   const extent = new THREE.Vector2(info.width_m, info.height_m);
-
-  // Heights texture: R = raw, G = ground. Float, read with textureLoad (no filtering needed).
-  const rg = new Float32Array(W * H * 2);
-  for (let i = 0; i < W * H; i++) { rg[i * 2] = data.raw[i]; rg[i * 2 + 1] = data.ground[i]; }
-  const heightTex = new THREE.DataTexture(rg, W, H, THREE.RGFormat, THREE.FloatType);
-  heightTex.minFilter = heightTex.magFilter = THREE.NearestFilter;
-  heightTex.generateMipmaps = false;
-  heightTex.needsUpdate = true;
-
-  // Bilinear (raw, ground) at world xz, matching TerrainData.sample().
-  const maxTexel = vec2(W - 1, H - 1);
-  const load = (x: N, z: N): N => textureLoad(heightTex, ivec2(x, z)).xy;
-  const sampleHeights = (xz: N): N => {
-    const p: N = xz.div(mpp).sub(0.5);
-    const p0: N = clamp(floor(p), vec2(0, 0), maxTexel);
-    const p1: N = min(p0.add(1), maxTexel);
-    const f: N = clamp(p.sub(p0), 0, 1);
-    const a = load(p0.x, p0.y), b = load(p1.x, p0.y), c = load(p0.x, p1.y), d = load(p1.x, p1.y);
-    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-  };
-
-  const nearM = uniform(FOREST_NEAR_M), blendM = uniform(FOREST_BLEND_M);
-  // 1 in the near band, 0 beyond it. Must match nearWeight() in terrainData.ts.
-  const nearWeight = (xz: N, rawY: N): N =>
-    float(1).sub(smoothstep(nearM, nearM.add(blendM), vec3(xz.x, rawY, xz.y).sub(cameraPosition).length()));
 
   // --- vertex stage ---
   const node: N = attribute("nodeRect", "vec3"); // x0, z0, size
@@ -70,17 +47,17 @@ export function createTerrainMesh(data: TerrainData, satellite: THREE.Texture, g
   const cell: N = node.z.div(NODE_GRID);
   const xz: N = clamp(node.xy.add(local.xz.mul(node.z)), vec2(0, 0), vec2(extent.x, extent.y));
 
-  const hc = sampleHeights(xz);
-  const w = nearWeight(xz, hc.x);
+  const hc = heights.sample(xz);
+  const w = heights.nearWeight(xz, hc.x);
   const height = (h: N): N => mix(h.x, h.y, w);
   const y = height(hc).sub(skirt.mul(cell.mul(2).add(5)));
 
   // Normal from central differences, one quad apart (never finer than the data).
   const step: N = max(cell, mpp);
-  const hL = height(sampleHeights(xz.sub(vec2(step, 0))));
-  const hR = height(sampleHeights(xz.add(vec2(step, 0))));
-  const hN = height(sampleHeights(xz.sub(vec2(0, step))));
-  const hS = height(sampleHeights(xz.add(vec2(0, step))));
+  const hL = height(heights.sample(xz.sub(vec2(step, 0))));
+  const hR = height(heights.sample(xz.add(vec2(step, 0))));
+  const hN = height(heights.sample(xz.sub(vec2(0, step))));
+  const hS = height(heights.sample(xz.add(vec2(0, step))));
   const normalW = normalize(vec3(hL.sub(hR), step.mul(2), hN.sub(hS)));
 
   const material = new THREE.MeshStandardNodeMaterial({ roughness: 1, metalness: 0 });

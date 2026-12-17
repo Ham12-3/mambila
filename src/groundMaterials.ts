@@ -54,6 +54,8 @@ export interface GroundMaterials {
    * @param normal  geometric world normal from the heights
    */
   shade(world: N, satellite: N, normal: N): { color: N; normal: N };
+  /** 0..1: how burnt the grass is at world xz (from data/satellite/nbr.png). Safe in any control flow. */
+  burnt(xz: N): N;
 }
 
 export async function loadGroundMaterials(data: TerrainData): Promise<GroundMaterials> {
@@ -81,7 +83,11 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
   nbr.minFilter = nbr.magFilter = THREE.LinearFilter;
   const { width_m, height_m } = data.info;
 
+  const burntAt = (uv: N): N =>
+    smoothstep(BURN_NBR_START, BURN_NBR_FULL, texture(nbr, uv).level(float(0)).r.mul(2).sub(1));
+
   return {
+    burnt: (xz) => burntAt(xz.div(vec2(width_m, height_m))),
     shade(world, satellite, geoNormal) {
       const xz: N = vec2(world.x, world.z);
       const dist: N = world.sub(cameraPosition).length();
@@ -109,8 +115,7 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
           const wRaw: N = texture(weights, uvMap).level(float(0));
           const w: N = wRaw.div(max(wRaw.x.add(wRaw.y).add(wRaw.z).add(wRaw.w), 1e-3));
           // Burnt grass, from the burn ratio (stored as (NBR + 1) / 2).
-          const burnRatio: N = texture(nbr, uvMap).level(float(0)).r.mul(2).sub(1);
-          const burnt: N = smoothstep(BURN_NBR_START, BURN_NBR_FULL, burnRatio);
+          const burnt: N = burntAt(uvMap);
           const wAt = [w.x.mul(float(1).sub(burnt)), w.y, w.z, w.w, w.x.mul(burnt)];
 
           // Hiding the tiling: each texture is read twice at shifted positions, with the shift changing
