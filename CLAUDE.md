@@ -52,9 +52,11 @@ Read `reference/realism-brief.md` before any visual decision.
 
 ## App conventions the capture script needs
 
-- `npm run dev` serves on `http://localhost:5173`.
-- URL `?view=<name>` puts the camera at that viewpoint from `viewpoints.json` and turns off controls and animation.
+- `npm run dev` serves on `http://localhost:5180` (fixed port: 5173 is used by another project on this Mac). `npm run capture` checks the page title is "Mambilla 3D" before capturing.
+- URL `?view=<name>` puts the camera at that viewpoint from `viewpoints.json` and turns off controls and animation. `fov_deg` is the vertical field of view.
   Walking views (`height_above_ground_m` under 10) stand on the ground the app built (after the canopy offset), not on `ground_altitude_m`.
-- `window.__RENDERER__` says which renderer is really in use (`webgpu`, `webgl2`, or a software adapter). The capture script prints it.
-- When the scene has finished loading and drawn a frame, set `window.__SCENE_READY__ = true`.
+- `window.__RENDERER__` says which renderer is really in use (`webgpu`, `webgl2` or `software`), and `window.__RENDERER_DETAIL__` the GPU behind it. The capture script prints both and exits with code 1 if any view is not `webgpu`.
+- When the scene has finished loading and drawn a frame, set `window.__SCENE_READY__ = true`. If it fails to start, set `window.__SCENE_ERROR__` to the message instead.
 - `?time=<0-24>` sets time of day. `?season=wet|dry` sets the season.
+- `?stats=1|0` shows or hides the FPS counter (shown by default, hidden in `?view` captures). `?renderer=webgl2` forces the WebGL2 fallback for testing.
+- Code lives in `src/` (`main.ts` scene, `renderer.ts` renderer check, `viewpoints.ts` camera placement, `params.ts` URL options).

@@ -1,0 +1,26 @@
+{
+  "name": "mambilla-3d",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "sync-data": "node scripts/sync_data.mjs",
+    "predev": "npm run sync-data",
+    "dev": "vite",
+    "prebuild": "npm run sync-data",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "capture": "node scripts/capture_views.mjs"
+  },
+  "dependencies": {
+    "stats-gl": "^4.2.3",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "playwright": "^1.66.0",
+    "sharp": "^0.35.6",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

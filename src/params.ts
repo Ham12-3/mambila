@@ -1,0 +1,41 @@
+// URL options (see CLAUDE.md, "App conventions"):
+//   ?view=<name>       put the camera at a viewpoint from viewpoints.json; no controls, no animation
+//   ?time=<0-24>       hour of day
+//   ?season=dry|wet    season
+//   ?stats=1|0         show or hide the FPS counter (default: shown, hidden in ?view captures)
+//   ?renderer=webgl2   force the WebGL2 fallback, for testing
+
+export type Season = "dry" | "wet";
+
+export interface SceneParams {
+  view: string | null;
+  time: number;
+  season: Season;
+  stats: boolean;
+  forceWebGL: boolean;
+}
+
+/** Version 1 is dry season, mid-morning (realism brief). */
+const DEFAULT_TIME = 9.5;
+
+export function readParams(search: string = location.search): SceneParams {
+  const q = new URLSearchParams(search);
+  const view = q.get("view");
+
+  let time = DEFAULT_TIME;
+  if (q.has("time")) {
+    const t = Number(q.get("time"));
+    if (Number.isFinite(t) && t >= 0 && t <= 24) time = t;
+    else console.warn(`?time=${q.get("time")} is not an hour from 0 to 24; using ${DEFAULT_TIME}`);
+  }
+
+  let season: Season = "dry";
+  const s = q.get("season");
+  if (s === "wet" || s === "dry") season = s;
+  else if (s !== null) console.warn(`?season=${s} is not dry or wet; using dry`);
+
+  const stats = q.has("stats") ? q.get("stats") !== "0" : view === null;
+  const forceWebGL = q.get("renderer") === "webgl2";
+
+  return { view, time, season, stats, forceWebGL };
+}
