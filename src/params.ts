@@ -6,6 +6,7 @@
 //   ?renderer=webgl2   force the WebGL2 fallback, for testing
 //   ?haze=0            turn the haze off, for checking colours against the satellite image
 //   ?trees=0           hide trees and understory, for checking the forest edge against the satellite image
+//   ?sound=0           no sound (sound is always off in ?view captures)
 
 export type Season = "dry" | "wet";
 
@@ -17,6 +18,7 @@ export interface SceneParams {
   forceWebGL: boolean;
   haze: boolean;
   trees: boolean;
+  sound: boolean;
 }
 
 /** Version 1 is dry season, mid-morning (realism brief). */
@@ -43,6 +45,7 @@ export function readParams(search: string = location.search): SceneParams {
 
   const haze = q.get("haze") !== "0";
   const trees = q.get("trees") !== "0";
+  const sound = q.get("sound") !== "0" && view === null;
 
-  return { view, time, season, stats, forceWebGL, haze, trees };
+  return { view, time, season, stats, forceWebGL, haze, trees, sound };
 }

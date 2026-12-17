@@ -13,6 +13,7 @@ import { createHeightField } from "./heightField";
 import { readParams } from "./params";
 import { createRenderer } from "./renderer";
 import { setupSky, sunPosition } from "./sky";
+import { createSoundscape } from "./sound";
 import { createStreamMeshes, traceStreams } from "./streams";
 import { createSunHorizon } from "./sunHorizon";
 import { loadTerrainData } from "./terrainData";
@@ -151,6 +152,7 @@ async function main(): Promise<void> {
   };
   renderer.toneMappingExposure = adaptTarget();
 
+  const sound = params.sound ? createSoundscape(terrain, streams, params.time) : null;
   const timer = new THREE.Timer();
   let frames = 0;
   renderer.setAnimationLoop((time) => {
@@ -160,6 +162,7 @@ async function main(): Promise<void> {
     terrainMesh.update(camera);
     grass.update(camera);
     streamMeshes.update(camera);
+    sound?.update(camera);
     sky.update(camera);
     forest?.update(camera, sky.shadowFrusta());
     if (controls) wind.time.value = timer.getElapsed(); // frozen in ?view captures
@@ -182,7 +185,7 @@ async function main(): Promise<void> {
 }
 
 const helpText = (mode: string) =>
-  `${mode === "walk" ? "WALK" : "FLY"} · click to look · WASD move · ${mode === "walk" ? "" : "Q/E down/up · wheel speed · "}Shift fast · F ${mode === "walk" ? "fly" : "walk"}`;
+  `${mode === "walk" ? "WALK" : "FLY"} · click to look · WASD move · ${mode === "walk" ? "" : "Q/E down/up · wheel speed · "}Shift fast · F ${mode === "walk" ? "fly" : "walk"} · M sound`;
 
 function addHelp(): HTMLElement {
   const el = document.createElement("div");

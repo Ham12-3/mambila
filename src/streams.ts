@@ -39,7 +39,7 @@ const BED_DEPTH_M = 0.4;
 const SHORE_DROP_M = 1.0, SHORE_WIDTH_M = 1.5;
 const TILE_M = 500;
 
-interface Run {
+export interface Run {
   x: Float32Array; z: Float32Array;
   /** Water surface, y (metres above the lowest point of the area). Never rises downstream. */
   y: Float32Array;

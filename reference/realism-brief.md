@@ -41,6 +41,12 @@ Get photos for each one into `reference/species/<species-name>/` before modellin
 
 - Nigeria-Cameroon chimpanzee (*Pan troglodytes*) has been recorded in the reserve.
 - About 158 bird species were recorded on the plateau in one 2003 survey. Use real calls for the soundscape.
+- Birds approved for the soundscape (2026-12-17; among the most-recorded around Ngel Nyaki on GBIF):
+  - Forest: Yellow-rumped Tinkerbird (*Pogoniulus bilineatus*), Brown-throated Wattle-eye (*Platysteira cyanea*),
+    Tambourine Dove (*Turtur tympanistria*), Klaas's Cuckoo (*Chrysococcyx klaas*), Grey-backed Camaroptera (*Camaroptera brevicaudata*).
+  - Edges: Red-eyed Dove (*Streptopelia semitorquata*), Variable Sunbird (*Cinnyris venustus*).
+  - Grassland: Rufous-naped Lark (*Mirafra africana*), Croaking Cisticola (*Cisticola natalensis*), Singing Cisticola (*Cisticola cantans*),
+    Yellow-throated Longclaw (*Macronyx croceus*), Double-spurred Francolin (*Pternistis bicalcaratus*), African Stonechat (*Saxicola torquatus*).
 - Freshwater crayfish live in the forested streams.
 
 ## Weather, light and season

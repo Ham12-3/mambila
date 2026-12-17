@@ -1,0 +1,162 @@
+[
+  {
+    "species": "Pogoniulus bilineatus",
+    "common": "Yellow-rumped Tinkerbird",
+    "habitat": "forest",
+    "file": "assets/audio/birds/pogoniulus-bilineatus-319885.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) Robert Taylor, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/99057792",
+    "recorded_at": "iLembe, ZA-NL, ZA"
+  },
+  {
+    "species": "Pogoniulus bilineatus",
+    "common": "Yellow-rumped Tinkerbird",
+    "habitat": "forest",
+    "file": "assets/audio/birds/pogoniulus-bilineatus-1671917.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) marius, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/321816373",
+    "recorded_at": "Matutuíne, MZ-MP, MZ"
+  },
+  {
+    "species": "Platysteira cyanea",
+    "common": "Brown-throated Wattle-eye",
+    "habitat": "forest",
+    "file": "assets/audio/birds/platysteira-cyanea-891485.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) Ben Costamagna, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/198645159",
+    "recorded_at": "Kombo East, GM-WE, GM"
+  },
+  {
+    "species": "Turtur tympanistria",
+    "common": "Tambourine Dove",
+    "habitat": "forest",
+    "file": "assets/audio/birds/turtur-tympanistria-1962820.mp3",
+    "licence": "CC0 1.0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/observations/363067381",
+    "recorded_at": "Sarah Baartman District Municipality, South Africa"
+  },
+  {
+    "species": "Chrysococcyx klaas",
+    "common": "Klaas's Cuckoo",
+    "habitat": "forest",
+    "file": "assets/audio/birds/chrysococcyx-klaas-2231255.mp3",
+    "licence": "CC0 1.0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/observations/415093398",
+    "recorded_at": "Sarah Baartman District Municipality, South Africa"
+  },
+  {
+    "species": "Chrysococcyx klaas",
+    "common": "Klaas's Cuckoo",
+    "habitat": "forest",
+    "file": "assets/audio/birds/chrysococcyx-klaas-2164525.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) Shaun Swanepoel, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/401618536",
+    "recorded_at": "Garden Route District Municipality, South Africa"
+  },
+  {
+    "species": "Streptopelia semitorquata",
+    "common": "Red-eyed Dove",
+    "habitat": "edge",
+    "file": "assets/audio/birds/streptopelia-semitorquata-1934960.mp3",
+    "licence": "CC0 1.0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/observations/359457360",
+    "recorded_at": "Sarah Baartman District Municipality, South Africa"
+  },
+  {
+    "species": "Streptopelia semitorquata",
+    "common": "Red-eyed Dove",
+    "habitat": "edge",
+    "file": "assets/audio/birds/streptopelia-semitorquata-2127789.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) Jono, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/393108227",
+    "recorded_at": "MWFJ+VW9, Muiga, Kenya"
+  },
+  {
+    "species": "Cinnyris venustus",
+    "common": "Variable Sunbird",
+    "habitat": "edge",
+    "file": "assets/audio/birds/cinnyris-venustus-1187409.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) Elliot Greiner, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/238393447",
+    "recorded_at": "DR36, Ruhengeri, Musanze, RW"
+  },
+  {
+    "species": "Cinnyris venustus",
+    "common": "Variable Sunbird",
+    "habitat": "edge",
+    "file": "assets/audio/birds/cinnyris-venustus-1736744.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) i_c_riddell, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/334083195",
+    "recorded_at": "Newlands, Harare, Zimbabwe"
+  },
+  {
+    "species": "Cisticola natalensis",
+    "common": "Croaking Cisticola",
+    "habitat": "open",
+    "file": "assets/audio/birds/cisticola-natalensis-425194.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) Jan Ebr, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/115427951",
+    "recorded_at": "Chulu Game Res, Kenya"
+  },
+  {
+    "species": "Cisticola cantans",
+    "common": "Singing Cisticola",
+    "habitat": "open",
+    "file": "assets/audio/birds/cisticola-cantans-690786.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) Lucky Okpanachi Atabo, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/160907642",
+    "recorded_at": "Yankari, Alkaleri, NG-BA, NG"
+  },
+  {
+    "species": "Pternistis bicalcaratus",
+    "common": "Double-spurred Francolin",
+    "habitat": "open",
+    "file": "assets/audio/birds/pternistis-bicalcaratus-174454.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) Jan Ebr & Ivana Ebrová, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/71616086",
+    "recorded_at": "Skhirat-Temara, Morocco"
+  },
+  {
+    "species": "Camaroptera brevicaudata",
+    "common": "Grey-backed Camaroptera",
+    "habitat": "forest",
+    "file": "assets/audio/birds/camaroptera-brevicaudata-143503.mp3",
+    "licence": "CC BY 4.0",
+    "attribution": "(c) Lucky Atabo Okpanachi, some rights reserved (CC BY)",
+    "source": "https://www.inaturalist.org/observations/62879882",
+    "recorded_at": "Gayam, Nigeria"
+  },
+  {
+    "species": "Mirafra africana",
+    "common": "Rufous-naped Lark",
+    "habitat": "open",
+    "file": "assets/audio/birds/mirafra-africana-1934962.mp3",
+    "licence": "CC0 1.0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/observations/359457366",
+    "recorded_at": "Sarah Baartman District Municipality, South Africa"
+  },
+  {
+    "species": "Saxicola torquatus",
+    "common": "African Stonechat",
+    "habitat": "open",
+    "file": "assets/audio/birds/saxicola-torquatus-1935043.mp3",
+    "licence": "CC0 1.0",
+    "attribution": "no rights reserved",
+    "source": "https://www.inaturalist.org/observations/359467187",
+    "recorded_at": "Sarah Baartman District Municipality, South Africa"
+  }
+]
