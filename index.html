@@ -21,6 +21,22 @@
       #loading .status { font-size: 13px; color: #5a5848; min-height: 1.5em; }
       #minimap { position: fixed; right: 10px; top: 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.6);
                  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); pointer-events: none; }
+      #credits-button { position: fixed; right: 10px; bottom: 10px; padding: 4px 10px; border: 0; border-radius: 4px;
+                        font: 12px/1.4 system-ui, sans-serif; color: #fff; background: rgba(0, 0, 0, 0.45); cursor: pointer; }
+      #credits-button:hover { background: rgba(0, 0, 0, 0.65); }
+      #credits { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(20, 20, 14, 0.55); }
+      #credits[hidden] { display: none; }
+      #credits .panel { position: relative; width: min(820px, 92vw); max-height: 86vh; overflow: auto; padding: 20px 28px;
+                        border-radius: 8px; background: #f4f1e8; color: #23231c; font: 13px/1.5 system-ui, sans-serif; }
+      #credits h2 { margin: 0 0 6px; font-size: 22px; }
+      #credits h3 { margin: 18px 0 4px; font-size: 15px; }
+      #credits ul { margin: 0; padding-left: 18px; }
+      #credits li { margin: 3px 0; word-break: break-word; }
+      #credits .note { color: #6a675a; font-size: 12px; }
+      #credits p { margin: 4px 0; }
+      #credits .foot { margin-top: 16px; color: #6a675a; }
+      #credits a { color: #46621f; }
+      #credits .close { position: absolute; right: 12px; top: 8px; border: 0; background: none; font-size: 24px; cursor: pointer; color: #555; }
       #error { position: fixed; inset: 0; display: none; place-items: center; padding: 2rem;
                font: 16px/1.5 system-ui, sans-serif; color: #300; background: #fdd; white-space: pre-wrap; }
     </style>

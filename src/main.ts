@@ -107,6 +107,7 @@ async function main(): Promise<void> {
     persp.updateProjectionMatrix();
     camera = persp;
     const hud = addHelp();
+    addCreditsButton();
     minimap = createMinimap(info, satellite.image as CanvasImageSource);
     controls = new FlyWalkControls(persp, renderer.domElement, terrain, (mode) => {
       hud.dataset.mode = mode;
@@ -218,7 +219,21 @@ async function loadAllSpecies() {
 }
 
 const helpText = (mode: string) =>
-  `${mode === "walk" ? "WALK" : "FLY"} · click to look · WASD move · ${mode === "walk" ? "" : "Q/E down/up · wheel speed · "}Shift fast · F ${mode === "walk" ? "fly" : "walk"} · M sound · N map`;
+  `${mode === "walk" ? "WALK" : "FLY"} · click to look · WASD move · ${mode === "walk" ? "" : "Q/E down/up · wheel speed · "}Shift fast · F ${mode === "walk" ? "fly" : "walk"} · M sound · N map · C credits`;
+
+/** The Credits button and the C key; the screen itself is loaded when first opened. */
+function addCreditsButton(): void {
+  const open = (show?: boolean) => void import("./credits").then((m) => m.toggleCredits(show));
+  const btn = document.createElement("button");
+  btn.id = "credits-button";
+  btn.textContent = "Credits";
+  btn.addEventListener("click", () => open());
+  document.body.appendChild(btn);
+  window.addEventListener("keydown", (ev) => {
+    if (ev.code === "KeyC" && !ev.repeat) open();
+    else if (ev.code === "Escape") open(false);
+  });
+}
 
 function addHelp(): HTMLElement {
   const el = document.createElement("div");
