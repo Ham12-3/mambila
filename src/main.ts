@@ -20,6 +20,7 @@ import { createSunHorizon } from "./sunHorizon";
 import { loadTerrainData } from "./terrainData";
 import { loadTerrainInfo } from "./terrainInfo";
 import { createLoading } from "./loading";
+import { createMinimap } from "./minimap";
 import { createRenderScale } from "./renderScale";
 import { createTerrainMesh } from "./terrainMesh";
 import {
@@ -87,6 +88,7 @@ async function main(): Promise<void> {
   const aspect = window.innerWidth / window.innerHeight;
   let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera;
   let controls: FlyWalkControls | null = null;
+  let minimap: ReturnType<typeof createMinimap> | null = null;
 
   if (params.view) {
     const v = findView(params.view);
@@ -105,6 +107,7 @@ async function main(): Promise<void> {
     persp.updateProjectionMatrix();
     camera = persp;
     const hud = addHelp();
+    minimap = createMinimap(info, satellite.image as CanvasImageSource);
     controls = new FlyWalkControls(persp, renderer.domElement, terrain, (mode) => {
       hud.dataset.mode = mode;
       hud.textContent = helpText(mode);
@@ -166,6 +169,7 @@ async function main(): Promise<void> {
     sound?.update(camera);
     skyBirds.update(camera, controls ? Math.min(timer.getDelta(), 0.1) : 0, controls ? timer.getElapsed() : 0);
     sky.update(camera);
+    if (minimap) minimap.update(camera as THREE.PerspectiveCamera);
     forest?.update(camera, sky.shadowFrusta());
     if (controls) wind.time.value = timer.getElapsed(); // frozen in ?view captures
     const k = controls ? Math.min(1, timer.getDelta() * 1.5) : 1; // adapts over a second or so when moving
@@ -214,7 +218,7 @@ async function loadAllSpecies() {
 }
 
 const helpText = (mode: string) =>
-  `${mode === "walk" ? "WALK" : "FLY"} · click to look · WASD move · ${mode === "walk" ? "" : "Q/E down/up · wheel speed · "}Shift fast · F ${mode === "walk" ? "fly" : "walk"} · M sound`;
+  `${mode === "walk" ? "WALK" : "FLY"} · click to look · WASD move · ${mode === "walk" ? "" : "Q/E down/up · wheel speed · "}Shift fast · F ${mode === "walk" ? "fly" : "walk"} · M sound · N map`;
 
 function addHelp(): HTMLElement {
   const el = document.createElement("div");

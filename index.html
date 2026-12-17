@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Mambilla 3D</title>
+    <link rel="icon" href="data:," />
     <style>
       html, body { margin: 0; height: 100%; overflow: hidden; background: #c7d0d6; }
       canvas { display: block; }
@@ -18,6 +19,8 @@
       #loading .bar { width: min(360px, 70vw); height: 6px; margin: 6px auto 0; border-radius: 3px; background: rgba(0, 0, 0, 0.12); }
       #loading .bar > div { width: 0; height: 100%; border-radius: 3px; background: #6d7a3c; transition: width 0.25s; }
       #loading .status { font-size: 13px; color: #5a5848; min-height: 1.5em; }
+      #minimap { position: fixed; right: 10px; top: 10px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.6);
+                 box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35); pointer-events: none; }
       #error { position: fixed; inset: 0; display: none; place-items: center; padding: 2rem;
                font: 16px/1.5 system-ui, sans-serif; color: #300; background: #fdd; white-space: pre-wrap; }
     </style>
