@@ -11,10 +11,13 @@
 //   by land cover and tinted to the satellite colour (groundMaterials.ts).
 import * as THREE from "three/webgpu";
 import {
-  attribute, cameraViewMatrix, clamp, float, max, mix, normalize, texture, varying, vec2, vec3, vec4,
+  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, clamp, float, luminance, max, mix, normalize,
+  smoothstep, texture, varying, vec2, vec3, vec4,
 } from "three/tsl";
-import { LOD_SPLIT_FACTOR, NODE_GRID } from "./config";
-import type { GroundMaterials } from "./groundMaterials";
+import {
+  BURN_REGROWTH_LIFT, BURN_REGROWTH_MIX, GRASS_GREEN_CHROMA, GRASS_SIDE_FROM, GRASS_SIDE_MAX, GRASS_SIDE_TO, LOD_SPLIT_FACTOR, NODE_GRID,
+} from "./config";
+import { grassChroma, type GroundMaterials } from "./groundMaterials";
 import type { HeightField } from "./heightField";
 import type { TerrainData } from "./terrainData";
 
@@ -79,7 +82,24 @@ export function createTerrainMesh(
   const far: N = float(1).sub(vNear);
   const forestHere: N = ground.forestAt(vec2(vWorld.x, vWorld.z));
   const mottle: N = texture(canopyMottle(), vec2(vWorld.x, vWorld.z).div(MOTTLE_TILE_M)).r.mul(2);
-  material.colorNode = shaded.color.mul(mix(float(1), mottle, forestHere.mul(far).mul(MOTTLE_STRENGTH)));
+  // Dry grass seen from the side shows its straw blades, not the red soil between them that the satellite
+  // sees from above (config.ts: GRASS_BLADE_CHROMA). Grass share, burn and the hue patches are worked out
+  // per pixel: as per-vertex varyings they came out empty near the camera.
+  // The view ray: from the camera for perspective, the camera's own axis for the map view (orthographic).
+  const xzPx: N = vec2(vWorld.x, vWorld.z);
+  const grassHere: N = ground.grassAt(xzPx), burntHere: N = ground.burnt(xzPx);
+  const vGrass: N = grassHere.mul(float(1).sub(burntHere));
+  const vBurnt: N = grassHere.mul(burntHere);
+  const vChroma: N = grassChroma(xzPx);
+  const ortho: N = (cameraProjectionMatrix as N).element(3).w;
+  const toCamera: N = normalize(mix(cameraPosition.sub(vWorld), (cameraWorldMatrix as N).element(2).xyz, ortho));
+  const sideView: N = smoothstep(GRASS_SIDE_FROM, GRASS_SIDE_TO, normalize(vNormal).dot(toCamera));
+  const lum: N = luminance(shaded.color);
+  const dry: N = mix(shaded.color, vChroma.mul(lum), vGrass.mul(sideView).mul(GRASS_SIDE_MAX));
+  // Burn scars from the side: partly regrown, lighter and greener than the dark scar seen from above.
+  const regrown: N = vec3(...GRASS_GREEN_CHROMA).mul(lum).mul(BURN_REGROWTH_LIFT);
+  const grassy: N = mix(dry, regrown, vBurnt.mul(sideView).mul(BURN_REGROWTH_MIX));
+  material.colorNode = grassy.mul(mix(float(1), mottle, forestHere.mul(far).mul(MOTTLE_STRENGTH)));
 
   // --- geometry: one tile with a skirt ring ---
   const geometry = new THREE.InstancedBufferGeometry();

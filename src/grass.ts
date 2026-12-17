@@ -8,17 +8,18 @@
 // noise), how tall it is (shorter regrowth where the satellite burn ratio says burnt), its colour and
 // its sway. Nothing per tussock lives on the CPU, so moving the camera costs nothing.
 //
-// Colour: each tussock takes the satellite colour under it and varies it a little (straw to red-brown),
-// so from the middle distance the grass has the same average colour as the ground beyond it.
+// Colour: each tussock takes the satellite colour's brightness under it with the straw hue of blades seen
+// from the side (groundMaterials.ts: bladeColour), varied a little (straw to red-brown), so from the
+// middle distance the grass has the same average colour as the ground beyond it.
 import * as THREE from "three/webgpu";
 import {
-  attribute, cameraPosition, cameraViewMatrix, cos, float, hash, instanceIndex, mix, normalize, pow, select,
+  attribute, cameraPosition, cameraViewMatrix, cos, float, hash, instanceIndex, luminance, mix, normalize, pow, select,
   sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import {
-  GRASS_HEIGHT_MAX_M, GRASS_HEIGHT_MIN_M, GRASS_MID_M, GRASS_MID_SPACING_M, GRASS_NEAR_M, GRASS_NEAR_SPACING_M,
+  GRASS_GREEN_CHROMA, GRASS_SEED_CHROMA, GRASS_SIDE_MAX, GRASS_HEIGHT_MAX_M, GRASS_HEIGHT_MIN_M, GRASS_MID_M, GRASS_MID_SPACING_M, GRASS_NEAR_M, GRASS_NEAR_SPACING_M,
 } from "./config";
-import type { GroundMaterials } from "./groundMaterials";
+import { grassChroma, type GroundMaterials } from "./groundMaterials";
 import type { HeightField } from "./heightField";
 import type { TerrainData } from "./terrainData";
 import { wind } from "./wind";
@@ -108,7 +109,12 @@ export function createGrass(
     const tint: N = mix(vec3(1.06, 1.0, 0.92), vec3(1.0, 0.9, 0.88), h(7)).mul(mix(0.82, 1.2, h(8)));
     const regrowth: N = vec3(0.75, 1.15, 0.55); // fresh shoots after a fire are greener
     const tipShade: N = mix(0.62, 1.35, pow(t, 0.8));
-    const colour: N = sat.mul(tint).mul(mix(vec3(1, 1, 1), regrowth, burnt.mul(0.6))).mul(tipShade).mul(GRASS_BRIGHTNESS);
+    // Gold blades with the ground's green patches; greener at the base, pale gold seed heads on most tips.
+    const lum: N = luminance(sat);
+    const base: N = mix(grassChroma(p), vec3(...GRASS_GREEN_CHROMA), float(1).sub(smoothstep(0.0, 0.45, t)).mul(0.5));
+    const blade: N = mix(base, vec3(...GRASS_SEED_CHROMA).mul(1.2), smoothstep(0.72, 0.95, t).mul(select(h(9).lessThan(0.65), 0.8, 0)));
+    // Some red-brown kept, as on the ground beyond (GRASS_SIDE_MAX), so the tussocks match it.
+    const colour: N = mix(sat, blade.mul(lum), GRASS_SIDE_MAX).mul(tint).mul(mix(vec3(1, 1, 1), regrowth, burnt.mul(0.6))).mul(tipShade).mul(GRASS_BRIGHTNESS);
 
     const material = new THREE.MeshStandardNodeMaterial({ side: THREE.DoubleSide, roughness: 0.85, metalness: 0 });
     material.positionNode = world;

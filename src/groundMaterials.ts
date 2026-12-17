@@ -17,7 +17,7 @@ import {
   cameraPosition, dFdx, dFdy, float, floor, Fn, fract, If, luminance, max, mix, mx_noise_float, normalize, sin, smoothstep, texture, vec2, vec3,
 } from "three/tsl";
 import {
-  BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
+  BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, GRASS_BLADE_CHROMA, GRASS_BLADE_GAIN, GRASS_GREEN_CHROMA, GRASS_GREEN_SHARE, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
 } from "./config";
 import { bilinear } from "./bilinear";
 import type { TerrainData } from "./terrainData";
@@ -55,10 +55,27 @@ export interface GroundMaterials {
    * @param normal  geometric world normal from the heights
    */
   shade(world: N, satellite: N, normal: N): { color: N; normal: N };
+  /** 0..1: grass land cover (grass, shrub, wetland) at world xz (no edge noise). */
+  grassAt(xz: N): N;
   /** 0..1: forest land cover at world xz (no edge noise). */
   forestAt(xz: N): N;
   /** 0..1: how burnt the grass is at world xz (from data/satellite/nbr.png). Safe in any control flow. */
   burnt(xz: N): N;
+}
+
+/**
+ * Hue of dry grass seen from the side at world xz (luminance 1): gold, with greener patches about
+ * 40-150 m across. Terrain and tussocks share it, so the tussocks match the ground beyond them.
+ */
+export function grassChroma(xz: N): N {
+  const n: N = mx_noise_float(xz.mul(0.022)).add(mx_noise_float(xz.mul(0.07).add(vec2(31.7, 12.9))).mul(0.5));
+  const green: N = smoothstep(-0.3, 0.3, n).mul(GRASS_GREEN_SHARE);
+  return mix(vec3(...GRASS_BLADE_CHROMA), vec3(...GRASS_GREEN_CHROMA), green).mul(GRASS_BLADE_GAIN);
+}
+
+/** Dry grass as the blades look from the side: colour c's brightness with the hue at xz (config.ts). */
+export function bladeColour(c: N, xz: N): N {
+  return grassChroma(xz).mul(luminance(c));
 }
 
 export async function loadGroundMaterials(data: TerrainData): Promise<GroundMaterials> {
@@ -101,6 +118,7 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
   return {
     burnt: (xz) => burntAt(xz.div(vec2(width_m, height_m))),
     forestAt: (xz) => grid(weights, xz.div(vec2(width_m, height_m))).g,
+    grassAt: (xz) => grid(weights, xz.div(vec2(width_m, height_m))).r,
     shade(world, satellite, geoNormal) {
       const xz: N = vec2(world.x, world.z);
       const dist: N = world.sub(cameraPosition).length();

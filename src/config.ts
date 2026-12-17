@@ -181,3 +181,30 @@ export const STREAM_VISIBLE_M = 1300;
 export const STREAM_ROCKS_M = 200;
 /** Ripple drift, m/s. */
 export const STREAM_FLOW_SPEED = 0.4;
+
+/**
+ * Dry-grass colour seen from the side (phase 8, round 2). The satellite looks straight down and sees red
+ * laterite between the tussocks, so its grass is a pinkish tan (hue about 27, sRGB 95,70,49). From the
+ * side the blades hide the soil: the near grass in the Ngel Nyaki photo (29 Nov 2012) measures hue 42,
+ * sat 0.34 and the December 2025 close-ups hue 59-66, sat 0.36. This is that straw colour in linear RGB
+ * with luminance 1 (sRGB 125,117,81); grass keeps the satellite's brightness and takes this hue.
+ */
+export const GRASS_BLADE_CHROMA: [number, number, number] = [1.353, 0.958, 0.373];
+/** Round 2b, by request: the straw above made warmer gold (sRGB 150,128,82, hue 41, sat 0.45) and a little brighter. */
+export const GRASS_BLADE_GAIN = 1.08;
+/** Green of the still-living bases and of greener patches (Dec 2025 close-ups; sRGB 110,118,70), luminance 1. */
+export const GRASS_GREEN_CHROMA: [number, number, number] = [0.934, 1.084, 0.365];
+/** Pale gold of the seed heads on tussock tips (Dec 2025 close-ups; sRGB 200,180,130), luminance 1. */
+export const GRASS_SEED_CHROMA: [number, number, number] = [1.243, 0.98, 0.479];
+/** At most this share of green in the greener patches (patches about 40-150 m across; GUESS). */
+export const GRASS_GREEN_SHARE = 0.75;
+/** Burn scars seen from the side: partly regrown, so lighter and greener than the satellite's dark scar. */
+export const BURN_REGROWTH_LIFT = 1.9, BURN_REGROWTH_MIX = 0.8;
+/**
+ * How the ground turns from the satellite colour (seen from above) to the blade colour (seen from the
+ * side), by the cosine between the ground normal and the view: all satellite at or above FROM, the most
+ * blade colour at or below TO. The map view looks straight down and keeps matching the satellite.
+ */
+export const GRASS_SIDE_FROM = 0.97, GRASS_SIDE_TO = 0.5;
+/** At most this much blade colour on the ground: some red soil still shows between tussocks (GUESS; 0.85 before, by request). */
+export const GRASS_SIDE_MAX = 0.7;
