@@ -19,6 +19,7 @@ import { createStreamMeshes, traceStreams } from "./streams";
 import { createSunHorizon } from "./sunHorizon";
 import { loadTerrainData } from "./terrainData";
 import { loadTerrainInfo } from "./terrainInfo";
+import { createRenderScale } from "./renderScale";
 import { createTerrainMesh } from "./terrainMesh";
 import {
   ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
@@ -40,7 +41,7 @@ async function main(): Promise<void> {
     new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}data/satellite/satellite_rgb.jpg`),
   ]);
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  const renderScale = createRenderScale(renderer, params.view === null && params.dynres);
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.toneMapping = THREE.AgXToneMapping;
   renderer.toneMappingExposure = EXPOSURE;
@@ -142,6 +143,7 @@ async function main(): Promise<void> {
     if (camera instanceof THREE.PerspectiveCamera) camera.aspect = a;
     else { const h = camera.top; camera.left = -h * a; camera.right = h * a; }
     camera.updateProjectionMatrix();
+    renderScale.resize();
     renderer.setSize(window.innerWidth, window.innerHeight);
     sky.resize();
   });
@@ -160,6 +162,7 @@ async function main(): Promise<void> {
   let frames = 0;
   renderer.setAnimationLoop((time) => {
     timer.update(time);
+    renderScale.update(timer.getDelta());
     controls?.update(Math.min(timer.getDelta(), 0.1));
     if (import.meta.env.DEV) { window.__CAMERA__ = camera; window.__SCENE__ = scene; window.__GROUND__ = terrain.groundAt; (window as unknown as { __RENDERER_OBJ__: unknown; __STREAMS__: unknown }).__RENDERER_OBJ__ = renderer; (window as unknown as { __STREAMS__: unknown }).__STREAMS__ = streams; }
     terrainMesh.update(camera);
@@ -180,6 +183,8 @@ async function main(): Promise<void> {
       drawCalls: renderer.info.render.drawCalls,
       triangles: renderer.info.render.triangles - (forest?.shadowTriangles ?? 0),
       shadowTriangles: forest?.shadowTriangles ?? 0,
+      treePickMs: forest?.pickMs ?? 0,
+      renderScale: renderScale.scale,
       terrainNodes: terrainMesh.nodeCount,
       trees: forest ? [...forest.counts] : [0, 0, 0, 0, 0],
     };

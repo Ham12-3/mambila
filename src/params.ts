@@ -7,6 +7,7 @@
 //   ?haze=0            turn the haze off, for checking colours against the satellite image
 //   ?trees=0           hide trees and understory, for checking the forest edge against the satellite image
 //   ?sound=0           no sound (sound is always off in ?view captures)
+//   ?dynres=0          keep full resolution (dynamic resolution is on in the free camera, off in ?view)
 
 export type Season = "dry" | "wet";
 
@@ -19,6 +20,7 @@ export interface SceneParams {
   haze: boolean;
   trees: boolean;
   sound: boolean;
+  dynres: boolean;
 }
 
 /** Version 1 is dry season, mid-morning (realism brief). */
@@ -47,5 +49,7 @@ export function readParams(search: string = location.search): SceneParams {
   const trees = q.get("trees") !== "0";
   const sound = q.get("sound") !== "0" && view === null;
 
-  return { view, time, season, stats, forceWebGL, haze, trees, sound };
+  const dynres = q.get("dynres") !== "0";
+
+  return { view, time, season, stats, forceWebGL, haze, trees, sound, dynres };
 }

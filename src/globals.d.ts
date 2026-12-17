@@ -12,7 +12,7 @@ declare global {
     __RENDERER_DETAIL__?: string;
     /** Last frame's draw calls, triangles and terrain nodes (CLAUDE.md rule 6). */
     /** Last frame: draw calls (all passes), visible triangles, triangles drawn into shadow maps, terrain nodes, trees. */
-    __PERF__?: { drawCalls: number; triangles: number; shadowTriangles: number; terrainNodes: number; trees: number[] };
+    __PERF__?: { drawCalls: number; triangles: number; shadowTriangles: number; treePickMs: number; renderScale: number; terrainNodes: number; trees: number[] };
     /** With ?view: facts about the camera spot, printed by the capture script. */
     /** Dev server only: the camera, so test scripts can move it (e.g. to check the near-band seam). */
     __CAMERA__?: unknown;

@@ -66,6 +66,8 @@ export interface Forest {
   readonly counts: [number, number, number, number, number];
   /** Triangles drawn into the shadow maps last update (not visible triangles). */
   readonly shadowTriangles: number;
+  /** Milliseconds the last re-pick of trees took on the CPU (0 when the camera had not moved). */
+  readonly pickMs: number;
 }
 
 export function createForest(
@@ -423,6 +425,9 @@ export function createForest(
 
     const mesh = new THREE.Mesh(geometry, material);
     mesh.frustumCulled = false; // chunks are culled on the CPU
+    // Nearest detail level drawn first, so further trees hidden behind them fail the depth test before
+    // shading (phase 9: inside the forest most impostors are behind near crowns).
+    mesh.renderOrder = understory ? 0 : lod;
     mesh.receiveShadow = lod <= TREE_SHADOW_RECEIVE_LOD; // further crowns and impostors: canopy AO and sun-horizon shade
     mesh.name = material.name;
     group.add(mesh);
@@ -449,12 +454,14 @@ export function createForest(
     group.add(mesh);
     return { mesh, attr, data: arr, count: 0 };
   }
+  // Cascade 0 (nearest) uses the full trees for dappled light; further cascades the simplest mesh a kind has
+  // (phase 9: their shadow texels are too coarse to show leaf detail).
   const casters: Batch[][] = kinds.map((kind, k) => Array.from({ length: SHADOW_CASCADES }, (_, c) =>
-    makeCaster(batches[k][Math.min(c, kind.far ? 2 : 1)]!, c)));
+    makeCaster(batches[k][c === 0 ? 0 : kind.far ? 2 : 1]!, c)));
 
   // --- per frame ---
   const frustum = new THREE.Frustum(), projView = new THREE.Matrix4(), box = new THREE.Box3(), sphere = new THREE.Sphere();
-  let shadowTris = 0;
+  let shadowTris = 0, pickMs = 0;
   const lastPos = new THREE.Vector3(Infinity, 0, 0), lastQuat = new THREE.Quaternion();
   const counts: [number, number, number, number, number] = [0, 0, 0, 0, 0];
 
@@ -472,6 +479,45 @@ export function createForest(
     b.count++;
   };
 
+  /**
+   * Under the canopy (phase 9): how far the eye can see in each direction, from the height data, or null
+   * when the camera is not under the crowns. Rays at a spread of angles march out from the eye; a ray stops
+   * at the ground, in the crown layer (the upper part of the canopy: raw surface minus ground), or after
+   * running OCCLUSION_TRUNK_M among trunks and undergrowth. Rays that climb out above the canopy or cross
+   * open ground go on. Trees past the furthest ray in their direction are hidden behind nearer trees, so
+   * they are not drawn (inside Ngel Nyaki that is most of the 45 000 impostors).
+   */
+  const reachBuf = new Float32Array(REACH_BINS);
+  const rayTan = Array.from({ length: 19 }, (_, i) => Math.tan(((i * 3 - 30) * Math.PI) / 180));
+  function underCanopyReach(cam: THREE.Vector3): Float32Array | null {
+    const g0 = data.groundAt(cam.x, cam.z), canopy0 = data.rawAt(cam.x, cam.z) - g0;
+    if (canopy0 < 10 || cam.y > g0 + CROWN_BASE_FRAC * canopy0) return null;
+    for (let a = 0; a < REACH_BINS; a++) {
+      const ang = ((a + 0.5) / REACH_BINS) * 2 * Math.PI, sx = Math.sin(ang), sz = -Math.cos(ang);
+      let best = 0;
+      for (const tn of rayTan) {
+        let trunkRun = 0, s = 0, stop = Infinity;
+        while (s < RANGE_M) {
+          const step = s < 40 ? 4 : 8;
+          s += step;
+          const x = cam.x + sx * s, z = cam.z + sz * s;
+          if (x < 0 || z < 0 || x > info.width_m || z > info.height_m) break;
+          const y = cam.y + s * tn, g = data.groundAt(x, z);
+          if (y < g) { stop = s; break; }
+          const r = data.rawAt(x, z), canopy = r - g;
+          if (canopy < 8 || y > r) { trunkRun = 0; continue; } // open ground, or above the crowns
+          if (y > g + CROWN_BASE_FRAC * canopy) { stop = s; break; } // into the crown layer
+          trunkRun += step;
+          if (trunkRun > OCCLUSION_TRUNK_M) { stop = s; break; } // too many trunks and shrubs in the way
+        }
+        best = Math.max(best, stop);
+        if (best === Infinity) break;
+      }
+      reachBuf[a] = best;
+    }
+    return reachBuf;
+  }
+
   const flush = (b: Batch) => {
     (b.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = b.count;
     b.attr.clearUpdateRanges();
@@ -483,7 +529,9 @@ export function createForest(
     group,
     counts,
     get shadowTriangles() { return shadowTris; },
+    get pickMs() { return pickMs; },
     update(camera, shadowFrusta = []) {
+      pickMs = 0;
       camera.updateMatrixWorld();
       const m = camera.matrixWorld.elements;
       camRight.value.set(m[0], m[1], m[2]);
@@ -493,9 +541,11 @@ export function createForest(
       const cam = camera.position;
       if (cam.distanceTo(lastPos) < 2 && Math.abs(camera.quaternion.dot(lastQuat)) > 0.99995) return;
       lastPos.copy(cam); lastQuat.copy(camera.quaternion);
+      const t0 = performance.now();
 
       projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(projView, camera.coordinateSystem);
+      const reach = underCanopyReach(cam);
       for (const row of batches) for (const b of row) if (b) b.count = 0;
       for (const b of underBatches) b.count = 0;
 
@@ -538,6 +588,11 @@ export function createForest(
               const dx = t[i * STRIDE] - cam.x, dz = t[i * STRIDE + 1] - cam.z, dy = ys[i] + 10 - cam.y;
               const d2 = dx * dx + dy * dy + dz * dz;
               if (d2 > r2) continue;
+              if (reach && d2 > OCCLUSION_MIN_M * OCCLUSION_MIN_M) {
+                const bin = Math.floor(((Math.atan2(dx, -dz) / (2 * Math.PI)) + 1) * REACH_BINS) % REACH_BINS;
+                const far = Math.max(reach[bin], reach[(bin + 1) % REACH_BINS], reach[(bin + REACH_BINS - 1) % REACH_BINS]);
+                if (dx * dx + dz * dz > (far + REACH_MARGIN_M) ** 2) continue;
+              }
               push((d2 < n2 ? row[0] : d2 < m2 ? row[1] : d2 < f2 && row[2] ? row[2] : row[3])!, t, i);
             }
           }
@@ -584,6 +639,7 @@ export function createForest(
         flush(b);
         counts[lod] += b.count;
       }));
+      pickMs = performance.now() - t0;
       shadowTris = 0;
       for (const row of casters) {
         for (const b of row) {
@@ -625,6 +681,11 @@ const CROTON_EDGE = 0.15, CROTON_INSIDE = 0.01;
  */
 const OPEN_EDGE_P = 0.028, OPEN_FAR_P = 0.0016, OPEN_SHRUB_P = 0.1;
 const GRASS_CLASS = 30, SHRUB_CLASS = 20;
+
+/** Occlusion under the canopy (phase 9): directions (bins), the crown layer's base as a share of canopy height,
+ *  how far the eye sees among trunks and undergrowth (GUESS: montane forest understory), trees always kept
+ *  within OCCLUSION_MIN_M, and the margin past the furthest ray (crown radius and bin width). */
+const REACH_BINS = 180, CROWN_BASE_FRAC = 0.4, OCCLUSION_TRUNK_M = 100, OCCLUSION_MIN_M = 60, REACH_MARGIN_M = 40;
 
 /** A second random number from the position, so adding a kind does not move every other tree. */
 function pioneerHash(x: number, z: number): number {
