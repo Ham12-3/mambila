@@ -1,0 +1,213 @@
+// Terrain on the GPU: one draw call for the whole 13 km x 12 km area.
+//
+// - One grid tile (NODE_GRID x NODE_GRID quads, plus a skirt ring) is drawn once per quadtree node,
+//   with the node's position and size as an instanced attribute. Leaf nodes are 640 m (10 m quads,
+//   the data resolution); bigger nodes cover more ground with the same number of quads.
+// - The vertex shader reads heights from a float texture (R = raw surface model, G = ground under the
+//   canopy) and blends them by distance to the camera: lowered ground in the near band, raw canopy
+//   surface beyond it (config.ts). Normals come from the same heights.
+// - Skirts (an extra ring of vertices pulled down) hide cracks where detail levels meet.
+// - Colour: the Sentinel-2 satellite image draped over the top.
+import * as THREE from "three/webgpu";
+import {
+  attribute, cameraPosition, cameraViewMatrix, clamp, float, floor, ivec2, max, min, mix, normalize,
+  smoothstep, texture, textureLoad, uniform, varying, vec2, vec3, vec4,
+} from "three/tsl";
+import { FOREST_BLEND_M, FOREST_NEAR_M, LOD_SPLIT_FACTOR, NODE_GRID } from "./config";
+import type { TerrainData } from "./terrainData";
+
+const LEAF_SIZE_M = 640;
+const MAX_NODES = 2048;
+
+// TSL node graphs are built from plain functions; @types/three's node types are too narrow for this.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type N = any;
+
+export interface TerrainMesh {
+  mesh: THREE.Mesh;
+  /** Pick the quadtree nodes to draw for this camera. Call once per frame before rendering. */
+  update(camera: THREE.Camera): void;
+  /** Nodes drawn last frame. */
+  readonly nodeCount: number;
+}
+
+export function createTerrainMesh(data: TerrainData, satellite: THREE.Texture): TerrainMesh {
+  const { info } = data;
+  const W = info.width_px, H = info.height_px, mpp = info.metres_per_pixel;
+  const extent = new THREE.Vector2(info.width_m, info.height_m);
+
+  // Heights texture: R = raw, G = ground. Float, read with textureLoad (no filtering needed).
+  const rg = new Float32Array(W * H * 2);
+  for (let i = 0; i < W * H; i++) { rg[i * 2] = data.raw[i]; rg[i * 2 + 1] = data.ground[i]; }
+  const heightTex = new THREE.DataTexture(rg, W, H, THREE.RGFormat, THREE.FloatType);
+  heightTex.minFilter = heightTex.magFilter = THREE.NearestFilter;
+  heightTex.generateMipmaps = false;
+  heightTex.needsUpdate = true;
+
+  // Bilinear (raw, ground) at world xz, matching TerrainData.sample().
+  const maxTexel = vec2(W - 1, H - 1);
+  const load = (x: N, z: N): N => textureLoad(heightTex, ivec2(x, z)).xy;
+  const sampleHeights = (xz: N): N => {
+    const p: N = xz.div(mpp).sub(0.5);
+    const p0: N = clamp(floor(p), vec2(0, 0), maxTexel);
+    const p1: N = min(p0.add(1), maxTexel);
+    const f: N = clamp(p.sub(p0), 0, 1);
+    const a = load(p0.x, p0.y), b = load(p1.x, p0.y), c = load(p0.x, p1.y), d = load(p1.x, p1.y);
+    return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+  };
+
+  const nearM = uniform(FOREST_NEAR_M), blendM = uniform(FOREST_BLEND_M);
+  // 1 in the near band, 0 beyond it. Must match nearWeight() in terrainData.ts.
+  const nearWeight = (xz: N, rawY: N): N =>
+    float(1).sub(smoothstep(nearM, nearM.add(blendM), vec3(xz.x, rawY, xz.y).sub(cameraPosition).length()));
+
+  // --- vertex stage ---
+  const node: N = attribute("nodeRect", "vec3"); // x0, z0, size
+  const skirt: N = attribute("skirt", "float");
+  const local: N = attribute("position", "vec3"); // (u, 0, v) in [0, 1]
+  const cell: N = node.z.div(NODE_GRID);
+  const xz: N = clamp(node.xy.add(local.xz.mul(node.z)), vec2(0, 0), vec2(extent.x, extent.y));
+
+  const hc = sampleHeights(xz);
+  const w = nearWeight(xz, hc.x);
+  const height = (h: N): N => mix(h.x, h.y, w);
+  const y = height(hc).sub(skirt.mul(cell.mul(2).add(5)));
+
+  // Normal from central differences, one quad apart (never finer than the data).
+  const step: N = max(cell, mpp);
+  const hL = height(sampleHeights(xz.sub(vec2(step, 0))));
+  const hR = height(sampleHeights(xz.add(vec2(step, 0))));
+  const hN = height(sampleHeights(xz.sub(vec2(0, step))));
+  const hS = height(sampleHeights(xz.add(vec2(0, step))));
+  const normalW = normalize(vec3(hL.sub(hR), step.mul(2), hN.sub(hS)));
+
+  const material = new THREE.MeshStandardNodeMaterial({ roughness: 1, metalness: 0 });
+  material.positionNode = vec3(xz.x, y, xz.y);
+  const vNormal = varying(normalW, "vTerrainNormal");
+  material.normalNode = normalize(cameraViewMatrix.mul(vec4(vNormal, 0)).xyz);
+  const vUv = varying(xz.div(vec2(extent.x, extent.y)), "vTerrainUv");
+  material.colorNode = texture(satellite, vUv).rgb;
+
+  // --- geometry: one tile with a skirt ring ---
+  const geometry = new THREE.InstancedBufferGeometry();
+  const side = NODE_GRID + 3; // grid vertices plus one skirt vertex on each side
+  const pos = new Float32Array(side * side * 3), skirtArr = new Float32Array(side * side), nrm = new Float32Array(side * side * 3);
+  for (let j = 0; j < side; j++) {
+    for (let i = 0; i < side; i++) {
+      const k = j * side + i;
+      const gi = Math.min(Math.max(i - 1, 0), NODE_GRID), gj = Math.min(Math.max(j - 1, 0), NODE_GRID);
+      pos[k * 3] = gi / NODE_GRID; pos[k * 3 + 2] = gj / NODE_GRID;
+      skirtArr[k] = i === 0 || j === 0 || i === side - 1 || j === side - 1 ? 1 : 0;
+      nrm[k * 3 + 1] = 1;
+    }
+  }
+  const index: number[] = [];
+  for (let j = 0; j < side - 1; j++) {
+    for (let i = 0; i < side - 1; i++) {
+      const a = j * side + i, b = a + 1, c = a + side, d = c + 1;
+      index.push(a, c, b, b, c, d); // counter-clockwise seen from above
+    }
+  }
+  geometry.setIndex(index);
+  geometry.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  geometry.setAttribute("normal", new THREE.BufferAttribute(nrm, 3)); // unused, keeps three.js happy
+  geometry.setAttribute("skirt", new THREE.BufferAttribute(skirtArr, 1));
+  const rects = new Float32Array(MAX_NODES * 3);
+  const rectAttr = new THREE.InstancedBufferAttribute(rects, 3);
+  rectAttr.setUsage(THREE.DynamicDrawUsage);
+  geometry.setAttribute("nodeRect", rectAttr);
+  geometry.instanceCount = 0;
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.frustumCulled = false; // the quadtree culls nodes itself
+  mesh.name = "terrain";
+
+  // --- quadtree ---
+  // Root covers a power-of-two square from the north-west corner; nodes outside the data are skipped.
+  let rootSize = LEAF_SIZE_M;
+  while (rootSize < Math.max(info.width_m, info.height_m)) rootSize *= 2;
+  const bounds = buildHeightBounds(data, LEAF_SIZE_M, rootSize);
+
+  const frustum = new THREE.Frustum(), projView = new THREE.Matrix4();
+  const box = new THREE.Box3(), camPos = new THREE.Vector3();
+  let count = 0;
+
+  const visit = (x0: number, z0: number, size: number): void => {
+    if (x0 >= info.width_m || z0 >= info.height_m || count >= MAX_NODES) return;
+    const [lo, hi] = bounds.get(x0, z0, size);
+    // Skirts hang below the lowest point; heights can only be lowered, never raised.
+    box.min.set(x0, lo - size / NODE_GRID * 2 - 5, z0);
+    box.max.set(Math.min(x0 + size, info.width_m), hi, Math.min(z0 + size, info.height_m));
+    if (!frustum.intersectsBox(box)) return;
+    if (size > LEAF_SIZE_M && box.distanceToPoint(camPos) < size * LOD_SPLIT_FACTOR) {
+      const h = size / 2;
+      visit(x0, z0, h); visit(x0 + h, z0, h); visit(x0, z0 + h, h); visit(x0 + h, z0 + h, h);
+      return;
+    }
+    rects[count * 3] = x0; rects[count * 3 + 1] = z0; rects[count * 3 + 2] = size;
+    count++;
+  };
+
+  return {
+    mesh,
+    get nodeCount() { return count; },
+    update(camera) {
+      camera.updateMatrixWorld();
+      projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+      frustum.setFromProjectionMatrix(projView, camera.coordinateSystem);
+      camera.getWorldPosition(camPos);
+      count = 0;
+      visit(0, 0, rootSize);
+      geometry.instanceCount = count;
+      rectAttr.clearUpdateRanges();
+      rectAttr.addUpdateRange(0, count * 3);
+      rectAttr.needsUpdate = true;
+    },
+  };
+}
+
+/** Min and max height inside every quadtree node, for culling. */
+function buildHeightBounds(data: TerrainData, leaf: number, root: number) {
+  const { info } = data;
+  const W = info.width_px, H = info.height_px, mpp = info.metres_per_pixel;
+  const levels: { n: number; lo: Float32Array; hi: Float32Array }[] = [];
+  // Level 0: leaves, from the pixels (one pixel of margin for bilinear and normals).
+  let n = root / leaf;
+  let lo = new Float32Array(n * n).fill(Infinity), hi = new Float32Array(n * n).fill(-Infinity);
+  const pxPerLeaf = leaf / mpp;
+  for (let z = 0; z < H; z++) {
+    for (let x = 0; x < W; x++) {
+      const i = z * W + x;
+      const lx0 = Math.floor((x - 1) / pxPerLeaf), lx1 = Math.floor((x + 1) / pxPerLeaf);
+      const lz0 = Math.floor((z - 1) / pxPerLeaf), lz1 = Math.floor((z + 1) / pxPerLeaf);
+      for (let lz = Math.max(lz0, 0); lz <= Math.min(lz1, n - 1); lz++) {
+        for (let lx = Math.max(lx0, 0); lx <= Math.min(lx1, n - 1); lx++) {
+          const k = lz * n + lx;
+          if (data.ground[i] < lo[k]) lo[k] = data.ground[i];
+          if (data.raw[i] > hi[k]) hi[k] = data.raw[i];
+        }
+      }
+    }
+  }
+  levels.push({ n, lo, hi });
+  while (n > 1) {
+    const m = n / 2, plo = new Float32Array(m * m), phi = new Float32Array(m * m);
+    for (let z = 0; z < m; z++) {
+      for (let x = 0; x < m; x++) {
+        const c = [(2 * z) * n + 2 * x, (2 * z) * n + 2 * x + 1, (2 * z + 1) * n + 2 * x, (2 * z + 1) * n + 2 * x + 1];
+        plo[z * m + x] = Math.min(...c.map((k) => lo[k]));
+        phi[z * m + x] = Math.max(...c.map((k) => hi[k]));
+      }
+    }
+    levels.push({ n: m, lo: plo, hi: phi });
+    n = m; lo = plo; hi = phi;
+  }
+  return {
+    get(x0: number, z0: number, size: number): [number, number] {
+      const level = levels[Math.round(Math.log2(size / leaf))];
+      const k = Math.floor(z0 / size) * level.n + Math.floor(x0 / size);
+      const l = level.lo[k], h = level.hi[k];
+      return Number.isFinite(l) ? [l, h] : [0, 0];
+    },
+  };
+}

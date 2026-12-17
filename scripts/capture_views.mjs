@@ -74,15 +74,18 @@ for (const v of views) {
     continue;
   }
   const state = await page.evaluate(() => ({
-    error: window.__SCENE_ERROR__, kind: window.__RENDERER__, detail: window.__RENDERER_DETAIL__,
+    error: window.__SCENE_ERROR__, kind: window.__RENDERER__, detail: window.__RENDERER_DETAIL__, info: window.__VIEW_INFO__,
   }));
   if (state.error) {
     console.log(`scene failed to start: ${state.error}`);
     continue;
   }
   const renderer = `${state.kind ?? "unknown"} (${state.detail ?? "no detail"})`;
-  renderers.push(`- ${v.name}: ${renderer}`);
-  process.stdout.write(`[${renderer}] `);
+  const camInfo = state.info
+    ? `, camera ${state.info.heightAboveDrawnGround} m above drawn ground${state.info.walking ? " (walking)" : ""}, canopy offset here ${state.info.canopyOffsetHere} m`
+    : "";
+  renderers.push(`- ${v.name}: ${renderer}${camInfo}`);
+  process.stdout.write(`[${renderer}${camInfo}] `);
   if (state.kind !== "webgpu") notWebGPU.push(v.name);
   await page.waitForTimeout(1500); // let streaming textures and shadows settle
   const shot = path.join(outDir, `${v.name}.png`);
@@ -91,7 +94,9 @@ for (const v of views) {
   // Side-by-side with the real photo, if one exists
   const ref = v.reference_photo && path.join(root, v.reference_photo);
   if (ref && fs.existsSync(ref)) {
-    const left = await sharp(ref).resize(W, H, { fit: "cover" }).jpeg().toBuffer();
+    // "cover" crops a photo to fill the frame; "contain" shows all of it (used for the map-like aerial view).
+    const fit = v.reference_fit === "contain" ? "contain" : "cover";
+    const left = await sharp(ref).resize(W, H, { fit, background: "#d8d4c8" }).jpeg().toBuffer();
     const right = await sharp(shot).resize(W, H).jpeg().toBuffer();
     const label = (t) => Buffer.from(`<svg width="${W}" height="60"><rect width="100%" height="60" fill="black" opacity="0.6"/><text x="20" y="40" font-size="30" font-family="Helvetica" fill="white">${t}</text></svg>`);
     const sideBySide = await sharp({ create: { width: W * 2 + 10, height: H, channels: 3, background: "#fff" } })
@@ -115,7 +120,7 @@ const latest = path.join(root, "captures", "latest");
 fs.rmSync(latest, { recursive: true, force: true });
 fs.cpSync(outDir, latest, { recursive: true });
 fs.writeFileSync(path.join(latest, "NOTES.md"),
-  "# Capture notes\n\n## Renderer\n\n" + renderers.join("\n") +
+  "# Capture notes\n\n## Renderer and camera\n\n" + renderers.join("\n") +
   "\n\nFor each view: the 3 biggest differences from the real photo, biggest first.\n\n");
 console.log(`\nDone: captures/latest/ (also kept in captures/${stamp}/)`);
 

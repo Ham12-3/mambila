@@ -58,5 +58,9 @@ Read `reference/realism-brief.md` before any visual decision.
 - `window.__RENDERER__` says which renderer is really in use (`webgpu`, `webgl2` or `software`), and `window.__RENDERER_DETAIL__` the GPU behind it. The capture script prints both and exits with code 1 if any view is not `webgpu`.
 - When the scene has finished loading and drawn a frame, set `window.__SCENE_READY__ = true`. If it fails to start, set `window.__SCENE_ERROR__` to the message instead.
 - `?time=<0-24>` sets time of day. `?season=wet|dry` sets the season.
-- `?stats=1|0` shows or hides the FPS counter (shown by default, hidden in `?view` captures). `?renderer=webgl2` forces the WebGL2 fallback for testing.
-- Code lives in `src/` (`main.ts` scene, `renderer.ts` renderer check, `viewpoints.ts` camera placement, `params.ts` URL options).
+- `?stats=1|0` shows or hides the FPS counter (shown by default, hidden in `?view` captures). `?renderer=webgl2` forces the WebGL2 fallback for testing. `?haze=0` turns the haze off.
+- Optional viewpoint fields: `"projection": "orthographic"` with `"ortho_height_m"` (map view), `"reference_fit": "contain"` (show the whole reference, not cropped), `"haze": false`. The aerial view uses all three, because the satellite image is a map with its atmosphere removed.
+- `window.__PERF__` holds the last frame's draw calls, triangles and terrain nodes. With `?view`, `window.__VIEW_INFO__` says how high the camera is above the drawn ground; the capture script prints it.
+- Free camera (no `?view`): click to look, WASD, Q/E down/up, Shift fast, mouse wheel = fly speed, F = walk/fly.
+- Code lives in `src/`: `main.ts` (scene), `config.ts` (shared settings: canopy offset, near band, LOD, haze), `terrainData.ts` (heights, canopy offset, CPU lookups), `terrainMesh.ts` (GPU terrain, one draw call), `sky.ts` (sun position, light, sky, haze), `controls.ts`, `viewpoints.ts`, `renderer.ts`, `params.ts`.
+- The terrain's near-band formula exists twice, in `terrainMesh.ts` (GPU) and `nearWeight()` in `terrainData.ts` (CPU, for camera heights). Change both together.

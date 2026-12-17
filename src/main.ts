@@ -1,55 +1,68 @@
-// Phase 1: a grey plane the size of the real area, a sky colour and an FPS counter.
-// Terrain, materials and light come in later phases (see prompts/).
+// Mambilla 3D: real terrain of Ngel Nyaki with satellite colour, basic sun, sky and haze.
+// Phases and rules: CLAUDE.md and prompts/.
 import * as THREE from "three/webgpu";
-import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import Stats from "stats-gl";
-import { readParams, type Season } from "./params";
+import { FlyWalkControls } from "./controls";
+import { readParams } from "./params";
 import { createRenderer } from "./renderer";
+import { setupSky } from "./sky";
+import { loadTerrainData } from "./terrainData";
 import { loadTerrainInfo } from "./terrainInfo";
-import { findView, placeCamera } from "./viewpoints";
+import { createTerrainMesh } from "./terrainMesh";
+import { cameraForView, findView, isWalkingView } from "./viewpoints";
 
-/** Placeholder sky colours until phase 2 adds a real sky. */
-const SKY: Record<Season, number> = { dry: 0xc7d0d6, wet: 0xa9b3b9 };
-
-/** Free-camera start when there is no ?view: this spot, with orbit controls. */
+/** Where the free camera starts when there is no ?view. */
 const FREE_START_VIEW = "drone-over-forest-edge";
 
 async function main(): Promise<void> {
   const params = readParams();
-  const [terrain, renderer] = await Promise.all([loadTerrainInfo(), createRenderer(params.forceWebGL)]);
+  const info = await loadTerrainInfo();
+  const [terrain, renderer, satellite] = await Promise.all([
+    loadTerrainData(info),
+    createRenderer(params.forceWebGL),
+    new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}data/satellite/satellite_rgb.jpg`),
+  ]);
 
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
   document.body.appendChild(renderer.domElement);
 
+  satellite.colorSpace = THREE.SRGBColorSpace;
+  satellite.flipY = false; // image row 0 is north, which is z = 0
+  satellite.anisotropy = 16;
+
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(SKY[params.season]);
+  const terrainMesh = createTerrainMesh(terrain, satellite);
+  scene.add(terrainMesh.mesh);
+  const haze = params.haze && (params.view ? findView(params.view).haze !== false : true);
+  const sky = setupSky(scene, params.time, params.season, haze);
+  console.info(`[sun] ${sky.sun.elevation.toFixed(1)}° up, azimuth ${sky.sun.azimuth.toFixed(0)}° (${params.season} season, ${params.time} h)`);
 
-  // Grey plane covering the real area: x = metres east, z = metres south, y = 0 at the lowest point.
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(terrain.width_m, terrain.height_m),
-    new THREE.MeshStandardNodeMaterial({ color: 0x8c8c8c, roughness: 1 }),
-  );
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.set(terrain.width_m / 2, 0, terrain.height_m / 2);
-  scene.add(ground);
+  const aspect = window.innerWidth / window.innerHeight;
+  let camera: THREE.PerspectiveCamera | THREE.OrthographicCamera;
+  let controls: FlyWalkControls | null = null;
 
-  scene.add(new THREE.HemisphereLight(0xdde6ee, 0x6b5a48, 1.2));
-  const sun = new THREE.DirectionalLight(0xfff4e0, 2);
-  sun.position.set(1, 2, 0.5);
-  scene.add(sun);
-
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.5, 60000);
-
-  let controls: OrbitControls | null = null;
   if (params.view) {
-    placeCamera(camera, findView(params.view), terrain.min_height_m);
+    const v = findView(params.view);
+    camera = cameraForView(v, terrain, aspect);
+    // The check from prompts/02: how high is the camera above the ground the GPU draws?
+    const drawn = terrain.surfaceAt(v.x_m, v.z_m, camera.position);
+    window.__VIEW_INFO__ = {
+      walking: isWalkingView(v),
+      heightAboveDrawnGround: +(camera.position.y - drawn).toFixed(2),
+      canopyOffsetHere: +(terrain.rawAt(v.x_m, v.z_m) - terrain.groundAt(v.x_m, v.z_m)).toFixed(2),
+    };
+    console.info("[view]", v.name, window.__VIEW_INFO__);
   } else {
-    placeCamera(camera, findView(FREE_START_VIEW), terrain.min_height_m);
-    controls = new OrbitControls(camera, renderer.domElement);
-    const ahead = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
-    controls.target.copy(camera.position).addScaledVector(ahead, 1000);
-    controls.update();
+    const persp = cameraForView(findView(FREE_START_VIEW), terrain, aspect) as THREE.PerspectiveCamera;
+    persp.fov = 60;
+    persp.updateProjectionMatrix();
+    camera = persp;
+    const hud = addHelp();
+    controls = new FlyWalkControls(persp, renderer.domElement, terrain, (mode) => {
+      hud.dataset.mode = mode;
+      hud.textContent = helpText(mode);
+    });
   }
 
   let stats: Stats | null = null;
@@ -60,19 +73,42 @@ async function main(): Promise<void> {
   }
 
   window.addEventListener("resize", () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
+    const a = window.innerWidth / window.innerHeight;
+    if (camera instanceof THREE.PerspectiveCamera) camera.aspect = a;
+    else { const h = camera.top; camera.left = -h * a; camera.right = h * a; }
     camera.updateProjectionMatrix();
     renderer.setSize(window.innerWidth, window.innerHeight);
   });
 
+  const timer = new THREE.Timer();
   let frames = 0;
-  renderer.setAnimationLoop(() => {
-    controls?.update();
+  renderer.setAnimationLoop((time) => {
+    timer.update(time);
+    controls?.update(Math.min(timer.getDelta(), 0.1));
+    terrainMesh.update(camera);
+    sky.update(camera.position);
     renderer.render(scene, camera);
     stats?.update();
+    // For budget checks (CLAUDE.md rule 6): read by scripts and the console.
+    window.__PERF__ = {
+      drawCalls: renderer.info.render.drawCalls,
+      triangles: renderer.info.render.triangles,
+      terrainNodes: terrainMesh.nodeCount,
+    };
     // Frame 1 is submitted by the time frame 2 starts.
     if (++frames === 2) window.__SCENE_READY__ = true;
   });
+}
+
+const helpText = (mode: string) =>
+  `${mode === "walk" ? "WALK" : "FLY"} · click to look · WASD move · ${mode === "walk" ? "" : "Q/E down/up · wheel speed · "}Shift fast · F ${mode === "walk" ? "fly" : "walk"}`;
+
+function addHelp(): HTMLElement {
+  const el = document.createElement("div");
+  el.id = "help";
+  el.textContent = helpText("fly");
+  document.body.appendChild(el);
+  return el;
 }
 
 main().catch((err: unknown) => {

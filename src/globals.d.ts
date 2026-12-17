@@ -10,6 +10,10 @@ declare global {
     __RENDERER__?: RendererKind;
     /** GPU adapter or WebGL renderer string behind __RENDERER__. */
     __RENDERER_DETAIL__?: string;
+    /** Last frame's draw calls, triangles and terrain nodes (CLAUDE.md rule 6). */
+    __PERF__?: { drawCalls: number; triangles: number; terrainNodes: number };
+    /** With ?view: facts about the camera spot, printed by the capture script. */
+    __VIEW_INFO__?: { walking: boolean; heightAboveDrawnGround: number; canopyOffsetHere: number };
   }
 }
 

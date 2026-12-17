@@ -4,6 +4,7 @@
 //   ?season=dry|wet    season
 //   ?stats=1|0         show or hide the FPS counter (default: shown, hidden in ?view captures)
 //   ?renderer=webgl2   force the WebGL2 fallback, for testing
+//   ?haze=0            turn the haze off, for checking colours against the satellite image
 
 export type Season = "dry" | "wet";
 
@@ -13,6 +14,7 @@ export interface SceneParams {
   season: Season;
   stats: boolean;
   forceWebGL: boolean;
+  haze: boolean;
 }
 
 /** Version 1 is dry season, mid-morning (realism brief). */
@@ -37,5 +39,7 @@ export function readParams(search: string = location.search): SceneParams {
   const stats = q.has("stats") ? q.get("stats") !== "0" : view === null;
   const forceWebGL = q.get("renderer") === "webgl2";
 
-  return { view, time, season, stats, forceWebGL };
+  const haze = q.get("haze") !== "0";
+
+  return { view, time, season, stats, forceWebGL, haze };
 }
