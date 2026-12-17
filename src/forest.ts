@@ -15,7 +15,7 @@
 import * as THREE from "three/webgpu";
 import {
   abs, atan, attribute, floor, cameraPosition, cameraViewMatrix, float, fract, max, mix, normalize, pow, select,
-  sin, cos, smoothstep, sqrt, uniform, varying, vec3, vec4,
+  sin, cos, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import {
   FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M, TREE_SPACING_M,
@@ -23,7 +23,7 @@ import {
 } from "./config";
 import type { HeightField } from "./heightField";
 import { boxBlur, type TerrainData } from "./terrainData";
-import type { TreeKind } from "./treeKinds";
+import type { TexturedTree, TreeKind } from "./treeKinds";
 import { wind } from "./wind";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -36,7 +36,7 @@ const RANGE_M = FOREST_NEAR_M + FOREST_BLEND_M;
 const CROWN_BRIGHTNESS = 1.25;
 const TRUNK_COLOUR = new THREE.Color(0.075, 0.062, 0.05); // linear, before canopy shade: dark grey-brown bark
 
-type Lod = 0 | 1 | 2; // near, mid, impostor
+type Lod = 0 | 1 | 2 | 3; // near, mid, far (real species only), impostor
 const STRIDE = 4; // x, z, height, crown colour (sRGB packed as r * 65536 + g * 256 + b)
 /** Mean deep-forest satellite colour, for a tree with no forest pixel nearby. */
 const FALLBACK_CROWN = 38 * 65536 + 52 * 256 + 34;
@@ -57,8 +57,8 @@ export interface Forest {
   group: THREE.Group;
   /** Choose trees and detail levels for this camera. Call once per frame. */
   update(camera: THREE.Camera): void;
-  /** Drawn last update: trees near, mid, impostor, then understory items. */
-  readonly counts: [number, number, number, number];
+  /** Drawn last update: trees near, mid, far, impostor, then understory items. */
+  readonly counts: [number, number, number, number, number];
 }
 
 export function createForest(
@@ -105,6 +105,12 @@ export function createForest(
 
   const kindIndex = (name: string) => Math.max(0, kinds.findIndex((k) => k.name === name));
   const KIND = { canopy: kindIndex("canopy"), emergent: kindIndex("emergent"), small: kindIndex("small") };
+  const PIONEER = kinds.findIndex((k) => k.name === "pioneer"); // optional: Polyscias fulva
+  const CARAPA = kinds.findIndex((k) => k.name === "carapa"); // optional: Carapa grandiflora
+  const ENTANDRO = kinds.findIndex((k) => k.name === "entandrophragma"); // optional: Entandrophragma angolense
+  const DOMBEYA = kinds.findIndex((k) => k.name === "dombeya"); // optional: Dombeya ledermannii
+  const CELTIS = kinds.findIndex((k) => k.name === "celtis"); // optional: Celtis gomphophylla
+  const CROTON = kinds.findIndex((k) => k.name === "croton"); // optional: Croton macrostachyus
 
   const chunks = new Map<number, Chunk>();
   const chunksX = Math.ceil(info.width_m / FOREST_CHUNK_M), chunksZ = Math.ceil(info.height_m / FOREST_CHUNK_M);
@@ -141,12 +147,36 @@ export function createForest(
         const offset = data.rawAt(x, z) - data.groundAt(x, z);
         const r = rnd();
         let kind: number, height: number;
-        if (thickness > 0.85 && r < 0.035) {
-          kind = KIND.emergent; height = 30 + rnd() * 8;
+        if (thickness > 0.85 && r < 0.01) { // about 1 emergent per hectare of deep forest: rare giants (GUESS)
+          kind = KIND.emergent; height = 45 + rnd() * 5; // Pouteria altissima: 45-50 m (label: about 45 m)
         } else if (r < (thickness < 0.6 ? 0.3 : 0.08)) {
           kind = KIND.small; height = 7 + rnd() * 5;
+          const dh = pioneerHash(x * 1.13 + 29, z * 0.57 - 13);
+          if (DOMBEYA >= 0 && dh < (thickness < 0.7 ? DOMBEYA_EDGE : DOMBEYA_INSIDE)) {
+            // Dombeya ledermannii: a small tree, 6-9 m (label: "up to 30 ft"), mostly at the edge (photos).
+            kind = DOMBEYA; height = 6 + (dh * 113 % 1) * 3;
+          }
+        } else if (PIONEER >= 0 && pioneerHash(x, z) < (thickness < 0.7 ? PIONEER_EDGE : PIONEER_INSIDE)) {
+          // Polyscias fulva: a pioneer of edges and gaps, its crown clear above the canopy (photos).
+          kind = PIONEER;
+          height = Math.min(Math.max(Math.max(offset, 14) + 6 + pioneerHash(z, x) * 6, 20), 32);
+          rnd(); // the canopy branch draws one number: keep the sequence, so other trees stay put
         } else {
           kind = KIND.canopy; height = Math.min(Math.max(Math.max(offset, 14) + (rnd() - 0.5) * 5, 10), 26);
+          // Carapa grandiflora: a dominant canopy tree (brief) takes a share of the canopy places, in the upper canopy.
+          const e = pioneerHash(x * 0.83 - 7, z * 1.21 + 3);
+          if (ENTANDRO >= 0 && e < (thickness < 0.7 ? ENTANDRO_EDGE : ENTANDRO_INSIDE)) {
+            // Entandrophragma angolense: a big tree, its crown above the canopy (photos; height a GUESS).
+            kind = ENTANDRO; height = Math.min(Math.max(Math.max(offset, 14) + 8 + (e * 97 % 1) * 6, 24), 38);
+          } else if (CROTON >= 0 && pioneerHash(x * 0.67 + 41, z * 1.43 - 31) < (thickness < 0.7 ? CROTON_EDGE : CROTON_INSIDE)) {
+            // Croton macrostachyus: along the outside edge of the forest (label), about 12-18 m (label: "about 60 ft").
+            kind = CROTON; height = Math.min(Math.max(height, 12), 18);
+          } else if (CELTIS >= 0 && pioneerHash(z * 0.91 - 17, x * 1.29 + 23) < (thickness < 0.7 ? CELTIS_EDGE : CELTIS_INSIDE)) {
+            // Celtis gomphophylla: a canopy tree, its broad crown a little above its neighbours (photos; height a GUESS).
+            kind = CELTIS; height = Math.min(Math.max(height + 3, 18), 30);
+          } else if (CARAPA >= 0 && pioneerHash(z * 1.37 + 11, x * 0.71 - 5) < (thickness < 0.7 ? CARAPA_EDGE : CARAPA_INSIDE)) {
+            kind = CARAPA; height = Math.min(height + 2, 28);
+          }
         }
         const y = data.groundAt(x, z);
         lists[kind].push(x, z, height, crownColourAt(x, z));
@@ -203,11 +233,17 @@ export function createForest(
   group.name = "forest";
 
   interface Batch { mesh: THREE.Mesh; attr: THREE.InstancedBufferAttribute; data: Float32Array; count: number }
-  const batches: Batch[][] = kinds.map((kind) => ([0, 1, 2] as Lod[]).map((lod) => makeBatch(kind, lod)));
+  // Per kind: near, mid, far (only kinds that have a far mesh; others go straight to the impostor), impostor.
+  const batches: (Batch | null)[][] = kinds.map((kind) =>
+    ([0, 1, 2, 3] as Lod[]).map((lod) => (lod === 2 && !kind.far ? null : makeBatch(kind, lod))));
+  const lodLimits = kinds.map((kind) => {
+    const [n, m, f] = kind.lodDistances ?? [TREE_LOD_NEAR_M, TREE_LOD_MID_M, TREE_LOD_MID_M];
+    return [n * n, m * m, f * f];
+  });
   const underBatches: Batch[] = under.map((kind) => makeBatch(kind, 0, true));
 
   function makeBatch(kind: TreeKind, lod: Lod, understory = false): Batch {
-    const src = lod === 0 ? kind.near : lod === 1 ? kind.mid : impostorQuad;
+    const src = lod === 0 ? kind.near : lod === 1 ? kind.mid : lod === 2 ? kind.far! : impostorQuad;
     const geometry = new THREE.InstancedBufferGeometry();
     geometry.index = src.index;
     for (const [k, a] of Object.entries(src.attributes)) geometry.setAttribute(k, a);
@@ -234,10 +270,12 @@ export function createForest(
     const crownColour: N = sat.mul(tint).mul(CROWN_BRIGHTNESS);
 
     const material = new THREE.MeshStandardNodeMaterial({ roughness: 0.9, metalness: 0 });
-    if (kind.name === "fern") material.side = THREE.DoubleSide; // fronds are single strips
+    // Fern fronds and leaf cards are single-sided strips.
+    if (kind.name === "fern" || (kind.textured && lod < 3)) material.side = THREE.DoubleSide;
+    const tex = kind.textured;
     material.name = `${understory ? "under" : "tree"}-${kind.name}-${lod}`;
 
-    if (lod < 2) {
+    if (lod < 3) {
       const local: N = attribute("position", "vec3");
       const ln: N = attribute("normal", "vec3");
       const part: N = attribute("part", "float");
@@ -254,15 +292,66 @@ export function createForest(
         baseY.sub(treeH.mul(kind.name === "shrub" ? 0.12 : 0.015)).add(local.y.mul(treeH)),
         p.y.add(lx.mul(s).add(lz.mul(c))).add(sway.y),
       );
-      const nW: N = normalize(vec3(ln.x.mul(c).sub(ln.z.mul(s)), ln.y, ln.x.mul(s).add(ln.z.mul(c))));
+      // Leaf cards: light them halfway between the card and the crown shape, so cards do not flash.
+      const crownOut: N = normalize(vec3(local.x, local.y.sub(kind.crown.centreY).mul(0.7), local.z));
+      const lnLit: N = tex ? mix(ln, crownOut, part.mul(0.6)) : ln;
+      const nW: N = normalize(vec3(lnLit.x.mul(c).sub(lnLit.z.mul(s)), lnLit.y, lnLit.x.mul(s).add(lnLit.z.mul(c))));
       const vN: N = varying(nW, `v${understory ? "Under" : "Tree"}N${lod}`);
       material.normalNode = normalize(cameraViewMatrix.mul(vec4(vN, 0)).xyz);
       const trunk: N = vec3(TRUNK_COLOUR.r, TRUNK_COLOUR.g, TRUNK_COLOUR.b).mul(UNDER_CANOPY_SHADE * (understory ? 1.4 : 1));
       // Understory leaves are under the canopy: darker, and a little greener than the crowns seen from above.
       const leaves: N = understory ? crownColour.mul(vec3(0.9, 1.1, 0.85)).mul(UNDER_CANOPY_SHADE * 1.3) : crownColour;
-      const colour: N = select(part.greaterThan(0.5), leaves.mul(shade), trunk);
-      const vC: N = varying(colour, `v${understory ? "Under" : "Tree"}C${lod}`);
-      material.colorNode = vC;
+      if (tex) {
+        // Real species: textures, leaves tinted so their mean matches the satellite colour of the forest
+        // there; bark in shade below the crown, in sun above it.
+        const vUv: N = varying(attribute("uv", "vec2"), `vTreeUv${lod}`);
+        const vPart: N = varying(part, `vTreePart${lod}`);
+        const vShade: N = varying(shade, `vTreeShade${lod}`);
+        const vTint: N = varying(leafTint(tex, crownColour), `vTreeTint${lod}`);
+        // Pale bark keeps more light in shade than the placeholders' flat trunks: light bounces off it.
+        const vSun: N = varying(mix(SPECIES_BARK_SHADE, 1, smoothstep(0.5, 0.65, local.y)), `vTreeSun${lod}`);
+        const leafTex: N = texture(tex.leaves, vUv);
+        const barkTex: N = texture(tex.bark, vUv);
+        const isLeaf: N = vPart.greaterThan(0.5);
+        material.colorNode = select(isLeaf, leafTex.rgb.mul(vTint), barkTex.rgb.mul(vSun)).mul(vShade);
+        material.opacityNode = select(isLeaf, leafTex.a, float(1));
+        material.alphaTest = 0.5;
+      } else {
+        const colour: N = select(part.greaterThan(0.5), leaves.mul(shade), trunk);
+        const vC: N = varying(colour, `v${understory ? "Under" : "Tree"}C${lod}`);
+        material.colorNode = vC;
+      }
+    } else if (tex) {
+      // Real species impostor: a camera-facing quad showing the atlas view closest to the camera's
+      // direction (relative to the tree's own turn) and height.
+      const a = tex.atlas;
+      const quad: N = attribute("position", "vec3");
+      const centre: N = vec3(p.x, baseY.add(treeH.mul(a.centreY)), p.y);
+      const half: N = treeH.mul(a.size * 0.5).mul(widthJitter);
+      material.positionNode = centre.add(camRight.mul(quad.x.mul(half))).add(camUp.mul(quad.y.mul(half)));
+      const v: N = normalize(cameraPosition.sub(centre));
+      const yaw: N = seed.mul(Math.PI * 2);
+      const c: N = cos(yaw), s: N = sin(yaw);
+      const az: N = atan(c.mul(v.x).add(s.mul(v.z)), c.mul(v.z).sub(s.mul(v.x)));
+      const step = (Math.PI * 2) / a.azimuths;
+      const ai: N = floor(az.div(step).add(0.5)).mod(a.azimuths).add(a.azimuths).mod(a.azimuths);
+      const splitDeg = (a.elevationsDeg[0] + a.elevationsDeg[1]) / 2;
+      const ei: N = select(v.y.greaterThan(Math.sin((splitDeg * Math.PI) / 180)), float(1), float(0));
+      const cell: N = ei.mul(a.azimuths).add(ai);
+      const vCell: N = varying(vec2(cell.mod(a.columns), floor(cell.div(a.columns))), "vImpCell");
+      const vUv: N = varying(quad.xy.mul(0.5).add(0.5), "vImpUv");
+      const vTint: N = varying(leafTint(tex, crownColour), "vImpTint");
+      const atlasUv: N = vec2(vCell.x.add(vUv.x).div(a.columns), vCell.y.add(float(1).sub(vUv.y)).div(a.rows));
+      const t4: N = texture(tex.impostor, atlasUv);
+      material.colorNode = t4.rgb.mul(vTint);
+      material.opacityNode = t4.a;
+      material.alphaTest = 0.5;
+      // Light it as a dome: brighter on top, like the meshes it replaces.
+      const nn: N = quad.xy;
+      const nz: N = sqrt(max(float(1).sub(nn.dot(nn).mul(0.5)), 0));
+      const nW: N = normalize(camRight.mul(nn.x.mul(0.6)).add(camUp.mul(nn.y.mul(0.6))).add(camBack.mul(nz)).add(vec3(0, 0.5, 0)));
+      const vImpN: N = varying(nW, "vImpN");
+      material.normalNode = normalize(cameraViewMatrix.mul(vec4(vImpN, 0)).xyz);
     } else {
       // Impostor: a camera-facing quad with a round, lumpy crown drawn in the fragment shader and lit as
       // if it were a sphere, so it shades like the meshes it replaces.
@@ -297,7 +386,7 @@ export function createForest(
   // --- per frame ---
   const frustum = new THREE.Frustum(), projView = new THREE.Matrix4(), box = new THREE.Box3();
   const lastPos = new THREE.Vector3(Infinity, 0, 0), lastQuat = new THREE.Quaternion();
-  const counts: [number, number, number, number] = [0, 0, 0, 0];
+  const counts: [number, number, number, number, number] = [0, 0, 0, 0, 0];
 
   const push = (b: Batch, src: Float32Array, k: number) => {
     if ((b.count + 1) * STRIDE > b.data.length) {
@@ -329,14 +418,14 @@ export function createForest(
 
       projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
       frustum.setFromProjectionMatrix(projView, camera.coordinateSystem);
-      for (const row of batches) for (const b of row) b.count = 0;
+      for (const row of batches) for (const b of row) if (b) b.count = 0;
       for (const b of underBatches) b.count = 0;
 
       const c0x = Math.max(0, Math.floor((cam.x - RANGE_M) / FOREST_CHUNK_M));
       const c1x = Math.min(chunksX - 1, Math.floor((cam.x + RANGE_M) / FOREST_CHUNK_M));
       const c0z = Math.max(0, Math.floor((cam.z - RANGE_M) / FOREST_CHUNK_M));
       const c1z = Math.min(chunksZ - 1, Math.floor((cam.z + RANGE_M) / FOREST_CHUNK_M));
-      const r2 = RANGE_M * RANGE_M, n2 = TREE_LOD_NEAR_M * TREE_LOD_NEAR_M, m2 = TREE_LOD_MID_M * TREE_LOD_MID_M;
+      const r2 = RANGE_M * RANGE_M;
       for (let cz = c0z; cz <= c1z; cz++) {
         for (let cx = c0x; cx <= c1x; cx++) {
           // Skip chunks wholly out of range before building them.
@@ -366,25 +455,26 @@ export function createForest(
             }
           }
           for (let k = 0; k < kinds.length; k++) {
-            const t = chunk.trees[k], ys = chunk.ys[k];
+            const t = chunk.trees[k], ys = chunk.ys[k], [n2, m2, f2] = lodLimits[k], row = batches[k];
             for (let i = 0; i < ys.length; i++) {
               const dx = t[i * STRIDE] - cam.x, dz = t[i * STRIDE + 1] - cam.z, dy = ys[i] + 10 - cam.y;
               const d2 = dx * dx + dy * dy + dz * dz;
               if (d2 > r2) continue;
-              push(batches[k][d2 < n2 ? 0 : d2 < m2 ? 1 : 2], t, i);
+              push((d2 < n2 ? row[0] : d2 < m2 ? row[1] : d2 < f2 && row[2] ? row[2] : row[3])!, t, i);
             }
           }
         }
       }
-      counts[0] = counts[1] = counts[2] = 0;
+      counts[0] = counts[1] = counts[2] = counts[3] = 0;
       for (const b of underBatches) {
         (b.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = b.count;
         b.attr.clearUpdateRanges();
         b.attr.addUpdateRange(0, b.count * STRIDE);
         b.attr.needsUpdate = true;
       }
-      counts[3] = underBatches.reduce((a, b) => a + b.count, 0);
+      counts[4] = underBatches.reduce((a, b) => a + b.count, 0);
       batches.forEach((row) => row.forEach((b, lod) => {
+        if (!b) return;
         const g = b.mesh.geometry as THREE.InstancedBufferGeometry;
         g.instanceCount = b.count;
         b.attr.clearUpdateRanges();
@@ -394,6 +484,36 @@ export function createForest(
       }));
     },
   };
+}
+
+/** How dark real-species bark gets below the canopy (1 = full sun). */
+const SPECIES_BARK_SHADE = 0.6;
+
+/** Multiplier for a species' leaf texture: its mean colour moves `ownColour` of the way from the satellite
+ *  colour of the forest there back to the leaves' own colour, and the baked inner-crown shade is undone on
+ *  average, so crowns stay in step with the satellite but a species can stand out a little. */
+function leafTint(tex: TexturedTree, crownColour: N): N {
+  const toSat: N = crownColour.div(vec3(tex.leafMean.r, tex.leafMean.g, tex.leafMean.b));
+  return mix(toSat, vec3(1, 1, 1), tex.ownColour).div(tex.leafShadeMean);
+}
+
+/** Share of canopy trees that are Polyscias fulva at forest edges and thin strips, and inside (GUESS). */
+const PIONEER_EDGE = 0.08, PIONEER_INSIDE = 0.02;
+/** Share of canopy places that are Carapa grandiflora, at edges and inside (GUESS: "dominant" in the brief). */
+const CARAPA_EDGE = 0.15, CARAPA_INSIDE = 0.3;
+/** Share of canopy places that are Entandrophragma angolense (GUESS: a big tree, fewer than Carapa). */
+const ENTANDRO_EDGE = 0.01, ENTANDRO_INSIDE = 0.05;
+/** Share of the small-tree places that are Dombeya ledermannii (GUESS: common at edges, a few inside). */
+const DOMBEYA_EDGE = 0.4, DOMBEYA_INSIDE = 0.15;
+/** Share of canopy places that are Celtis gomphophylla (GUESS: less common than Carapa). */
+const CELTIS_EDGE = 0.04, CELTIS_INSIDE = 0.1;
+/** Share of canopy places that are Croton macrostachyus (GUESS: common at the edge, rare inside). */
+const CROTON_EDGE = 0.15, CROTON_INSIDE = 0.01;
+
+/** A second random number from the position, so adding a kind does not move every other tree. */
+function pioneerHash(x: number, z: number): number {
+  const v = Math.sin(x * 0.1731 + z * 0.0937) * 24634.6345;
+  return v - Math.floor(v);
 }
 
 /** Quad in -1..1 for impostors. */

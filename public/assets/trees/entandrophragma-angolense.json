@@ -1,0 +1,39 @@
+{
+  "species": "Entandrophragma angolense",
+  "height_m": 43.28,
+  "crown_radius_m": 18.94,
+  "leaf_mean_linear_rgb": [
+    0.07665380835533142,
+    0.14099298417568207,
+    0.03978433459997177
+  ],
+  "leaf_shade_mean": 0.954,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 45.01,
+    "centre_y_m": 21.64,
+    "file": "entandrophragma-angolense_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 4944
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1748
+    },
+    {
+      "name": "LOD2",
+      "triangles": 662
+    }
+  ],
+  "model": "entandrophragma-angolense.glb",
+  "texture_format": "webp"
+}

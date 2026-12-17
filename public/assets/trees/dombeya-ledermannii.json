@@ -1,0 +1,39 @@
+{
+  "species": "Dombeya ledermannii",
+  "height_m": 7.98,
+  "crown_radius_m": 6.12,
+  "leaf_mean_linear_rgb": [
+    0.17903365194797516,
+    0.2679003179073334,
+    0.07646524161100388
+  ],
+  "leaf_shade_mean": 0.729,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 12.73,
+    "centre_y_m": 3.99,
+    "file": "dombeya-ledermannii_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 2076
+    },
+    {
+      "name": "LOD1",
+      "triangles": 856
+    },
+    {
+      "name": "LOD2",
+      "triangles": 346
+    }
+  ],
+  "model": "dombeya-ledermannii.glb",
+  "texture_format": "webp"
+}

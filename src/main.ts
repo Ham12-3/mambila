@@ -13,6 +13,10 @@ import { setupSky } from "./sky";
 import { loadTerrainData } from "./terrainData";
 import { loadTerrainInfo } from "./terrainInfo";
 import { createTerrainMesh } from "./terrainMesh";
+import {
+  CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
+} from "./config";
+import { loadSpecies } from "./treeAssets";
 import { placeholderKinds, understoryKinds } from "./treeKinds";
 import { cameraForView, findView, isWalkingView } from "./viewpoints";
 import { wind } from "./wind";
@@ -42,7 +46,25 @@ async function main(): Promise<void> {
   const heights = createHeightField(terrain);
   const terrainMesh = createTerrainMesh(terrain, heights, satellite, ground, params.trees);
   scene.add(terrainMesh.mesh);
-  const forest = params.trees ? createForest(terrain, heights, satellite, placeholderKinds(), understoryKinds()) : null;
+  // Real species replace placeholders as they are made (phase 5): Pouteria altissima is the emergent.
+  const kinds = params.trees ? placeholderKinds() : [];
+  if (params.trees) {
+    const pouteria = await loadSpecies("pouteria-altissima", "emergent", POUTERIA_LODS_M, POUTERIA_LEAF_OWN_COLOUR);
+    kinds[kinds.findIndex((k) => k.name === "emergent")] = pouteria;
+    // Polyscias fulva: a fourth kind, taking some canopy places at edges and in gaps.
+    kinds.push(await loadSpecies("polyscias-fulva", "pioneer", POLYSCIAS_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR));
+    // Carapa grandiflora: a fifth kind, taking a share of the canopy places (a dominant canopy tree).
+    kinds.push(await loadSpecies("carapa-grandiflora", "carapa", CARAPA_LODS_M, CARAPA_LEAF_OWN_COLOUR));
+    // Entandrophragma angolense: a sixth kind, a few big trees standing above the canopy inside the forest.
+    kinds.push(await loadSpecies("entandrophragma-angolense", "entandrophragma", ENTANDROPHRAGMA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR));
+    // Dombeya ledermannii: a seventh kind, a share of the small trees, mostly at forest edges.
+    kinds.push(await loadSpecies("dombeya-ledermannii", "dombeya", DOMBEYA_LODS_M, DOMBEYA_LEAF_OWN_COLOUR));
+    // Celtis gomphophylla: an eighth kind, a share of the canopy places.
+    kinds.push(await loadSpecies("celtis-gomphophylla", "celtis", CELTIS_LODS_M, CELTIS_LEAF_OWN_COLOUR));
+    // Croton macrostachyus: a ninth kind, a share of the canopy places at the forest edge.
+    kinds.push(await loadSpecies("croton-macrostachyus", "croton", CROTON_LODS_M, CROTON_LEAF_OWN_COLOUR));
+  }
+  const forest = params.trees ? createForest(terrain, heights, satellite, kinds, understoryKinds()) : null;
   if (forest) scene.add(forest.group);
   const grass = createGrass(terrain, heights, ground, satellite);
   scene.add(...grass.meshes);
@@ -97,7 +119,7 @@ async function main(): Promise<void> {
   renderer.setAnimationLoop((time) => {
     timer.update(time);
     controls?.update(Math.min(timer.getDelta(), 0.1));
-    if (import.meta.env.DEV) window.__CAMERA__ = camera;
+    if (import.meta.env.DEV) { window.__CAMERA__ = camera; window.__SCENE__ = scene; window.__GROUND__ = terrain.groundAt; }
     terrainMesh.update(camera);
     grass.update(camera);
     forest?.update(camera);
@@ -110,7 +132,7 @@ async function main(): Promise<void> {
       drawCalls: renderer.info.render.drawCalls,
       triangles: renderer.info.render.triangles,
       terrainNodes: terrainMesh.nodeCount,
-      trees: forest ? [...forest.counts] : [0, 0, 0],
+      trees: forest ? [...forest.counts] : [0, 0, 0, 0, 0],
     };
     // Frame 1 is submitted by the time frame 2 starts.
     if (++frames === 2) window.__SCENE_READY__ = true;

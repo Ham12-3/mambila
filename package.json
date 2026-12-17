@@ -10,13 +10,16 @@
     "prebuild": "npm run sync-data",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "capture": "node scripts/capture_views.mjs"
+    "capture": "node scripts/capture_views.mjs",
+    "trees": "for s in pouteria polyscias carapa entandrophragma dombeya celtis croton; do /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/scripts/make_$s.py || exit 1; done && node scripts/build_trees.mjs",
+    "trees:optimise": "node scripts/build_trees.mjs"
   },
   "dependencies": {
     "stats-gl": "^4.2.3",
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
     "@types/three": "^0.187.0",
     "playwright": "^1.66.0",
     "sharp": "^0.35.6",

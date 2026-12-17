@@ -33,3 +33,129 @@ Put them in `reference/photos/<topic>/` and write one line per photo in that fol
 - **ambientCG** (CC0): more ground and bark textures. https://ambientcg.com
 - **xeno-canto:** real bird calls by species. Licences vary (many are non-commercial), so record each one in `ASSET_LICENSES.md`.
 - **Freesound:** wind, rain, stream sounds. Check each licence.
+
+## 5. Species photos fetched by Claude
+
+| File | Source | Licence | Credit |
+|---|---|---|---|
+| species/pouteria-altissima/herbarium-ngel-nyaki-LUH9591.jpg | Lagos University Herbarium specimen LUH 9591, via GBIF occurrence 3999609362 (https://www.gbif.org/occurrence/3999609362) | CC BY-NC-SA 4.0 (reference only, never ship) | G. Nodza, Lagos University Herbarium |
+| species/pouteria-altissima/herbarium-guinea-WAG1829396.jpg | Naturalis Biodiversity Center, WAG.1829396 (https://medialib.naturalis.nl/file/id/WAG.1829396/format/large) | CC0 | Naturalis Biodiversity Center |
+| species/pouteria-altissima/herbarium-cameroon-BR0000020184872.jpg | Meise Botanic Garden, BR0000020184872 (https://oxalis.br.fgov.be/images/BR0/000/020/184/872/BR0000020184872.jpg) | CC BY 4.0 | Meise Botanic Garden |
+| species/polyscias-fulva/crown-below-lowveld-garden-ZA.jpg | Wikimedia Commons, File:Polyscias fulva, Laeveld NBT.jpg (https://commons.wikimedia.org/wiki/File:Polyscias_fulva,_Laeveld_NBT.jpg) | CC BY-SA 3.0 | Karen Wiebe |
+| species/polyscias-fulva/young-tree-leaves-kabarole-UG.jpg | iNaturalist observation 198409991 (https://www.inaturalist.org/observations/198409991) | CC0 | erwinsieben |
+| species/polyscias-fulva/crown-candelabra-buikwe-UG.jpg | iNaturalist observation 201367088 (https://www.inaturalist.org/observations/201367088) | CC0 | erwinsieben |
+| species/polyscias-fulva/whole-tree-above-forest-ndorwa-UG.jpg | iNaturalist observation 240900790 (https://www.inaturalist.org/observations/240900790) | CC BY 4.0 | Elliot Greiner |
+| species/polyscias-fulva/whole-tree-mist-mulanje-MW.jpg | iNaturalist observation 242554642, photo 1 (https://www.inaturalist.org/observations/242554642) | CC BY-SA 4.0 | Tony Rebelo |
+| species/polyscias-fulva/emergent-over-scrub-mulanje-MW.jpg | iNaturalist observation 242554642, photo 2 (https://www.inaturalist.org/observations/242554642) | CC BY-SA 4.0 | Tony Rebelo |
+| species/polyscias-fulva/sapling-leaves-mulanje-MW.jpg | iNaturalist observation 242561370 (https://www.inaturalist.org/observations/242561370) | CC BY-SA 4.0 | Tony Rebelo |
+| species/polyscias-fulva/crown-from-above-mulanje-MW.jpg | iNaturalist observation 242697322, photo 1 (https://www.inaturalist.org/observations/242697322) | CC BY-SA 4.0 | Tony Rebelo |
+| species/polyscias-fulva/trunk-and-branches-nyamasheke-RW.jpg | iNaturalist observation 341695147 (https://www.inaturalist.org/observations/341695147) | CC BY 4.0 | Jean Jacques Godon |
+| species/carapa-grandiflora/trunk-crown-fruit-oku-CM-NC.jpg | iNaturalist observation 45073925, photo 1 (https://www.inaturalist.org/observations/45073925) | CC BY-NC 4.0 (reference only, never ship) | Berit Gehrke |
+| species/carapa-grandiflora/crown-fruit-oku-CM-NC.jpg | iNaturalist observation 45073925, photo 2 (https://www.inaturalist.org/observations/45073925) | CC BY-NC 4.0 (reference only, never ship) | Berit Gehrke |
+| species/carapa-grandiflora/young-trees-butare-RW-NC.jpg | iNaturalist observation 260792449 (https://www.inaturalist.org/observations/260792449) | CC BY-NC 4.0 (reference only, never ship) | Yves Shema |
+| species/carapa-grandiflora/sapling-leaves-cyamudongo-RW-NC.jpg | iNaturalist observation 180304929, photo 1 (https://www.inaturalist.org/observations/180304929) | CC BY-NC 4.0 (reference only, never ship) | Samuel Nshutiyayesu |
+| species/carapa-grandiflora/leaves-flowers-cyamudongo-RW-NC.jpg | iNaturalist observation 180304929, photo 2 (https://www.inaturalist.org/observations/180304929) | CC BY-NC 4.0 (reference only, never ship) | Samuel Nshutiyayesu |
+| species/carapa-grandiflora/branches-leaflets-below-cyamudongo-RW-NC.jpg | iNaturalist observation 180304929, photo 3 (https://www.inaturalist.org/observations/180304929) | CC BY-NC 4.0 (reference only, never ship) | Samuel Nshutiyayesu |
+| species/carapa-grandiflora/flowers-closeup-cyamudongo-RW-NC.jpg | iNaturalist observation 180304929, photo 4 (https://www.inaturalist.org/observations/180304929) | CC BY-NC 4.0 (reference only, never ship) | Samuel Nshutiyayesu |
+| species/carapa-grandiflora/crown-below-flowers-cyamudongo-RW-NC.jpg | iNaturalist observation 180304929, photo 5 (https://www.inaturalist.org/observations/180304929) | CC BY-NC 4.0 (reference only, never ship) | Samuel Nshutiyayesu |
+| species/carapa-grandiflora/trunk-into-crown-cyamudongo-RW-NC.jpg | iNaturalist observation 180304929, photo 6 (https://www.inaturalist.org/observations/180304929) | CC BY-NC 4.0 (reference only, never ship) | Samuel Nshutiyayesu |
+| species/carapa-grandiflora/red-new-leaves-musanze-RW-NC.jpg | iNaturalist observation 144658570, photo 1 (https://www.inaturalist.org/observations/144658570) | CC BY-NC 4.0 (reference only, never ship) | Mugabo Emile |
+| species/carapa-grandiflora/red-new-leaves-2-musanze-RW-NC.jpg | iNaturalist observation 144658570, photo 2 (https://www.inaturalist.org/observations/144658570) | CC BY-NC 4.0 (reference only, never ship) | Mugabo Emile |
+| species/carapa-grandiflora/herbarium-leaf-rugege-RW-WAG1096270.jpg | Naturalis Biodiversity Center, WAG.1096270, via GBIF occurrence 2515864708 (https://www.gbif.org/occurrence/2515864708) | CC0 | Naturalis Biodiversity Center |
+| species/carapa-grandiflora/herbarium-leaf-mt-kupe-CM-WAG1953715.jpg | Naturalis Biodiversity Center, WAG.1953715, via GBIF occurrence 2517721890 (https://www.gbif.org/occurrence/2517721890) | CC0 | Naturalis Biodiversity Center |
+| species/carapa-grandiflora/herbarium-fruit-moungo-CM-BR0000013976385.jpg | Meise Botanic Garden, BR0000013976385, via GBIF occurrence 1839908575 (https://www.gbif.org/occurrence/1839908575) | CC BY 4.0 | Meise Botanic Garden |
+| species/entandrophragma-angolense/whole-tree-taraba-NG-NC.jpg | iNaturalist observation 182527556, photo 1 (https://www.inaturalist.org/observations/182527556) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/entandrophragma-angolense/trunk-into-crown-taraba-NG-NC.jpg | iNaturalist observation 182527556, photo 2 (https://www.inaturalist.org/observations/182527556) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/entandrophragma-angolense/leaf-taraba-NG-NC.jpg | iNaturalist observation 182527556, photo 3 (https://www.inaturalist.org/observations/182527556) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/entandrophragma-angolense/leaf-2-taraba-NG-NC.jpg | iNaturalist observation 182527556, photo 4 (https://www.inaturalist.org/observations/182527556) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/entandrophragma-angolense/big-tree-buttress-liberia-NC.jpg | iNaturalist observation 54818894, photo 1 (https://www.inaturalist.org/observations/54818894) | CC BY-NC 4.0 (reference only, never ship) | Carel Jongkind |
+| species/entandrophragma-angolense/leaf-underside-liberia-NC.jpg | iNaturalist observation 54818894, photo 2 (https://www.inaturalist.org/observations/54818894) | CC BY-NC 4.0 (reference only, never ship) | Carel Jongkind |
+| species/entandrophragma-angolense/trunk-bark-ghana-NC.jpg | iNaturalist observation 203698982, photo 1 (https://www.inaturalist.org/observations/203698982) | CC BY-NC 4.0 (reference only, never ship) | Peter Zika |
+| species/entandrophragma-angolense/leaves-benin-NC.jpg | iNaturalist observation 115904566, photo 1 (https://www.inaturalist.org/observations/115904566) | CC BY-NC 4.0 (reference only, never ship) | peterneuenschwander |
+| species/entandrophragma-angolense/leaves-2-benin-NC.jpg | iNaturalist observation 115904566, photo 2 (https://www.inaturalist.org/observations/115904566) | CC BY-NC 4.0 (reference only, never ship) | peterneuenschwander |
+| species/entandrophragma-angolense/leaves-3-benin-NC.jpg | iNaturalist observation 115904566, photo 3 (https://www.inaturalist.org/observations/115904566) | CC BY-NC 4.0 (reference only, never ship) | peterneuenschwander |
+| species/entandrophragma-angolense/tree-in-forest-montagnes-CI.jpg | iNaturalist observation 216336626, photo 1 (https://www.inaturalist.org/observations/216336626) | CC BY 4.0 | Lisa Hester |
+| species/entandrophragma-angolense/trunk-up-tonkpi-CI.jpg | iNaturalist observation 238207865, photo 1 (https://www.inaturalist.org/observations/238207865) | CC BY 4.0 | Lisa Hester |
+| species/entandrophragma-angolense/trunk-in-forest-gontougo-CI.jpg | iNaturalist observation 254205358, photo 1 (https://www.inaturalist.org/observations/254205358) | CC BY 4.0 | Lisa Hester |
+| species/entandrophragma-angolense/herbarium-flowers-ibadan-NG-WAG1096863.jpg | Naturalis Biodiversity Center, WAG.1096863, via GBIF occurrence 2515815724 (https://www.gbif.org/occurrence/2515815724) | CC0 | Naturalis Biodiversity Center |
+| species/entandrophragma-angolense/herbarium-leaves-banco-CI-WAG1096849.jpg | Naturalis Biodiversity Center, WAG.1096849, via GBIF occurrence 2517648293 (https://www.gbif.org/occurrence/2517648293) | CC0 | Naturalis Biodiversity Center |
+| species/dombeya-ledermannii/herbarium-ngel-nyaki-NG-WAG1247417.jpg | Naturalis Biodiversity Center, WAG.1247417, via GBIF occurrence 2517476707 (https://www.gbif.org/occurrence/2517476707) | CC0 | Naturalis Biodiversity Center |
+| species/dombeya-ledermannii/herbarium-serti-mambilla-NG-WAG1247419.jpg | Naturalis Biodiversity Center, WAG.1247419, via GBIF occurrence 2515943685 (https://www.gbif.org/occurrence/2515943685) | CC0 | Naturalis Biodiversity Center |
+| species/dombeya-ledermannii/leaves-buds-sardauna-NG-NC.jpg | iNaturalist observation 195296260, photo 1 (https://www.inaturalist.org/observations/195296260) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/dombeya-ledermannii/flower-buds-sardauna-NG-NC.jpg | iNaturalist observation 195296260, photo 2 (https://www.inaturalist.org/observations/195296260) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/dombeya-ledermannii/whole-tree-edge-sardauna-NG-NC.jpg | iNaturalist observation 195296260, photo 3 (https://www.inaturalist.org/observations/195296260) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/dombeya-ledermannii/crown-leaves-sardauna-NG-NC.jpg | iNaturalist observation 195296260, photo 4 (https://www.inaturalist.org/observations/195296260) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/dombeya-ledermannii/leaves-sardauna-NG-NC.jpg | iNaturalist observation 195296260, photo 5 (https://www.inaturalist.org/observations/195296260) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/dombeya-ledermannii/whole-tree-grassland-sardauna-NG-NC.jpg | iNaturalist observation 195296260, photo 6 (https://www.inaturalist.org/observations/195296260) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/dombeya-ledermannii/crown-sardauna-NG-NC.jpg | iNaturalist observation 195296260, photo 7 (https://www.inaturalist.org/observations/195296260) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/dombeya-ledermannii/leaf-taraba-NG-NC.jpg | iNaturalist observation 190005238, photo 1 (https://www.inaturalist.org/observations/190005238) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/dombeya-ledermannii/tree-taraba-NG-NC.jpg | iNaturalist observation 190005238, photo 2 (https://www.inaturalist.org/observations/190005238) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/dombeya-ledermannii/crown-flowering-rocks-mayo-banyo-CM-NC.jpg | iNaturalist observation 10043908, photo 1 (https://www.inaturalist.org/observations/10043908) | CC BY-NC 4.0 (reference only, never ship) | irida73ceae |
+| species/dombeya-ledermannii/trees-flowering-rocks-mayo-banyo-CM-NC.jpg | iNaturalist observation 10043909, photo 1 (https://www.inaturalist.org/observations/10043909) | CC BY-NC 4.0 (reference only, never ship) | irida73ceae |
+| species/dombeya-ledermannii/small-tree-flowering-mayo-banyo-CM-NC.jpg | iNaturalist observation 67144146, photo 2 (https://www.inaturalist.org/observations/67144146) | CC BY-NC 4.0 (reference only, never ship) | irida73ceae |
+| species/dombeya-ledermannii/flowers-mayo-banyo-CM-NC.jpg | iNaturalist observation 67144270, photo 1 (https://www.inaturalist.org/observations/67144270) | CC BY-NC 4.0 (reference only, never ship) | irida73ceae |
+| species/dombeya-ledermannii/leaves-fruit-mayo-banyo-CM-NC.jpg | iNaturalist observation 10675295, photo 1 (https://www.inaturalist.org/observations/10675295) | CC BY-NC 4.0 (reference only, never ship) | irida73ceae |
+| species/dombeya-ledermannii/trunks-mayo-banyo-CM-NC.jpg | iNaturalist observation 10675295, photo 2 (https://www.inaturalist.org/observations/10675295) | CC BY-NC 4.0 (reference only, never ship) | irida73ceae |
+| species/dombeya-ledermannii/bark-mayo-banyo-CM-NC.jpg | iNaturalist observation 10675343, photo 2 (https://www.inaturalist.org/observations/10675343) | CC BY-NC 4.0 (reference only, never ship) | irida73ceae |
+| species/celtis-gomphophylla/herbarium-metet-CM-WAG1856023.jpg | Naturalis Biodiversity Center, WAG.1856023, via GBIF occurrence 2516053590 (https://www.gbif.org/occurrence/2516053590) | CC0 | Naturalis Biodiversity Center |
+| species/celtis-gomphophylla/herbarium-mringa-TZ-WAG1582717.jpg | Naturalis Biodiversity Center, WAG.1582717, via GBIF occurrence 2517632035 (https://www.gbif.org/occurrence/2517632035) | CC0 | Naturalis Biodiversity Center |
+| species/celtis-gomphophylla/whole-tree-tall-ZA-NC.jpg | iNaturalist observation 252474284, photo 2 (https://www.inaturalist.org/observations/252474284) | CC BY-NC 4.0 (reference only, never ship) | graham_g |
+| species/celtis-gomphophylla/crown-spreading-ZA-NC.jpg | iNaturalist observation 252474284, photo 3 (https://www.inaturalist.org/observations/252474284) | CC BY-NC 4.0 (reference only, never ship) | graham_g |
+| species/celtis-gomphophylla/whole-tree-pale-trunk-ZA-NC.jpg | iNaturalist observation 47261935, photo 1 (https://www.inaturalist.org/observations/47261935) | CC BY-NC 4.0 (reference only, never ship) | Geoff Nichols |
+| species/celtis-gomphophylla/leaves-fruit-ZA-NC.jpg | iNaturalist observation 47261935, photo 2 (https://www.inaturalist.org/observations/47261935) | CC BY-NC 4.0 (reference only, never ship) | Geoff Nichols |
+| species/celtis-gomphophylla/crown-in-forest-ZA-NC.jpg | iNaturalist observation 47261935, photo 3 (https://www.inaturalist.org/observations/47261935) | CC BY-NC 4.0 (reference only, never ship) | Geoff Nichols |
+| species/celtis-gomphophylla/trunk-buttress-ZA-NC.jpg | iNaturalist observation 47261935, photo 5 (https://www.inaturalist.org/observations/47261935) | CC BY-NC 4.0 (reference only, never ship) | Geoff Nichols |
+| species/celtis-gomphophylla/surface-roots-ZA-NC.jpg | iNaturalist observation 341965442, photo 1 (https://www.inaturalist.org/observations/341965442) | CC BY-NC 4.0 (reference only, never ship) | Sharon Louw |
+| species/celtis-gomphophylla/trunk-fluted-ZA-NC.jpg | iNaturalist observation 341965442, photo 3 (https://www.inaturalist.org/observations/341965442) | CC BY-NC 4.0 (reference only, never ship) | Sharon Louw |
+| species/celtis-gomphophylla/leaves-ZA-NC.jpg | iNaturalist observation 341965442, photo 4 (https://www.inaturalist.org/observations/341965442) | CC BY-NC 4.0 (reference only, never ship) | Sharon Louw |
+| species/celtis-gomphophylla/trunk-buttress-umtamvuna-ZA-CCBYSA.jpg | iNaturalist observation 35205534, photo 1 (https://www.inaturalist.org/observations/35205534) | CC BY-SA 4.0 | Chris Vynbos |
+| species/celtis-gomphophylla/bark-label-umtamvuna-ZA-CCBYSA.jpg | iNaturalist observation 35205534, photo 3 (https://www.inaturalist.org/observations/35205534) | CC BY-SA 4.0 | Chris Vynbos |
+| species/celtis-gomphophylla/trunk-pale-ZA-NC.jpg | iNaturalist observation 196098549, photo 2 (https://www.inaturalist.org/observations/196098549) | CC BY-NC 4.0 (reference only, never ship) | Allister Starke |
+| species/celtis-gomphophylla/tree-in-forest-mpumalanga-ZA-CCBY.jpg | iNaturalist observation 109039833, photo 1 (https://www.inaturalist.org/observations/109039833) | CC BY 4.0 | Shaun Swanepoel |
+| species/celtis-gomphophylla/bark-label-mpumalanga-ZA-CCBY.jpg | iNaturalist observation 109039833, photo 2 (https://www.inaturalist.org/observations/109039833) | CC BY 4.0 | Shaun Swanepoel |
+| species/celtis-gomphophylla/crown-from-below-mpumalanga-ZA-CCBY.jpg | iNaturalist observation 109039833, photo 3 (https://www.inaturalist.org/observations/109039833) | CC BY 4.0 | Shaun Swanepoel |
+| species/celtis-gomphophylla/twig-fruit-ZA-NC.jpg | iNaturalist observation 79641967, photo 2 (https://www.inaturalist.org/observations/79641967) | CC BY-NC 4.0 (reference only, never ship) | graham_g |
+| species/croton-macrostachyus/herbarium-mambilla-NG-WAG1798561.jpg | Naturalis Biodiversity Center, WAG.1798561, via GBIF occurrence 2517553824 (https://www.gbif.org/occurrence/2517553824) | CC0 | Naturalis Biodiversity Center |
+| species/croton-macrostachyus/herbarium-mambilla-NG-WAG1798559.jpg | Naturalis Biodiversity Center, WAG.1798559, via GBIF occurrence 2515902044 (https://www.gbif.org/occurrence/2515902044) | CC0 | Naturalis Biodiversity Center |
+| species/croton-macrostachyus/whole-tree-gaamo-ET-NC.jpg | iNaturalist observation 191169959, photo 2 (https://www.inaturalist.org/observations/191169959) | CC BY-NC 4.0 (reference only, never ship) | Odile Weber |
+| species/croton-macrostachyus/crown-from-below-gaamo-ET-NC.jpg | iNaturalist observation 191169959, photo 1 (https://www.inaturalist.org/observations/191169959) | CC BY-NC 4.0 (reference only, never ship) | Odile Weber |
+| species/croton-macrostachyus/small-tree-grassland-dirashe-ET-NC.jpg | iNaturalist observation 191661659, photo 2 (https://www.inaturalist.org/observations/191661659) | CC BY-NC 4.0 (reference only, never ship) | Odile Weber |
+| species/croton-macrostachyus/tall-tree-gaamo-ET-NC.jpg | iNaturalist observation 191673012, photo 2 (https://www.inaturalist.org/observations/191673012) | CC BY-NC 4.0 (reference only, never ship) | Odile Weber |
+| species/croton-macrostachyus/branches-dirashe-ET-NC.jpg | iNaturalist observation 191666646, photo 3 (https://www.inaturalist.org/observations/191666646) | CC BY-NC 4.0 (reference only, never ship) | Odile Weber |
+| species/croton-macrostachyus/crown-dirashe-ET-NC.jpg | iNaturalist observation 191666646, photo 5 (https://www.inaturalist.org/observations/191666646) | CC BY-NC 4.0 (reference only, never ship) | Odile Weber |
+| species/croton-macrostachyus/sapling-leaves-dirashe-ET-NC.jpg | iNaturalist observation 191668467, photo 1 (https://www.inaturalist.org/observations/191668467) | CC BY-NC 4.0 (reference only, never ship) | Odile Weber |
+| species/croton-macrostachyus/young-tree-hagere-selam-ET-NC.jpg | iNaturalist observation 204299674, photo 1 (https://www.inaturalist.org/observations/204299674) | CC BY-NC 4.0 (reference only, never ship) | T.H.Haileselasie |
+| species/croton-macrostachyus/trunk-woodland-ludewa-TZ-NC.jpg | iNaturalist observation 142340693, photo 2 (https://www.inaturalist.org/observations/142340693) | CC BY-NC 4.0 (reference only, never ship) | Morten Christensen |
+| species/croton-macrostachyus/leaves-aberdare-KE-NC.jpg | iNaturalist observation 67331392, photo 1 (https://www.inaturalist.org/observations/67331392) | CC BY-NC 4.0 (reference only, never ship) | pgkaestner |
+| species/croton-macrostachyus/leaves-jimma-ET-CC0.jpg | iNaturalist observation 204246285, photo 1 (https://www.inaturalist.org/observations/204246285) | CC0 | (no rights reserved) |
+| species/croton-macrostachyus/leaf-kapchorwa-UG-CCBY.jpg | iNaturalist observation 217333073, photo 1 (https://www.inaturalist.org/observations/217333073) | CC BY 4.0 | Anders Hastings |
+| species/croton-macrostachyus/young-tree-edge-kapchorwa-UG-CCBY.jpg | iNaturalist observation 218709425, photo 1 (https://www.inaturalist.org/observations/218709425) | CC BY 4.0 | Anders Hastings |
+| species/croton-macrostachyus/tall-tree-bwindi-UG-CCBY.jpg | iNaturalist observation 230736918, photo 1 (https://www.inaturalist.org/observations/230736918) | CC BY 4.0 | Elliot Greiner |
+| species/croton-macrostachyus/fruit-spike-nguroje-NG-NC.jpg | iNaturalist observation 196665123, photo 1 (https://www.inaturalist.org/observations/196665123) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+| species/croton-macrostachyus/twig-nguroje-NG-NC.jpg | iNaturalist observation 196665123, photo 3 (https://www.inaturalist.org/observations/196665123) | CC BY-NC 4.0 (reference only, never ship) | Umar Musa |
+
+Files resized to at most 2400 px. Looked for but not usable: Kew sheets of the same species from Chappal Waddi
+on the plateau (CC BY 4.0, but Kew's image server blocks automated download: open them in a browser from
+https://www.gbif.org/occurrence/5836648433 and /5836636834), and field photos at West African Plants
+(Senckenberg, all rights reserved).
+
+Polyscias fulva: observation 242697322 had a second photo (a landscape on Mt Mulanje) that does not show the
+tree identifiably, so it was left out.
+
+Carapa grandiflora: no openly licensed photo of a living tree exists on iNaturalist or Wikimedia Commons. The field
+photos above are CC BY-NC, kept for looking at only; most are not yet confirmed to species ("needs ID"). GBIF treats
+the name as a synonym of the lowland C. procera; only material labelled C. grandiflora from highland sites was used.
+
+Entandrophragma angolense: Liberia observation 54818894 had two more photos (leaflet close-ups) that add nothing to
+the leaf photo kept, so they were left out. A New York Botanical Garden sheet (GBIF 4129415337) did not download.
+
+Dombeya ledermannii: 32 images were downloaded and looked at; 18 kept. Left out: near-duplicate flower close-ups
+from Mayo Banyo, two Plateau State sapling photos, and two more herbarium sheets (Cameroon) that add nothing.
+
+Celtis gomphophylla: the brief says only "Celtis"; the user chose C. gomphophylla, collected at Ngel Nyaki in 1976
+(GBIF 2250606780, 5183538855, 5183551846). 81 images were downloaded and looked at; 18 kept (the clearest of the whole
+tree, trunk, bark and leaves). The two Kew sheets from Ngel Nyaki were not fetched (Kew blocks automated downloads).
+
+Croton macrostachyus: 38 images were downloaded and looked at; 18 kept. Left out: near-duplicate leaf close-ups
+from Kapchorwa, the Ibadan (FHI) sheets (no licence given), the Kew sheets (blocked) and West African Plants photos
+(all rights reserved).

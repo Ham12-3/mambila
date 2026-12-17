@@ -1,0 +1,39 @@
+{
+  "species": "Croton macrostachyus",
+  "height_m": 16.92,
+  "crown_radius_m": 8.8,
+  "leaf_mean_linear_rgb": [
+    0.18232907354831696,
+    0.24412253499031067,
+    0.11749426275491714
+  ],
+  "leaf_shade_mean": 0.843,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 18.31,
+    "centre_y_m": 8.46,
+    "file": "croton-macrostachyus_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 2364
+    },
+    {
+      "name": "LOD1",
+      "triangles": 832
+    },
+    {
+      "name": "LOD2",
+      "triangles": 296
+    }
+  ],
+  "model": "croton-macrostachyus.glb",
+  "texture_format": "webp"
+}

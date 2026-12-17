@@ -1,0 +1,39 @@
+{
+  "species": "Pouteria altissima",
+  "height_m": 48.09,
+  "crown_radius_m": 19.25,
+  "leaf_mean_linear_rgb": [
+    0.13034240901470184,
+    0.23818092048168182,
+    0.05875358730554581
+  ],
+  "leaf_shade_mean": 0.977,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 50.02,
+    "centre_y_m": 24.05,
+    "file": "pouteria-altissima_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 21438
+    },
+    {
+      "name": "LOD1",
+      "triangles": 6048
+    },
+    {
+      "name": "LOD2",
+      "triangles": 2240
+    }
+  ],
+  "model": "pouteria-altissima.glb",
+  "texture_format": "webp"
+}

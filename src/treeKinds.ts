@@ -13,8 +13,28 @@ export interface TreeKind {
   /** Full-detail mesh (near) and simple mesh (middle distance), both 1 unit tall. */
   near: THREE.BufferGeometry;
   mid: THREE.BufferGeometry;
+  /** Optional third mesh level between mid and the impostor (real species have one). */
+  far?: THREE.BufferGeometry;
   /** For the far impostor: crown centre height and crown radii, as fractions of tree height. */
   crown: { centreY: number; radiusXZ: number; radiusY: number };
+  /** Distances (m) where near, mid and far end; defaults from config.ts. */
+  lodDistances?: [number, number, number];
+  /** Real species (treeAssets.ts): textures and a baked impostor atlas instead of flat colours. */
+  textured?: TexturedTree;
+}
+
+export interface TexturedTree {
+  bark: THREE.Texture;
+  leaves: THREE.Texture;
+  /** Mean linear colour of the leaf texture, so leaves can be tinted to the satellite colour. */
+  leafMean: THREE.Color;
+  /** Mean baked shade of the leaf cards (inner crown darker), undone on average when tinting. */
+  leafShadeMean: number;
+  /** 0 = leaves take the satellite colour exactly, 1 = they keep their own texture colour. */
+  ownColour: number;
+  /** Impostor atlas: views around (azimuths) at a few heights (elevations), in a columns x rows grid. */
+  impostor: THREE.Texture;
+  atlas: { columns: number; rows: number; azimuths: number; elevationsDeg: number[]; size: number; centreY: number };
 }
 
 /**

@@ -71,7 +71,7 @@ export const WIND_FROM_DEG = 45;
 /** Spacing of candidate tree spots (metres): about one canopy tree per 75 m2, crowns overlapping. */
 export const TREE_SPACING_M = 8;
 /** Level of detail by 3D distance: full trees, then simple trees, then camera-facing impostors. */
-export const TREE_LOD_NEAR_M = 100;
+export const TREE_LOD_NEAR_M = 60;
 export const TREE_LOD_MID_M = 500;
 /** Placement is worked out lazily in square chunks of this size and kept. */
 export const FOREST_CHUNK_M = 128;
@@ -83,3 +83,31 @@ export const UNDER_CANOPY_SHADE = 0.35;
 /** Understory (shrubs, ferns, fallen logs) inside the forest, only this close to the camera. */
 export const UNDERSTORY_M = 70;
 export const UNDERSTORY_SPACING_M = 3;
+/** Pouteria altissima (the emergent): full model, LOD1, LOD2 out to these distances, then the impostor. */
+export const POUTERIA_LODS_M: [number, number, number] = [60, 180, 500];
+/** How much Pouteria leaves keep their own brighter green (0 = satellite colour exactly, 1 = their own). */
+export const POUTERIA_LEAF_OWN_COLOUR = 0.15;
+/** Polyscias fulva (pioneer at edges and gaps): full model, LOD1, LOD2 out to these distances, then the impostor. */
+export const POLYSCIAS_LODS_M: [number, number, number] = [60, 180, 400];
+/** How much Polyscias leaves keep their own colour; from above its crowns look paler and greyer (photo). */
+export const POLYSCIAS_LEAF_OWN_COLOUR = 0.2;
+/** Carapa grandiflora (dominant canopy tree): full model, LOD1, LOD2 out to these distances, then the impostor. */
+export const CARAPA_LODS_M: [number, number, number] = [35, 90, 160];
+/** How much Carapa leaves keep their own colour: little, so the canopy keeps the satellite colour. */
+export const CARAPA_LEAF_OWN_COLOUR = 0.1;
+/** Entandrophragma angolense (big canopy tree): full model, LOD1, LOD2 out to these distances, then the impostor. */
+export const ENTANDROPHRAGMA_LODS_M: [number, number, number] = [40, 100, 200];
+/** How much Entandrophragma leaves keep their own colour: little, so the canopy keeps the satellite colour. */
+export const ENTANDROPHRAGMA_LEAF_OWN_COLOUR = 0.1;
+/** Dombeya ledermannii (small tree of the forest edge): full model, LOD1, LOD2 out to these distances, then the impostor. */
+export const DOMBEYA_LODS_M: [number, number, number] = [30, 70, 140];
+/** How much Dombeya leaves keep their own (lighter, yellower) green rather than the satellite colour. */
+export const DOMBEYA_LEAF_OWN_COLOUR = 0.2;
+/** Celtis gomphophylla (canopy tree): full model, LOD1, LOD2 out to these distances, then the impostor. */
+export const CELTIS_LODS_M: [number, number, number] = [25, 60, 140];
+/** How much Celtis leaves keep their own (lighter) green rather than the satellite colour. */
+export const CELTIS_LEAF_OWN_COLOUR = 0.15;
+/** Croton macrostachyus (tree of the forest edge): full model, LOD1, LOD2 out to these distances, then the impostor. */
+export const CROTON_LODS_M: [number, number, number] = [30, 70, 150];
+/** How much Croton leaves keep their own (pale grey-green) colour rather than the satellite colour. */
+export const CROTON_LEAF_OWN_COLOUR = 0.2;

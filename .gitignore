@@ -6,3 +6,4 @@ captures/*
 reference/**/_originals/
 .DS_Store
 public/data/
+blender/build/

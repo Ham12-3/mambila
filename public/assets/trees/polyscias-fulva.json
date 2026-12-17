@@ -1,0 +1,39 @@
+{
+  "species": "Polyscias fulva",
+  "height_m": 25.74,
+  "crown_radius_m": 10.43,
+  "leaf_mean_linear_rgb": [
+    0.09875689446926117,
+    0.13852158188819885,
+    0.04839307442307472
+  ],
+  "leaf_shade_mean": 0.857,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 26.77,
+    "centre_y_m": 12.87,
+    "file": "polyscias-fulva_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 5254
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1786
+    },
+    {
+      "name": "LOD2",
+      "triangles": 1120
+    }
+  ],
+  "model": "polyscias-fulva.glb",
+  "texture_format": "webp"
+}

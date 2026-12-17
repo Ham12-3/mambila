@@ -1,0 +1,39 @@
+{
+  "species": "Celtis gomphophylla",
+  "height_m": 28.51,
+  "crown_radius_m": 16.92,
+  "leaf_mean_linear_rgb": [
+    0.1389228254556656,
+    0.23050335049629211,
+    0.06301230192184448
+  ],
+  "leaf_shade_mean": 0.927,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 35.19,
+    "centre_y_m": 14.26,
+    "file": "celtis-gomphophylla_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 4034
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1478
+    },
+    {
+      "name": "LOD2",
+      "triangles": 660
+    }
+  ],
+  "model": "celtis-gomphophylla.glb",
+  "texture_format": "webp"
+}

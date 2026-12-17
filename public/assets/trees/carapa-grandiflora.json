@@ -1,0 +1,39 @@
+{
+  "species": "Carapa grandiflora",
+  "height_m": 24.42,
+  "crown_radius_m": 14.47,
+  "leaf_mean_linear_rgb": [
+    0.0775221586227417,
+    0.14954467117786407,
+    0.04179752990603447
+  ],
+  "leaf_shade_mean": 0.899,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 30.09,
+    "centre_y_m": 12.21,
+    "file": "carapa-grandiflora_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 3004
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1104
+    },
+    {
+      "name": "LOD2",
+      "triangles": 408
+    }
+  ],
+  "model": "carapa-grandiflora.glb",
+  "texture_format": "webp"
+}

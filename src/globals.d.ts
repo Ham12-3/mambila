@@ -15,6 +15,10 @@ declare global {
     /** With ?view: facts about the camera spot, printed by the capture script. */
     /** Dev server only: the camera, so test scripts can move it (e.g. to check the near-band seam). */
     __CAMERA__?: unknown;
+    /** Dev server only: the scene, so test scripts can find objects (e.g. where the Pouteria trees are). */
+    __SCENE__?: unknown;
+    /** Dev server only: height of the lowered (near-band) ground at x, z, for placing a test camera. */
+    __GROUND__?: (x: number, z: number) => number;
     __VIEW_INFO__?: { walking: boolean; heightAboveDrawnGround: number; canopyOffsetHere: number };
   }
 }
