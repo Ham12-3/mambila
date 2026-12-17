@@ -1,5 +1,5 @@
 {
-  "convention": "x_m = metres east from the west edge of the terrain grid. z_m = metres south from the north edge. Camera world y = ground_altitude_m - min_height_m + height_above_ground_m. yaw 0 = looking north, 90 = east, 180 = south, 270 = west. pitch negative = looking down.",
+  "convention": "x_m = metres east from the west edge of the terrain grid. z_m = metres south from the north edge. Camera world y = ground_altitude_m - min_height_m + height_above_ground_m. ground_altitude_m comes from the raw surface model, so on forest pixels it is the canopy top: for walking views (height_above_ground_m under 10) the app ignores it and stands the camera on the ground it actually built, after the canopy offset. yaw 0 = looking north, 90 = east, 180 = south, 270 = west. pitch negative = looking down.",
   "views": [
     {
       "name": "aerial-satellite-match",
@@ -19,7 +19,7 @@
     },
     {
       "name": "ngel-nyaki-east-edge",
-      "note": "Standing in grassland 250 m east of the main forest, looking west at the forest wall.",
+      "note": "Standing in grassland 250 m east of the main forest, looking west at the forest wall. The ground falls about 580 m to the west across the forest, so look slightly down (was +2, now -2; confirm on the first capture).",
       "lonlat": [
         11.06269,
         7.07201
@@ -29,7 +29,7 @@
       "ground_altitude_m": 1667.5,
       "height_above_ground_m": 1.7,
       "yaw_deg": 270,
-      "pitch_deg": 2,
+      "pitch_deg": -2,
       "fov_deg": 65,
       "reference_photo": "reference/photos/03-forest-edge-grassland/PUT-PHOTO-HERE.jpg"
     },

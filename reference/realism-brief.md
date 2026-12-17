@@ -53,7 +53,7 @@ Get photos for each one into `reference/species/<species-name>/` before modellin
 ## People and land use (for the wider plateau)
 
 - Cattle grazing, farming and fire are the main pressures on the forest.
-- The plateau is known for cattle herding and tea growing **(check)**. Add farms, paths, cattle and huts only in phase 2.
+- The plateau is known for cattle herding and tea growing **(check)**. Add farms, paths, cattle and huts only in version 2.
 
 ## Sources
 

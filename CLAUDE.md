@@ -46,7 +46,7 @@ Read `reference/realism-brief.md` before any visual decision.
 3. **Species:** only use plants and animals listed in `reference/realism-brief.md` or `reference/species/`. If you need one that is not listed, ask me first.
 4. **Look before you build:** before any visual work, open the matching reference folder (read `captions.md` and the contact sheet first, then 3 to 6 key photos).
 5. **Compare after you build:** after any visual change, run `npm run capture`, open the new screenshots in `captures/latest/`, put each next to its reference photo from `viewpoints.json`, and write the 3 biggest differences in `captures/latest/NOTES.md`. Fix the biggest one first.
-6. **Performance budget** (Mac mini, 1440p): 60 fps target, never below 30. Under 300 draw calls. Under 3 million visible triangles. Under 1.5 GB of GPU texture memory. Use instancing, LODs and impostors for trees and grass.
+6. **Performance budget** (Mac mini, 1440p): 60 fps target, never below 30. Under 300 draw calls. Under 3 million visible triangles. Under 1.5 GB of GPU texture memory. Use instancing, LODs and impostors for trees and grass. Individual trees only near the camera (about 1.5 km); further out, the raw height surface with satellite colour is the forest.
 7. **Licences:** every outside asset (texture, HDRI, sound, model) goes in `ASSET_LICENSES.md` with source URL and licence. Prefer CC0 (Poly Haven, ambientCG). Never ship Google Earth images or clips from other people's videos; those are for looking at only.
 8. **Small steps:** one feature per task. Show me a capture after each step. Do not start the next phase until I say so.
 
@@ -54,5 +54,7 @@ Read `reference/realism-brief.md` before any visual decision.
 
 - `npm run dev` serves on `http://localhost:5173`.
 - URL `?view=<name>` puts the camera at that viewpoint from `viewpoints.json` and turns off controls and animation.
+  Walking views (`height_above_ground_m` under 10) stand on the ground the app built (after the canopy offset), not on `ground_altitude_m`.
+- `window.__RENDERER__` says which renderer is really in use (`webgpu`, `webgl2`, or a software adapter). The capture script prints it.
 - When the scene has finished loading and drawn a frame, set `window.__SCENE_READY__ = true`.
 - `?time=<0-24>` sets time of day. `?season=wet|dry` sets the season.

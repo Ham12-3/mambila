@@ -60,7 +60,7 @@ Claude Code reads `CLAUDE.md` by itself every time. Then type:
 Do prompts/00-kickoff.md
 ```
 
-When it finishes and you are happy, type `/clear`, then `Do prompts/01-project-setup.md`, and so on.
+When it finishes and you are happy, type `/clear`, then `Do prompts/00b-install-tools.md`, then `Do prompts/01-project-setup.md`, and so on in file order (`03b-dry-grass.md` comes between 03 and 04).
 Run `prompts/08-realism-review.md` again after every few phases.
 
 ---
@@ -93,7 +93,7 @@ CLAUDE.md                 rules and facts Claude Code reads every time
 viewpoints.json           7 real camera spots, worked out from the data
 data/                     real elevation, land cover and satellite for Ngel Nyaki (see data/README.md)
 reference/                your photos, clips, species, plus realism-brief.md and SOURCES.md
-prompts/                  phases 00 to 09, in order
+prompts/                  phases 00 to 09 (plus 00b and 03b), in file order
 scripts/fetch_geo.py      re-download or enlarge the map data
 scripts/clips_to_frames.sh   video -> stills + contact sheets
 scripts/index_references.py  photos -> contact sheets + INDEX.md
