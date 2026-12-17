@@ -1,0 +1,162 @@
+# Reference index
+
+Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg (all photos in one image).
+
+## reference/photos/02-canopy-from-above
+
+- `reference/photos/02-canopy-from-above/commons-the-mambilla-plateau-nigeria-09-BYSA.jpg` (2000x1125): Forested hills and gullies seen from a roadside above, Sept 2016 (wet season), overcast | Continuous dark canopy on steep slopes, lighter grass on the ridge tops; crowns read as rough dark texture, not blobs | CC BY-SA 4.0, Ebere Jude
+
+## reference/photos/03-forest-edge-grassland
+
+- `reference/photos/03-forest-edge-grassland/commons-gembu-greenland-BYSA.jpg` (1200x675): Rolling grassland with scattered shrubs and a forest patch, near Gembu, June 2019 (wet season) | Short grazed grass; isolated small trees on open slopes | CC BY-SA 4.0, Big Daddy Osh, https://commons.wikimedia.org/wiki/File:Gembu_Greenland.jpg
+- `reference/photos/03-forest-edge-grassland/commons-gembu-landscape-BYSA.jpg` (1200x675): Grass hills with a strip of forest in the valley bottom, near Gembu, June 2019 (wet season), overcast | Forest only in the gully, dark and dense, with a hard edge against short grass; rounded smooth hills behind | CC BY-SA 4.0, Big Daddy Osh, https://commons.wikimedia.org/wiki/File:Gembu_Landscape.jpg
+- `reference/photos/03-forest-edge-grassland/commons-the-mambilla-plateau-nigeria-07-BYSA.jpg` (2000x1125): Wooded slopes and thickets beside a road, Sept 2016 (wet season) | Mixed shrubby edge, not a clean wall of trees everywhere | CC BY-SA 4.0, Ebere Jude | Wooded hillside behind a roadside wall, Sept 2016 (wet season) | Dense broadleaf canopy on the hill, grassy gaps | CC BY-SA 4.0, Ebere Jude
+- `reference/photos/03-forest-edge-grassland/commons-the-mambilla-plateau-nigeria-08-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
+
+## reference/photos/04-grassland-ridges
+
+- `reference/photos/04-grassland-ridges/commons-gembu-beautiful-landscape-BYSA.jpg` (1200x675): Wide view over rolling grassland ridges with dark forest strips in the valleys, near Gembu, June 2019 (wet season), overcast | THE key view: smooth rounded ridges, forest only in gullies as dark lines, many layers of hills fading to blue-grey at the horizon | CC BY-SA 4.0, Big Daddy Osh, https://commons.wikimedia.org/wiki/File:Gembu_Beautiful_Landscape.jpg
+- `reference/photos/04-grassland-ridges/commons-grass-in-mambilla-plateau-08-CC0.jpg` (2000x1386): (no caption yet, add one in captions.md or notes.md)
+- `reference/photos/04-grassland-ridges/commons-the-mambilla-plateau-nigeria-02-BYSA.jpg` (2000x1125): Open rolling grassland and a valley, Sept 2016 (wet season), overcast | Grass smooth from a distance, patches of taller pale grass close up | CC BY-SA 4.0, Ebere Jude | Grassland, farm plots and a distant tree line, Sept 2016 (wet season), heavy cloud | Long straw-coloured grass in front, short green grass beyond; red soil where bare | CC BY-SA 4.0, Ebere Jude | Grass hill with rock outcrops above a valley with small forest patches, Sept 2016 (wet season) | Forest patches in the low ground, rounded hill above, rocky crest | CC BY-SA 4.0, Ebere Jude | Grassland slope with a village on the far ridge, Sept 2016 (wet season) | Tall green grass in front, smooth slopes behind | CC BY-SA 4.0, Ebere Jude | Close-up of a grass or herb clump, Mambilla Plateau, 5 Dec 2025 (dry season) | Grey-green and straw stems, fine and dense; early dry season, not yet burnt | CC0, Gwanki
+- `reference/photos/04-grassland-ridges/commons-the-mambilla-plateau-nigeria-03-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
+- `reference/photos/04-grassland-ridges/commons-the-mambilla-plateau-nigeria-04-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
+- `reference/photos/04-grassland-ridges/commons-the-mambilla-plateau-nigeria-10-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
+
+## reference/photos/05-streams-gullies
+
+- `reference/photos/05-streams-gullies/commons-donga-river-taraba-state-BYSA.jpg` (1200x675): The Donga River in its valley below Gembu, from above, June 2019 (wet season) | Muddy orange-brown water in the rains; farms and forest on the valley sides; much bigger than our streams | CC BY-SA 4.0, Big Daddy Osh, https://commons.wikimedia.org/wiki/File:Donga_River,_Taraba_state.jpg
+
+## reference/photos/06-escarpment-views
+
+- `reference/photos/06-escarpment-views/commons-chappal-wadi-highest-point-in-sub-saharan-west-africa-BYSA.jpg` (1600x1067): Chappal Waddi mountain from a forested ridge, May 2019 (start of the rains) | Ranges fading to blue; forest on the lower slopes | CC BY-SA 4.0, Dotun55 | View from a grassy slope over a deep valley to forested ranges, April 2018 (start of the rains) | Strong blue haze on far ranges; watermark (looking only) | CC BY-SA 4.0, Icey | Dark forested range under cumulus, a cow in front, Sept 2016 (wet season) | Forested mountain flanks are near-black green under cloud shade | CC BY-SA 4.0, Ebere Jude | Forested ranges beyond the plateau edge, under cumulus, Sept 2016 (wet season) | Ranges go blue-grey with distance; near scrub is dark olive | CC BY-SA 4.0, Ebere Jude
+- `reference/photos/06-escarpment-views/commons-mambilla-environment-BYSA.jpg` (2000x1356): (no caption yet, add one in captions.md or notes.md)
+- `reference/photos/06-escarpment-views/commons-the-mambilla-plateau-nigeria-01-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
+- `reference/photos/06-escarpment-views/commons-the-mambilla-plateau-nigeria-13-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
+
+## reference/photos/07-sky-mist-light
+
+- `reference/photos/07-sky-mist-light/commons-gembu-beautiful-mountain-BYSA.jpg` (1200x675): Low sun through cloud over hills with trees and rocks, near Gembu, June 2019 | Warm low-sun light, long shadows, haze between hill layers (colours look boosted) | CC BY-SA 4.0, Big Daddy Osh, https://commons.wikimedia.org/wiki/File:Gembu_Beautiful_Mountain.jpg
+
+## reference/photos/08-farms-cattle-villages
+
+- `reference/photos/08-farms-cattle-villages/commons-gembu-mountain-BYSA.jpg` (1200x800): A mountain under cloud above farmland, trees and round huts, near Gembu, June 2019 | Scattered trees and thatched huts in open country | CC BY-SA 4.0, Big Daddy Osh, https://commons.wikimedia.org/wiki/File:Gembu_Mountain.jpg
+- `reference/photos/08-farms-cattle-villages/commons-settlements-in-mambilla-plateau-14-CC0.jpg` (2000x1500): Houses on a hillside, Mambilla Plateau, 5 Dec 2025 (dry season), hazy | DRY SEASON LIGHT: pale hazy sky with soft cumulus, far hills hazy blue, slopes olive and brown, red bare earth | CC0, Gwanki | Thatched hut beside the road, hills behind, Sept 2016 (wet season) | Round thatched hut, maize, forested hills | CC BY-SA 4.0, Ebere Jude | A village spread over grassland, Sept 2016 (wet season) | Village scale against the hills | CC BY-SA 4.0, Ebere Jude | Hut with a corrugated roof below a grass hill, Sept 2016 (wet season) | Bare red earth path; short grass on the hill | CC BY-SA 4.0, Ebere Jude
+- `reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-06-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
+- `reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-11-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
+- `reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-12-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/carapa-grandiflora
+
+- `reference/species/carapa-grandiflora/branches-leaflets-below-cyamudongo-RW-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/crown-below-flowers-cyamudongo-RW-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/crown-fruit-oku-CM-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/flowers-closeup-cyamudongo-RW-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/herbarium-fruit-moungo-CM-BR0000013976385.jpg` (1676x2400): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/herbarium-leaf-mt-kupe-CM-WAG1953715.jpg` (1213x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/herbarium-leaf-rugege-RW-WAG1096270.jpg` (1198x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/leaves-flowers-cyamudongo-RW-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/red-new-leaves-2-musanze-RW-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/red-new-leaves-musanze-RW-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/sapling-leaves-cyamudongo-RW-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/trunk-crown-fruit-oku-CM-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/trunk-into-crown-cyamudongo-RW-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/carapa-grandiflora/young-trees-butare-RW-NC.jpg` (473x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/celtis-gomphophylla
+
+- `reference/species/celtis-gomphophylla/bark-label-mpumalanga-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/bark-label-umtamvuna-ZA-CCBYSA.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/crown-from-below-mpumalanga-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/crown-in-forest-ZA-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/crown-spreading-ZA-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/herbarium-metet-CM-WAG1856023.jpg` (1227x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/herbarium-mringa-TZ-WAG1582717.jpg` (1204x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/leaves-ZA-NC.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/leaves-fruit-ZA-NC.jpg` (1024x660): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/surface-roots-ZA-NC.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/tree-in-forest-mpumalanga-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/trunk-buttress-ZA-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/trunk-buttress-umtamvuna-ZA-CCBYSA.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/trunk-fluted-ZA-NC.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/trunk-pale-ZA-NC.jpg` (1024x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/twig-fruit-ZA-NC.jpg` (720x480): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/whole-tree-pale-trunk-ZA-NC.jpg` (515x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/celtis-gomphophylla/whole-tree-tall-ZA-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/croton-macrostachyus
+
+- `reference/species/croton-macrostachyus/branches-dirashe-ET-NC.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/crown-dirashe-ET-NC.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/crown-from-below-gaamo-ET-NC.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/fruit-spike-nguroje-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/herbarium-mambilla-NG-WAG1798559.jpg` (1239x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/herbarium-mambilla-NG-WAG1798561.jpg` (1241x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/leaf-kapchorwa-UG-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/leaves-aberdare-KE-NC.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/leaves-jimma-ET-CC0.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/sapling-leaves-dirashe-ET-NC.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/small-tree-grassland-dirashe-ET-NC.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/tall-tree-bwindi-UG-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/tall-tree-gaamo-ET-NC.jpg` (684x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/trunk-woodland-ludewa-TZ-NC.jpg` (576x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/twig-nguroje-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/whole-tree-gaamo-ET-NC.jpg` (684x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/young-tree-edge-kapchorwa-UG-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/croton-macrostachyus/young-tree-hagere-selam-ET-NC.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/dombeya-ledermannii
+
+- `reference/species/dombeya-ledermannii/bark-mayo-banyo-CM-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/crown-flowering-rocks-mayo-banyo-CM-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/crown-leaves-sardauna-NG-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/crown-sardauna-NG-NC.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/flower-buds-sardauna-NG-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/flowers-mayo-banyo-CM-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/herbarium-ngel-nyaki-NG-WAG1247417.jpg` (1243x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/herbarium-serti-mambilla-NG-WAG1247419.jpg` (1243x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/leaf-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/leaves-buds-sardauna-NG-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/leaves-fruit-mayo-banyo-CM-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/leaves-sardauna-NG-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/small-tree-flowering-mayo-banyo-CM-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/tree-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/trees-flowering-rocks-mayo-banyo-CM-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/trunks-mayo-banyo-CM-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/whole-tree-edge-sardauna-NG-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dombeya-ledermannii/whole-tree-grassland-sardauna-NG-NC.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/entandrophragma-angolense
+
+- `reference/species/entandrophragma-angolense/big-tree-buttress-liberia-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/herbarium-flowers-ibadan-NG-WAG1096863.jpg` (1199x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/herbarium-leaves-banco-CI-WAG1096849.jpg` (1199x1920): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/leaf-2-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/leaf-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/leaf-underside-liberia-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/leaves-2-benin-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/leaves-3-benin-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/leaves-benin-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/tree-in-forest-montagnes-CI.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/trunk-bark-ghana-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/trunk-in-forest-gontougo-CI.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/trunk-into-crown-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/trunk-up-tonkpi-CI.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/entandrophragma-angolense/whole-tree-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/polyscias-fulva
+
+- `reference/species/polyscias-fulva/crown-below-lowveld-garden-ZA.jpg` (2000x1781): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/polyscias-fulva/crown-candelabra-buikwe-UG.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/polyscias-fulva/crown-from-above-mulanje-MW.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/polyscias-fulva/emergent-over-scrub-mulanje-MW.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/polyscias-fulva/sapling-leaves-mulanje-MW.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/polyscias-fulva/trunk-and-branches-nyamasheke-RW.jpg` (749x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/polyscias-fulva/whole-tree-above-forest-ndorwa-UG.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/polyscias-fulva/whole-tree-mist-mulanje-MW.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/polyscias-fulva/young-tree-leaves-kabarole-UG.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/pouteria-altissima
+
+- `reference/species/pouteria-altissima/herbarium-cameroon-BR0000020184872.jpg` (1594x2400): pressed shoot, SE Cameroon, March 1973 (Meise, ex Paris) | leaves crowded at the twig end with small flower clusters in the leaf axils; label gives trunk diameter 60 cm
+- `reference/species/pouteria-altissima/herbarium-guinea-WAG1829396.jpg` (1229x1920): pressed shoot of a young tree, Simandou, Guinea, 822 m, Feb 2012 (Naturalis) | leaf shape and spacing along the twig; leaves green when dried; pointed tips
+- `reference/species/pouteria-altissima/herbarium-ngel-nyaki-LUH9591.jpg` (2000x1377): pressed shoot collected IN Ngel Nyaki Forest Reserve, 13 July 2020 (G. Nodza, Lagos University Herbarium) | the most local reference we have. Label: "grow up about 45 meters tall, up to 200cm in diameter". Large simple elliptic leaves (roughly 20-30 cm), clustered near the shoot tip on long stalks, many straight parallel side veins, dark when dried

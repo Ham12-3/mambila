@@ -27,13 +27,28 @@ export const EYE_HEIGHT_M = 1.7;
  * (nearly grey, scatters forward, low). No sky or haze photos yet: the dust numbers are GUESSES, set so the
  * far side of the area (13 km) keeps about 40% of its own colour and the sun turns orange low down.
  */
-export const DUST_DENSITY = 9.85e-5; // extinction per metre at y = 0 (the lowest point of the area), green light
+// Phase 8: lowered from 9.85e-5 after comparing with Mambilla photos (reference/photos/, incl. 5 Dec 2025):
+// far hills there stay darker than the sky and turn blue-grey; with more dust they went warm grey and pale.
+export const DUST_DENSITY = 6e-5; // extinction per metre at y = 0 (the lowest point of the area), green light
 export const DUST_SCALE_HEIGHT_M = 2000; // thinner above the plateau, so the sky overhead stays blue
 export const DUST_ANISOTROPY = 0.7; // Henyey-Greenstein g: dust scatters strongly forward (glow round the sun)
 /** How much light the haze sends back (multiple scattering, ground bounce), relative to single scattering. */
 export const HAZE_BRIGHTNESS = 0.16;
 /** Sun irradiance above the dust (three.js light units). Set so the map from above matches the satellite. */
-export const SUN_ABOVE_DUST = 5.4;
+export const SUN_ABOVE_DUST = 5.15; // 5.4 before phase 8's thinner dust; re-matched to the satellite from above
+/**
+ * Thin cloud and haze veil over the sky (phase 8). Every Mambilla photo, the dry-season one included, has a
+ * bright sky (about 220 of 255 overhead) from cloud and haze; clear air alone gives about 135. 0 = clear sky.
+ * Drawn on the sky only: the lighting stays as matched to the satellite. Cover and gain are GUESSES.
+ */
+export const SKY_VEIL = 0.85;
+export const SKY_VEIL_GAIN = 1.7;
+/**
+ * Colour of the light the haze and veil scatter, relative to single scattering of sunlight (phase 8). Much of
+ * it is skylight scattered again, which is bluer than the sun: in the dry-season photo (5 Dec 2025) far
+ * mountains are 188,197,197 against a 197,203,203 sky, not warm grey. Matched to that photo; GUESS beyond it.
+ */
+export const HAZE_TINT: [number, number, number] = [0.9, 1.0, 1.1];
 /** Tone mapping (AgX) exposure; set so the map from above matches the satellite (checked Dec 2026, 4 spots). */
 export const EXPOSURE = 0.72;
 /**

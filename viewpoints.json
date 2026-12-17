@@ -35,7 +35,7 @@
       "yaw_deg": 330,
       "pitch_deg": 1,
       "fov_deg": 65,
-      "reference_photo": "reference/photos/03-forest-edge-grassland/PUT-PHOTO-HERE.jpg"
+      "reference_photo": "reference/photos/03-forest-edge-grassland/commons-gembu-landscape-BYSA.jpg"
     },
     {
       "name": "forest-interior",
@@ -67,7 +67,7 @@
       "yaw_deg": 330,
       "pitch_deg": -20,
       "fov_deg": 65,
-      "reference_photo": "reference/photos/02-canopy-from-above/PUT-PHOTO-HERE.jpg"
+      "reference_photo": "reference/photos/02-canopy-from-above/commons-the-mambilla-plateau-nigeria-09-BYSA.jpg"
     },
     {
       "name": "stream-gully",
@@ -99,7 +99,7 @@
       "yaw_deg": 270,
       "pitch_deg": -3,
       "fov_deg": 65,
-      "reference_photo": "reference/photos/04-grassland-ridges/PUT-PHOTO-HERE.jpg"
+      "reference_photo": "reference/photos/04-grassland-ridges/commons-gembu-beautiful-landscape-BYSA.jpg"
     },
     {
       "name": "escarpment-edge",
@@ -115,7 +115,7 @@
       "yaw_deg": 270,
       "pitch_deg": -10,
       "fov_deg": 70,
-      "reference_photo": "reference/photos/06-escarpment-views/PUT-PHOTO-HERE.jpg"
+      "reference_photo": "reference/photos/06-escarpment-views/commons-the-mambilla-plateau-nigeria-13-BYSA.jpg"
     }
   ]
 }

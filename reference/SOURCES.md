@@ -159,3 +159,33 @@ tree, trunk, bark and leaves). The two Kew sheets from Ngel Nyaki were not fetch
 Croton macrostachyus: 38 images were downloaded and looked at; 18 kept. Left out: near-duplicate leaf close-ups
 from Kapchorwa, the Ibadan (FHI) sheets (no licence given), the Kew sheets (blocked) and West African Plants photos
 (all rights reserved).
+
+## Place photos fetched by Claude (looking only, never shipped)
+
+Wikimedia Commons, category Mambilla Plateau, fetched 2026-12-17 with the user's approval. Resized to at most 2400 px.
+Wikimedia rate-limited the download after 28 files, so some wanted photos (6 more dry-season grass close-ups from Dec 2025, the 2012 Ngel Nyaki photo) are not here yet.
+
+| File | Source | Author | Licence |
+|---|---|---|---|
+| reference/photos/02-canopy-from-above/commons-the-mambilla-plateau-nigeria-09-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_09.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/03-forest-edge-grassland/commons-gembu-landscape-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Gembu_Landscape.jpg | Big Daddy Osh | CC BY-SA 4.0 |
+| reference/photos/03-forest-edge-grassland/commons-gembu-greenland-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Gembu_Greenland.jpg | Big Daddy Osh | CC BY-SA 4.0 |
+| reference/photos/03-forest-edge-grassland/commons-the-mambilla-plateau-nigeria-07-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_07.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/03-forest-edge-grassland/commons-the-mambilla-plateau-nigeria-08-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_08.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/04-grassland-ridges/commons-gembu-beautiful-landscape-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Gembu_Beautiful_Landscape.jpg | Big Daddy Osh | CC BY-SA 4.0 |
+| reference/photos/04-grassland-ridges/commons-the-mambilla-plateau-nigeria-02-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_02.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/04-grassland-ridges/commons-the-mambilla-plateau-nigeria-03-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_03.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/04-grassland-ridges/commons-the-mambilla-plateau-nigeria-04-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_04.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/04-grassland-ridges/commons-the-mambilla-plateau-nigeria-10-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_10.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/04-grassland-ridges/commons-grass-in-mambilla-plateau-08-CC0.jpg | https://commons.wikimedia.org/wiki/File:Grass_in_Mambilla_Plateau_08.jpg | Gwanki | CC0 |
+| reference/photos/05-streams-gullies/commons-donga-river-taraba-state-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Donga_River,_Taraba_state.jpg | Big Daddy Osh | CC BY-SA 4.0 |
+| reference/photos/06-escarpment-views/commons-chappal-wadi-highest-point-in-sub-saharan-west-africa-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Chappal_Wadi,_highest_point_in_sub-saharan,_West_Africa.jpg | Dotun55 | CC BY-SA 4.0 |
+| reference/photos/06-escarpment-views/commons-mambilla-environment-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Mambilla_Environment.jpg | Icey  | CC BY-SA 4.0 |
+| reference/photos/06-escarpment-views/commons-the-mambilla-plateau-nigeria-01-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_01.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/06-escarpment-views/commons-the-mambilla-plateau-nigeria-13-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_13.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/07-sky-mist-light/commons-gembu-beautiful-mountain-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Gembu_Beautiful_Mountain.jpg | Big Daddy Osh | CC BY-SA 4.0 |
+| reference/photos/08-farms-cattle-villages/commons-gembu-mountain-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Gembu_Mountain.jpg | Big Daddy Osh | CC BY-SA 4.0 |
+| reference/photos/08-farms-cattle-villages/commons-settlements-in-mambilla-plateau-14-CC0.jpg | https://commons.wikimedia.org/wiki/File:Settlements_in_Mambilla_Plateau_14.jpg | Gwanki | CC0 |
+| reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-06-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_06.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-11-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_11.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-12-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_12.jpg | Ebere Jude | CC BY-SA 4.0 |
