@@ -163,7 +163,7 @@ from Kapchorwa, the Ibadan (FHI) sheets (no licence given), the Kew sheets (bloc
 ## Place photos fetched by Claude (looking only, never shipped)
 
 Wikimedia Commons, category Mambilla Plateau, fetched 2026-12-17 with the user's approval. Resized to at most 2400 px.
-Wikimedia rate-limited the download after 28 files, so some wanted photos (6 more dry-season grass close-ups from Dec 2025, the 2012 Ngel Nyaki photo) are not here yet.
+Wikimedia rate-limited the first download after 28 files; 10 more came in a second try (phase 8, round 2). Still missing: Settlements 06 and 12, Zuba Area rock 01.
 
 | File | Source | Author | Licence |
 |---|---|---|---|
@@ -189,3 +189,13 @@ Wikimedia rate-limited the download after 28 files, so some wanted photos (6 mor
 | reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-06-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_06.jpg | Ebere Jude | CC BY-SA 4.0 |
 | reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-11-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_11.jpg | Ebere Jude | CC BY-SA 4.0 |
 | reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-12-BYSA.jpg | https://commons.wikimedia.org/wiki/File:The_Mambilla_Plateau,_Nigeria_12.jpg | Ebere Jude | CC BY-SA 4.0 |
+| reference/photos/03-forest-edge-grassland/commons-nigeria-taraba-state-mambilla-plateau-ngel-nyaki-forest-reserve-2012-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Nigeria,_Taraba_State,_Mambilla_Plateau,_Ngel_Nyaki_Forest_Reserve,_2012.jpg | Matt | CC BY-SA 4.0 |
+| reference/photos/04-grassland-ridges/commons-grass-in-mambilla-plateau-09-CC0.jpg | https://commons.wikimedia.org/wiki/File:Grass_in_Mambilla_Plateau_09.jpg | Gwanki | CC0 |
+| reference/photos/04-grassland-ridges/commons-grass-in-mambilla-plateau-10-CC0.jpg | https://commons.wikimedia.org/wiki/File:Grass_in_Mambilla_Plateau_10.jpg | Gwanki | CC0 |
+| reference/photos/04-grassland-ridges/commons-grass-in-mambilla-plateau-13-CC0.jpg | https://commons.wikimedia.org/wiki/File:Grass_in_Mambilla_Plateau_13.jpg | Gwanki | CC0 |
+| reference/photos/04-grassland-ridges/commons-grass-in-mambilla-plateau-15-CC0.jpg | https://commons.wikimedia.org/wiki/File:Grass_in_Mambilla_Plateau_15.jpg | Gwanki | CC0 |
+| reference/photos/04-grassland-ridges/commons-grass-in-mambilla-plateau-16-CC0.jpg | https://commons.wikimedia.org/wiki/File:Grass_in_Mambilla_Plateau_16.jpg | Gwanki | CC0 |
+| reference/photos/04-grassland-ridges/commons-grass-in-mambilla-plateau-17-CC0.jpg | https://commons.wikimedia.org/wiki/File:Grass_in_Mambilla_Plateau_17.jpg | Gwanki | CC0 |
+| reference/photos/07-sky-mist-light/commons-settlements-in-mambilla-plateau-01-CC0.jpg | https://commons.wikimedia.org/wiki/File:Settlements_in_Mambilla_Plateau_01.jpg | Gwanki | CC0 |
+| reference/photos/08-farms-cattle-villages/commons-notable-trees-in-mambilla-plateau-CC0.jpg | https://commons.wikimedia.org/wiki/File:Notable_trees_in_Mambilla_Plateau.jpg | Gwanki | CC0 |
+| reference/photos/08-farms-cattle-villages/commons-tree-in-mambilla-plateau-21-CC0.jpg | https://commons.wikimedia.org/wiki/File:Tree_in_Mambilla_Plateau_21.jpg | Gwanki | CC0 |

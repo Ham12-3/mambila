@@ -78,6 +78,8 @@ export function createForest(
   const mask = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) mask[i] = data.classes[i] === FOREST_CLASS ? 1 : 0;
   const thick = boxBlur(boxBlur(mask, W, H, 3), W, H, 3);
+  // Nearness to forest over about 150 m, for the scattered trees on open grass (phase 8).
+  const nearForest = boxBlur(boxBlur(mask, W, H, 8), W, H, 8);
   const bilinear = (a: Float32Array, x: number, z: number): number => {
     const px = x / mpp - 0.5, pz = z / mpp - 0.5;
     const x0 = Math.max(0, Math.min(W - 1, Math.floor(px))), z0 = Math.max(0, Math.min(H - 1, Math.floor(pz)));
@@ -140,7 +142,27 @@ export function createForest(
         const z = cz * FOREST_CHUNK_M + (j + 0.1 + rnd() * 0.8) * TREE_SPACING_M;
         if (x >= info.width_m || z >= info.height_m) continue;
         const m = bilinear(mask, x, z);
-        if (m < 0.35) continue;
+        if (m < 0.35) {
+          // Open ground: a few single trees (phase 8: the Ngel Nyaki photo of 29 Nov 2012 shows single trees
+          // and short lines of them on the grass below the forest). Position hashes only, so the forest's
+          // own random sequence, and so every forest tree, stays where it was.
+          const cls = data.classes[Math.min(Math.floor(z / mpp), H - 1) * W + Math.min(Math.floor(x / mpp), W - 1)];
+          if (cls !== GRASS_CLASS && cls !== SHRUB_CLASS) continue;
+          const near = smooth(0.02, 0.35, bilinear(nearForest, x, z));
+          const pOpen = cls === SHRUB_CLASS ? OPEN_SHRUB_P : OPEN_FAR_P + OPEN_EDGE_P * near * near;
+          const h1 = pioneerHash(x * 1.91 + 101, z * 0.73 - 47);
+          if (h1 >= pOpen || bilinear(data.wet, x, z) > 0.6) continue;
+          const h2 = pioneerHash(z * 1.17 - 59, x * 0.89 + 83), h3 = (h1 * 7919 + h2 * 104729) % 1;
+          let kind = KIND.small, height = 5 + h3 * 5;
+          if (DOMBEYA >= 0 && h2 < 0.45) { kind = DOMBEYA; height = 5 + h3 * 4; }
+          else if (CROTON >= 0 && h2 < 0.8) { kind = CROTON; height = 7 + h3 * 6; }
+          else if (PIONEER >= 0) { kind = PIONEER; height = 8 + h3 * 7; }
+          const y = data.groundAt(x, z);
+          lists[kind].push(x, z, height, crownColourAt(x, z));
+          ys[kind].push(y);
+          yMin = Math.min(yMin, y); yMax = Math.max(yMax, y + height);
+          continue;
+        }
         const thickness = bilinear(thick, x, z);
         let p = smooth(0.4, 0.6, m) * 0.92; // sharp edge, a few gaps inside
         // Thin strips: keep the valley bottom only.
@@ -594,6 +616,15 @@ const DOMBEYA_EDGE = 0.4, DOMBEYA_INSIDE = 0.15;
 const CELTIS_EDGE = 0.04, CELTIS_INSIDE = 0.1;
 /** Share of canopy places that are Croton macrostachyus (GUESS: common at the edge, rare inside). */
 const CROTON_EDGE = 0.15, CROTON_INSIDE = 0.01;
+
+/**
+ * Single trees on open ground (phase 8), as a chance per candidate spot (one per 64 m2): near a forest edge
+ * (within about 150 m) about 4 trees per hectare, far out on the grass about one per 4 hectares, and more
+ * where the land cover says shrubland. Edge species only: Dombeya, Croton, Polyscias, smaller than in the
+ * forest. From the 2012 Ngel Nyaki photo; the numbers are GUESSES.
+ */
+const OPEN_EDGE_P = 0.028, OPEN_FAR_P = 0.0016, OPEN_SHRUB_P = 0.1;
+const GRASS_CLASS = 30, SHRUB_CLASS = 20;
 
 /** A second random number from the position, so adding a kind does not move every other tree. */
 function pioneerHash(x: number, z: number): number {

@@ -67,7 +67,7 @@
       "yaw_deg": 330,
       "pitch_deg": -20,
       "fov_deg": 65,
-      "reference_photo": "reference/photos/02-canopy-from-above/commons-the-mambilla-plateau-nigeria-09-BYSA.jpg"
+      "reference_photo": "reference/photos/03-forest-edge-grassland/commons-nigeria-taraba-state-mambilla-plateau-ngel-nyaki-forest-reserve-2012-BYSA.jpg"
     },
     {
       "name": "stream-gully",
@@ -103,17 +103,17 @@
     },
     {
       "name": "escarpment-edge",
-      "note": "West side, where the plateau starts dropping off the escarpment.",
+      "note": "West side, on open grass at the brow of the escarpment, looking SSW over the drop (moved about 260 m in phase 8: the old spot stood inside forest, which hid the view). Picked from the data: across the whole frame (about 102 degrees wide) nothing rises above 5 degrees below eye level; the ground ahead falls about 570 m.",
       "lonlat": [
-        11.03357,
-        7.11833
+        11.03234,
+        7.1163
       ],
-      "x_m": 3720.0,
-      "z_m": 2440.0,
-      "ground_altitude_m": 1727.6,
+      "x_m": 3585.0,
+      "z_m": 2665.0,
+      "ground_altitude_m": 1750.0,
       "height_above_ground_m": 2,
-      "yaw_deg": 270,
-      "pitch_deg": -10,
+      "yaw_deg": 205,
+      "pitch_deg": -4,
       "fov_deg": 70,
       "reference_photo": "reference/photos/06-escarpment-views/commons-the-mambilla-plateau-nigeria-13-BYSA.jpg"
     }
