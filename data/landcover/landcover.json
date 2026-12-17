@@ -1,0 +1,25 @@
+{
+  "classes": {
+    "10": "forest",
+    "20": "shrub",
+    "30": "grass",
+    "40": "farm",
+    "50": "built",
+    "60": "bare",
+    "70": "snow",
+    "80": "water",
+    "90": "wetland",
+    "95": "mangrove",
+    "100": "moss"
+  },
+  "percent_of_area": {
+    "forest": 41.03,
+    "shrub": 0.16,
+    "grass": 56.15,
+    "farm": 2.44,
+    "built": 0.21,
+    "bare": 0.0,
+    "wetland": 0.0
+  },
+  "attribution": "(c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0"
+}

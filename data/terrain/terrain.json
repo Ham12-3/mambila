@@ -1,0 +1,24 @@
+{
+  "description": "Real elevation from Copernicus DEM GLO-30 (surface model, includes canopy).",
+  "width_px": 1332,
+  "height_px": 1223,
+  "metres_per_pixel": 10.0,
+  "width_m": 13320.0,
+  "height_m": 12230.0,
+  "min_height_m": 873.582763671875,
+  "max_height_m": 1840.565185546875,
+  "heightmap_16bit_rule": "metres = min_height_m + (value / 65535) * (max_height_m - min_height_m)",
+  "height_f32_layout": "row-major float32 little-endian, row 0 = north edge, column 0 = west edge",
+  "bbox_lonlat": [
+    11.0,
+    7.03,
+    11.12,
+    7.14
+  ],
+  "crs": "EPSG:32632",
+  "utm_origin_top_left": [
+    720879.3284999707,
+    789764.0127222232
+  ],
+  "attribution": "Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA"
+}

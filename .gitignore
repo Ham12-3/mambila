@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/raw/
+captures/*
+!captures/.gitkeep
+reference/**/_originals/
+.DS_Store

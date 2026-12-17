@@ -1,0 +1,117 @@
+{
+  "convention": "x_m = metres east from the west edge of the terrain grid. z_m = metres south from the north edge. Camera world y = ground_altitude_m - min_height_m + height_above_ground_m. yaw 0 = looking north, 90 = east, 180 = south, 270 = west. pitch negative = looking down.",
+  "views": [
+    {
+      "name": "aerial-satellite-match",
+      "note": "Straight down over the whole area. Should match the satellite image.",
+      "lonlat": [
+        11.06003,
+        7.08504
+      ],
+      "x_m": 6660.0,
+      "z_m": 6110.0,
+      "ground_altitude_m": 1709.6,
+      "height_above_ground_m": 6000,
+      "yaw_deg": 0,
+      "pitch_deg": -90,
+      "fov_deg": 90,
+      "reference_photo": "data/satellite/satellite_rgb.jpg"
+    },
+    {
+      "name": "ngel-nyaki-east-edge",
+      "note": "Standing in grassland 250 m east of the main forest, looking west at the forest wall.",
+      "lonlat": [
+        11.06269,
+        7.07201
+      ],
+      "x_m": 6960.0,
+      "z_m": 7550.0,
+      "ground_altitude_m": 1667.5,
+      "height_above_ground_m": 1.7,
+      "yaw_deg": 270,
+      "pitch_deg": 2,
+      "fov_deg": 65,
+      "reference_photo": "reference/photos/03-forest-edge-grassland/PUT-PHOTO-HERE.jpg"
+    },
+    {
+      "name": "forest-interior",
+      "note": "Deep inside Ngel Nyaki core forest, about 700 m from any edge.",
+      "lonlat": [
+        11.04848,
+        7.07207
+      ],
+      "x_m": 5390.0,
+      "z_m": 7550.0,
+      "ground_altitude_m": 1489.2,
+      "height_above_ground_m": 1.7,
+      "yaw_deg": 0,
+      "pitch_deg": 8,
+      "fov_deg": 70,
+      "reference_photo": "reference/photos/01-forest-interior/PUT-PHOTO-HERE.jpg"
+    },
+    {
+      "name": "drone-over-forest-edge",
+      "note": "Drone height above the grassland, looking west over the canopy.",
+      "lonlat": [
+        11.06405,
+        7.072
+      ],
+      "x_m": 7110.0,
+      "z_m": 7550.0,
+      "ground_altitude_m": 1659.4,
+      "height_above_ground_m": 120,
+      "yaw_deg": 270,
+      "pitch_deg": -20,
+      "fov_deg": 65,
+      "reference_photo": "reference/photos/02-canopy-from-above/PUT-PHOTO-HERE.jpg"
+    },
+    {
+      "name": "stream-gully",
+      "note": "In a thin strip of stream forest in the open grassland.",
+      "lonlat": [
+        11.07738,
+        7.11814
+      ],
+      "x_m": 8560.0,
+      "z_m": 2440.0,
+      "ground_altitude_m": 1483.6,
+      "height_above_ground_m": 1.7,
+      "yaw_deg": 0,
+      "pitch_deg": -4,
+      "fov_deg": 70,
+      "reference_photo": "reference/photos/05-streams-gullies/PUT-PHOTO-HERE.jpg"
+    },
+    {
+      "name": "high-ridge",
+      "note": "Highest grassland ridge in the area, looking west toward the forest.",
+      "lonlat": [
+        11.10011,
+        7.0826
+      ],
+      "x_m": 11090.0,
+      "z_m": 6360.0,
+      "ground_altitude_m": 1840.4,
+      "height_above_ground_m": 1.7,
+      "yaw_deg": 270,
+      "pitch_deg": -3,
+      "fov_deg": 65,
+      "reference_photo": "reference/photos/04-grassland-ridges/PUT-PHOTO-HERE.jpg"
+    },
+    {
+      "name": "escarpment-edge",
+      "note": "West side, where the plateau starts dropping off the escarpment.",
+      "lonlat": [
+        11.03357,
+        7.11833
+      ],
+      "x_m": 3720.0,
+      "z_m": 2440.0,
+      "ground_altitude_m": 1727.6,
+      "height_above_ground_m": 2,
+      "yaw_deg": 270,
+      "pitch_deg": -10,
+      "fov_deg": 70,
+      "reference_photo": "reference/photos/06-escarpment-views/PUT-PHOTO-HERE.jpg"
+    }
+  ]
+}

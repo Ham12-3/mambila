@@ -1,0 +1,341 @@
+#!/usr/bin/env python3
+"""
+Download real elevation, land cover and satellite colour for the Mambilla area,
+and put them all on ONE shared metre grid that Three.js and Blender can use.
+
+Outputs (all the same size, same grid, north up):
+  data/terrain/height.f32           float32 little-endian, metres above sea level, row 0 = north
+  data/terrain/heightmap_16bit.png  same heights scaled to 0..65535 (min..max in terrain.json)
+  data/terrain/hillshade.png        shaded relief preview (for you and Claude to look at)
+  data/terrain/terrain.json         grid size, metres per pixel, min/max height, bbox, CRS
+  data/landcover/classes.png        WorldCover class id per pixel (10 tree, 20 shrub, 30 grass, ...)
+  data/landcover/preview.png        coloured preview
+  data/landcover/mask_<name>.png    0/255 masks: forest, shrub, grass, farm, built, bare, water, wetland
+  data/satellite/satellite_rgb.jpg  Sentinel-2 true colour
+  data/satellite/satellite.json     which scenes were used
+
+Install once:  python3 -m pip install rasterio pystac-client pillow numpy
+Run:           python3 scripts/fetch_geo.py                     (Ngel Nyaki, 12 km x 12 km, 10 m pixels)
+               python3 scripts/fetch_geo.py --preset plateau     (whole plateau, 30 m pixels)
+               python3 scripts/fetch_geo.py --bbox 11.00 7.03 11.12 7.14 --res 5
+"""
+import argparse
+import json
+import math
+import os
+import sys
+import urllib.request
+from pathlib import Path
+
+import numpy as np
+from PIL import Image
+
+try:
+    import rasterio
+    from rasterio.merge import merge
+    from rasterio.transform import from_origin
+    from rasterio.warp import Resampling, reproject, transform_bounds
+except ImportError:
+    sys.exit("Missing rasterio. Run: python3 -m pip install rasterio pystac-client pillow numpy")
+
+ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT / "data" / "raw"
+
+PRESETS = {
+    # lon_min, lat_min, lon_max, lat_max, metres per pixel
+    "ngel-nyaki": (11.00, 7.03, 11.12, 7.14, 10.0),
+    "plateau": (10.85, 6.55, 11.85, 7.40, 30.0),
+}
+
+WORLDCOVER = {
+    10: ("forest", (0, 100, 0)),
+    20: ("shrub", (255, 187, 34)),
+    30: ("grass", (255, 255, 76)),
+    40: ("farm", (240, 150, 255)),
+    50: ("built", (250, 0, 0)),
+    60: ("bare", (180, 180, 180)),
+    70: ("snow", (240, 240, 240)),
+    80: ("water", (0, 100, 200)),
+    90: ("wetland", (0, 150, 160)),
+    95: ("mangrove", (0, 207, 117)),
+    100: ("moss", (250, 230, 160)),
+}
+
+
+def log(msg):
+    print(f"[fetch_geo] {msg}", flush=True)
+
+
+def download(url, dest: Path):
+    if dest.exists() and dest.stat().st_size > 0:
+        log(f"cached  {dest.name}")
+        return dest
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    log(f"download {url}")
+    tmp = dest.with_suffix(dest.suffix + ".part")
+    with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as f:
+        while True:
+            chunk = r.read(1 << 20)
+            if not chunk:
+                break
+            f.write(chunk)
+    tmp.rename(dest)
+    return dest
+
+
+def utm_epsg(lon, lat):
+    zone = int((lon + 180) // 6) + 1
+    return (32600 if lat >= 0 else 32700) + zone
+
+
+def build_grid(bbox, res):
+    """Square-pixel UTM grid covering the lon/lat bbox."""
+    lon0, lat0, lon1, lat1 = bbox
+    epsg = utm_epsg((lon0 + lon1) / 2, (lat0 + lat1) / 2)
+    crs = f"EPSG:{epsg}"
+    x0, y0, x1, y1 = transform_bounds("EPSG:4326", crs, lon0, lat0, lon1, lat1)
+    width = int(math.ceil((x1 - x0) / res))
+    height = int(math.ceil((y1 - y0) / res))
+    transform = from_origin(x0, y1, res, res)
+    return {"crs": crs, "epsg": epsg, "transform": transform, "width": width, "height": height,
+            "x0": x0, "y1": y1, "res": res}
+
+
+def warp_to_grid(src_paths, grid, resampling, dtype, nodata=None):
+    out = np.zeros((grid["height"], grid["width"]), dtype=dtype)
+    if nodata is not None:
+        out[:] = nodata
+    srcs = [rasterio.open(p) for p in src_paths]
+    try:
+        if len(srcs) > 1:
+            mosaic, mtrans = merge(srcs)
+            src_arr, src_trans, src_crs = mosaic[0], mtrans, srcs[0].crs
+        else:
+            src_arr, src_trans, src_crs = srcs[0].read(1), srcs[0].transform, srcs[0].crs
+        reproject(src_arr, out, src_transform=src_trans, src_crs=src_crs,
+                  dst_transform=grid["transform"], dst_crs=grid["crs"],
+                  resampling=resampling, dst_nodata=nodata)
+    finally:
+        for s in srcs:
+            s.close()
+    return out
+
+
+# ---------- terrain ----------
+
+def padded(bbox, pad=0.02):
+    # the metre grid sticks out slightly past the lon/lat box, so fetch a little extra
+    lon0, lat0, lon1, lat1 = bbox
+    return lon0 - pad, lat0 - pad, lon1 + pad, lat1 + pad
+
+
+def dem_tiles(bbox):
+    lon0, lat0, lon1, lat1 = padded(bbox)
+    names = []
+    for lat in range(math.floor(lat0), math.floor(lat1 - 1e-9) + 1):
+        for lon in range(math.floor(lon0), math.floor(lon1 - 1e-9) + 1):
+            ns = f"N{lat:02d}" if lat >= 0 else f"S{-lat:02d}"
+            ew = f"E{lon:03d}" if lon >= 0 else f"W{-lon:03d}"
+            names.append(f"Copernicus_DSM_COG_10_{ns}_00_{ew}_00_DEM")
+    return names
+
+
+def hillshade(h, res, azimuth=315, altitude=45):
+    gy, gx = np.gradient(h, res)
+    slope = np.pi / 2 - np.arctan(np.hypot(gx, gy))
+    aspect = np.arctan2(-gx, gy)
+    az, alt = np.radians(azimuth), np.radians(altitude)
+    shaded = np.sin(alt) * np.sin(slope) + np.cos(alt) * np.cos(slope) * np.cos(az - aspect)
+    return np.clip(shaded * 255, 0, 255).astype(np.uint8)
+
+
+def do_terrain(bbox, grid, out, dem_file=None):
+    if dem_file:
+        paths = [Path(dem_file)]
+    else:
+        paths = []
+        for name in dem_tiles(bbox):
+            url = f"https://copernicus-dem-30m.s3.amazonaws.com/{name}/{name}.tif"
+            paths.append(download(url, RAW / "dem" / f"{name}.tif"))
+    h = warp_to_grid(paths, grid, Resampling.cubic, np.float32, nodata=np.float32(-9999))
+    bad = h <= -9000
+    if bad.any():
+        log(f"warning: {bad.mean():.1%} of pixels had no elevation; filled with the median")
+        h[bad] = np.median(h[~bad]) if (~bad).any() else 0
+    d = out / "terrain"
+    d.mkdir(parents=True, exist_ok=True)
+    h.astype("<f4").tofile(d / "height.f32")
+    hmin, hmax = float(h.min()), float(h.max())
+    span = max(hmax - hmin, 1e-6)
+    Image.fromarray(np.round((h - hmin) / span * 65535).astype(np.uint16)).save(d / "heightmap_16bit.png")
+    Image.fromarray(hillshade(h, grid["res"])).save(d / "hillshade.png")
+    meta = {
+        "description": "Real elevation from Copernicus DEM GLO-30 (surface model, includes canopy).",
+        "width_px": grid["width"], "height_px": grid["height"],
+        "metres_per_pixel": grid["res"],
+        "width_m": grid["width"] * grid["res"], "height_m": grid["height"] * grid["res"],
+        "min_height_m": hmin, "max_height_m": hmax,
+        "heightmap_16bit_rule": "metres = min_height_m + (value / 65535) * (max_height_m - min_height_m)",
+        "height_f32_layout": "row-major float32 little-endian, row 0 = north edge, column 0 = west edge",
+        "bbox_lonlat": list(bbox), "crs": grid["crs"],
+        "utm_origin_top_left": [grid["x0"], grid["y1"]],
+        "attribution": "Copernicus DEM GLO-30, produced using Copernicus WorldDEM-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA",
+    }
+    (d / "terrain.json").write_text(json.dumps(meta, indent=2))
+    log(f"terrain: {grid['width']}x{grid['height']} px, {hmin:.0f} to {hmax:.0f} m")
+    return meta
+
+
+# ---------- land cover ----------
+
+def worldcover_tiles(bbox):
+    lon0, lat0, lon1, lat1 = padded(bbox)
+    names = set()
+    for lat in range(math.floor(lat0 / 3) * 3, math.floor((lat1 - 1e-9) / 3) * 3 + 1, 3):
+        for lon in range(math.floor(lon0 / 3) * 3, math.floor((lon1 - 1e-9) / 3) * 3 + 1, 3):
+            ns = f"N{lat:02d}" if lat >= 0 else f"S{-lat:02d}"
+            ew = f"E{lon:03d}" if lon >= 0 else f"W{-lon:03d}"
+            names.add(f"ESA_WorldCover_10m_2021_v200_{ns}{ew}_Map")
+    return sorted(names)
+
+
+def do_landcover(bbox, grid, out, lc_file=None):
+    if lc_file:
+        paths = [Path(lc_file)]
+    else:
+        paths = []
+        for name in worldcover_tiles(bbox):
+            # Tiles are about 100-300 MB; we read only the window we need over HTTP.
+            paths.append(f"/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/{name}.tif")
+            log(f"land cover tile {name} (streamed, only our area is read)")
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif"):
+        cls = np.zeros((grid["height"], grid["width"]), dtype=np.uint8)
+        for p in paths:
+            with rasterio.open(p) as src:
+                part = np.zeros_like(cls)
+                reproject(rasterio.band(src, 1), part, dst_transform=grid["transform"],
+                          dst_crs=grid["crs"], resampling=Resampling.nearest, dst_nodata=0)
+                cls = np.where(part > 0, part, cls)
+    d = out / "landcover"
+    d.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(cls).save(d / "classes.png")
+    rgb = np.zeros(cls.shape + (3,), dtype=np.uint8)
+    counts = {}
+    for cid, (name, col) in WORLDCOVER.items():
+        m = cls == cid
+        rgb[m] = col
+        if m.any():
+            counts[name] = round(float(m.mean()) * 100, 2)
+            Image.fromarray((m * 255).astype(np.uint8)).save(d / f"mask_{name}.png")
+    Image.fromarray(rgb).save(d / "preview.png")
+    (d / "landcover.json").write_text(json.dumps({
+        "classes": {str(k): v[0] for k, v in WORLDCOVER.items()},
+        "percent_of_area": counts,
+        "attribution": "(c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0",
+    }, indent=2))
+    log("land cover %: " + ", ".join(f"{k} {v}" for k, v in sorted(counts.items(), key=lambda x: -x[1])))
+
+
+# ---------- satellite ----------
+
+def s3_to_https(href):
+    if href.startswith("s3://"):
+        bucket, key = href[5:].split("/", 1)
+        return f"https://{bucket}.s3.us-west-2.amazonaws.com/{key}"
+    return href
+
+
+def do_satellite(bbox, grid, out, dates, max_cloud, months):
+    try:
+        from pystac_client import Client
+    except ImportError:
+        log("skipping satellite: pip install pystac-client")
+        return
+    client = Client.open("https://earth-search.aws.element84.com/v1")
+    items = []
+    for coll in ("sentinel-2-l2a", "sentinel-2-c1-l2a"):
+        try:
+            search = client.search(collections=[coll], bbox=list(bbox), datetime=dates,
+                                   query={"eo:cloud_cover": {"lt": max_cloud}}, max_items=200)
+            items = list(search.items())
+        except Exception as e:
+            log(f"{coll}: search failed ({e})")
+            items = []
+        if items:
+            log(f"{coll}: {len(items)} scenes under {max_cloud}% cloud")
+            break
+    if months:
+        items = [i for i in items if i.datetime and i.datetime.month in months]
+    if not items:
+        log("no satellite scenes found; try --max-cloud 40 or a wider --dates range")
+        return
+    items.sort(key=lambda i: i.properties.get("eo:cloud_cover", 100))
+    rgb = np.zeros((3, grid["height"], grid["width"]), dtype=np.uint8)
+    used = []
+    with rasterio.Env(AWS_NO_SIGN_REQUEST="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
+        for it in items[:8]:
+            asset = it.assets.get("visual")
+            if asset is None:
+                continue
+            href = "/vsicurl/" + s3_to_https(asset.href)
+            try:
+                with rasterio.open(href) as src:
+                    part = np.zeros_like(rgb)
+                    for b in range(3):
+                        reproject(rasterio.band(src, b + 1), part[b], dst_transform=grid["transform"],
+                                  dst_crs=grid["crs"], resampling=Resampling.bilinear, dst_nodata=0)
+            except Exception as e:
+                log(f"skip {it.id}: {e}")
+                continue
+            empty = rgb.sum(axis=0) == 0
+            fill = empty & (part.sum(axis=0) > 0)
+            rgb[:, fill] = part[:, fill]
+            used.append({"id": it.id, "date": str(it.datetime), "cloud_cover": it.properties.get("eo:cloud_cover")})
+            coverage = 1 - (rgb.sum(axis=0) == 0).mean()
+            log(f"used {it.id} ({it.properties.get('eo:cloud_cover')}% cloud), coverage {coverage:.1%}")
+            if coverage > 0.995:
+                break
+    d = out / "satellite"
+    d.mkdir(parents=True, exist_ok=True)
+    Image.fromarray(np.moveaxis(rgb, 0, -1)).save(d / "satellite_rgb.jpg", quality=92)
+    (d / "satellite.json").write_text(json.dumps({
+        "scenes": used,
+        "note": "Least cloudy scenes first. Cloud shadows may remain; use this for large-scale colour only.",
+        "attribution": "Contains modified Copernicus Sentinel data, processed via Element 84 Earth Search",
+    }, indent=2))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--preset", choices=PRESETS, default="ngel-nyaki")
+    ap.add_argument("--bbox", nargs=4, type=float, metavar=("LON_MIN", "LAT_MIN", "LON_MAX", "LAT_MAX"))
+    ap.add_argument("--res", type=float, help="metres per pixel (default from preset)")
+    ap.add_argument("--out", default=str(ROOT / "data"))
+    ap.add_argument("--skip", nargs="*", default=[], choices=["terrain", "landcover", "satellite"])
+    ap.add_argument("--dates", default="2022-01-01/2026-12-31")
+    ap.add_argument("--months", nargs="*", type=int, help="only use scenes from these months, e.g. --months 11 12 1")
+    ap.add_argument("--max-cloud", type=float, default=15)
+    ap.add_argument("--dem-file", help="use a local DEM GeoTIFF instead of downloading")
+    ap.add_argument("--landcover-file", help="use a local WorldCover GeoTIFF instead of streaming")
+    a = ap.parse_args()
+
+    p = PRESETS[a.preset]
+    bbox = tuple(a.bbox) if a.bbox else p[:4]
+    res = a.res or p[4]
+    grid = build_grid(bbox, res)
+    out = Path(a.out)
+    log(f"area {bbox}, {res} m/px, grid {grid['width']}x{grid['height']} in {grid['crs']}")
+    if grid["width"] * grid["height"] > 64_000_000:
+        sys.exit("Grid is too big. Use a larger --res or a smaller --bbox.")
+
+    if "terrain" not in a.skip:
+        do_terrain(bbox, grid, out, a.dem_file)
+    if "landcover" not in a.skip:
+        do_landcover(bbox, grid, out, a.landcover_file)
+    if "satellite" not in a.skip:
+        do_satellite(bbox, grid, out, a.dates, a.max_cloud, set(a.months) if a.months else None)
+    log(f"done. Files are in {out}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,66 @@
+# Realism brief: what the real place is like
+
+Facts below come from the sources listed at the bottom. Lines marked **(check)** are things to confirm with photos before building.
+
+## Where
+
+- **Ngel Nyaki Forest Reserve**, Mambilla Plateau, Taraba State, Nigeria. Near Yelwa village, between Serti and Gembu.
+- Centre about **7.08 N, 11.06 E**. Reserve area about 46 km2.
+- Altitude about **1,400 to 1,600 m**. The ground is highly undulating, and the plateau ends in steep escarpments.
+- The plateau is part of the Cameroon Volcanic Line and borders Cameroon.
+
+## What it looks like (the big picture)
+
+- This is **not** a solid jungle. It is a **mosaic**: rolling montane grassland, with forest surviving in hollows, gullies, along streams and on steep slopes.
+- Bird surveys class the reserve area as roughly 85% shrubland/grassland and only about 7% forest. The forest is a small, dense island inside open country.
+- Forest edges are sharp. Fire and grazing keep the grass from turning into forest, so the line between grass and trees is often abrupt.
+- The forest is Afromontane to sub-montane, with tall emergent trees sticking out above the canopy.
+
+## What the real data in `data/` shows (look at `data/overview.jpg`)
+
+- The 13 km x 12 km area runs from about 874 m to 1,841 m. The **west side drops down the escarpment**, and that slope is covered in continuous forest.
+- Ngel Nyaki's core forest is the big dark block in the middle, joined to the escarpment forest on its west side.
+- The east half is open, rolling grassland cut by a dense network of **thin stream forests** in every valley. This pattern is the signature look of the plateau.
+- A second, smaller forest block east of centre has built-up and farm pixels inside it, likely a settlement or plantation **(check)**.
+- Small farm patches (pink in the land cover) are scattered across the grassland.
+- In the December satellite image (dry season) the grass is red-brown and the forest is very dark green. That contrast is strong and is a good first target.
+
+## Trees to model first (dominant species)
+
+| Species | Role | Notes for modelling |
+|---|---|---|
+| *Pouteria altissima* | Dominant, tall emergent | Build as the "hero" tall tree |
+| *Polyscias fulva* | Dominant | Pale, straight trunk, umbrella crown of large compound leaves **(check)** |
+| *Carapa grandiflora* | Dominant | Large canopy tree |
+| *Entandrophragma angolense* | Dominant | Big mahogany-family tree, buttressed base **(check)** |
+| *Dombeya ledermannii*, *Celtis*, *Croton macrostachyus* | Less common | Use for variety |
+
+Get photos for each one into `reference/species/<species-name>/` before modelling (iNaturalist and Wikimedia Commons).
+
+## Animals (for later)
+
+- Nigeria-Cameroon chimpanzee (*Pan troglodytes*) has been recorded in the reserve.
+- About 158 bird species were recorded on the plateau in one 2003 survey. Use real calls for the soundscape.
+- Freshwater crayfish live in the forested streams.
+
+## Weather, light and season
+
+- Humidity swings from about 88% in August (wet season) to about 29% in January (dry season).
+- **Wet season:** very green grass, low cloud and mist sitting in valleys, soft grey light, wet surfaces.
+- **Dry season:** browner grass, hazy sky (harmattan dust) **(check)**, burnt patches from grass fires **(check)**, harder light.
+- Pick ONE season for version 1. Suggested: **dry season, mid-morning**, because the satellite image in `data/` is from December and you can check colours against it. Add the wet season (green grass, mist in the gullies) as version 2.
+
+## People and land use (for the wider plateau)
+
+- Cattle grazing, farming and fire are the main pressures on the forest.
+- The plateau is known for cattle herding and tea growing **(check)**. Add farms, paths, cattle and huts only in phase 2.
+
+## Sources
+
+- Wikipedia, Ngel Nyaki Forest Reserve: https://en.wikipedia.org/wiki/Ngel_Nyaki_Forest_Reserve
+- BirdLife IBA factsheet: https://datazone.birdlife.org/site/factsheet/ngel-nyaki-forest-reserve-iba-nigeria
+- Smithsonian ForestGEO, Ngel Nyaki plot: https://forestgeo.si.edu/sites/africa/ngel-nyaki
+- Akinsoji (2013), Vegetation Analysis of Ngel Nyaki Forest Reserve: https://core.ac.uk/download/234654279.pdf
+- Afromontane forest diversity and grassland-forest transition (Diversity, MDPI): https://www.mdpi.com/1424-2818/12/1/30
+- Chapman and Chapman, The Forests of Adamawa and Taraba States (book PDF, has profile drawings of Ngel Nyaki): https://www.canterbury.ac.nz/content/dam/uoc-main-site/documents/faculties/science/biological-sciences/afromontane/The%20Forests%20of%20Adamawa%20and%20Taraba%20States%20Nigeria%20-%20Chapman%20and%20Chapman%20-WEB.pdf
+- Nigerian Montane Forest Project species checklists: https://www.canterbury.ac.nz/research/about-uc-research/research-groups-and-centres/afromontane/biodiversity

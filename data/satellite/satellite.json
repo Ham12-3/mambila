@@ -1,0 +1,11 @@
+{
+  "scenes": [
+    {
+      "id": "S2B_32NQN_20261216_0_L2A",
+      "date": "2026-12-16 09:48:54.079000+00:00",
+      "cloud_cover": 0
+    }
+  ],
+  "note": "Least cloudy scenes first. Cloud shadows may remain; use this for large-scale colour only.",
+  "attribution": "Contains modified Copernicus Sentinel data, processed via Element 84 Earth Search"
+}
