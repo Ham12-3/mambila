@@ -13,6 +13,7 @@ import { createHeightField } from "./heightField";
 import { readParams } from "./params";
 import { createRenderer } from "./renderer";
 import { setupSky, sunPosition } from "./sky";
+import { createSkyBirds } from "./skyBirds";
 import { createSoundscape } from "./sound";
 import { createStreamMeshes, traceStreams } from "./streams";
 import { createSunHorizon } from "./sunHorizon";
@@ -153,6 +154,8 @@ async function main(): Promise<void> {
   renderer.toneMappingExposure = adaptTarget();
 
   const sound = params.sound ? createSoundscape(terrain, streams, params.time) : null;
+  const skyBirds = createSkyBirds(terrain);
+  scene.add(skyBirds.mesh);
   const timer = new THREE.Timer();
   let frames = 0;
   renderer.setAnimationLoop((time) => {
@@ -163,6 +166,7 @@ async function main(): Promise<void> {
     grass.update(camera);
     streamMeshes.update(camera);
     sound?.update(camera);
+    skyBirds.update(camera, controls ? Math.min(timer.getDelta(), 0.1) : 0, controls ? timer.getElapsed() : 0);
     sky.update(camera);
     forest?.update(camera, sky.shadowFrusta());
     if (controls) wind.time.value = timer.getElapsed(); // frozen in ?view captures
