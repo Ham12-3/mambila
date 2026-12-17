@@ -89,7 +89,7 @@ export function createGrass(
     const lx: N = local.x.mul(spread), lz: N = local.z.mul(spread);
     const phase: N = p.dot(wind.direction).mul(0.35).add(h(6).mul(6.28));
     const gust: N = sin(wind.time.mul(1.7).add(phase)).mul(0.35).add(sin(wind.time.mul(4.1).add(phase.mul(1.7))).mul(0.12)).add(0.25);
-    const sway: N = wind.direction.mul(wind.strength.mul(t.mul(t)).mul(height).mul(gust));
+    const sway: N = wind.direction.mul(wind.strength.mul(t.mul(t)).mul(height).mul(gust).mul(wind.gust(p).mul(1.6)));
     const world: N = vec3(
       p.x.add(lx.mul(cy).sub(lz.mul(sy))).add(sway.x),
       baseY.sub(0.03).add(local.y.mul(height)),

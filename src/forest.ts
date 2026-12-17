@@ -293,13 +293,23 @@ export function createForest(
       const c: N = cos(yaw), s: N = sin(yaw);
       const sxz: N = treeH.mul(widthJitter);
       const lx: N = local.x.mul(sxz), lz: N = local.z.mul(sxz);
-      const sway: N = wind.direction.mul(wind.strength.mul(0.012).mul(treeH).mul(pow(local.y, 2)).mul(part)
-        .mul(sin(wind.time.mul(0.8).add(seed.mul(40)))));
+      // Wind (wind.ts, shared with the grass). Amplitudes are GUESSES, kept small: a breeze, not a storm.
+      // 1. The whole tree leans downwind and rocks slowly, bending more towards the top (taller trees sway
+      //    slower and further), driven by the gust rolling across the land.
+      const gustHere: N = wind.gust(p);
+      const rock: N = sin(wind.time.mul(float(4.2).div(sqrt(max(treeH, 2)))).add(seed.mul(40))).mul(0.35).add(0.65);
+      const bend: N = wind.strength.mul(gustHere).mul(rock).mul(treeH).mul(0.04).mul(pow(local.y, 2));
+      // 2. Leaves flutter: a quick, small shake with a phase that changes across the crown, so neighbouring
+      //    leaf cards do not move together.
+      const ph: N = local.x.mul(23.1).add(local.y.mul(17.3)).add(local.z.mul(29.7)).mul(max(treeH, 2)).mul(0.12).add(seed.mul(61));
+      const flutterAmp: N = wind.strength.mul(gustHere).mul(part).mul(local.y).mul(kind.name === "fern" ? 0.06 : 0.15);
+      const flutter: N = vec3(sin(wind.time.mul(5.3).add(ph)), sin(wind.time.mul(6.1).add(ph.mul(1.3))).mul(0.6), sin(wind.time.mul(4.7).add(ph.mul(0.7))))
+        .mul(flutterAmp);
       material.positionNode = vec3(
-        p.x.add(lx.mul(c).sub(lz.mul(s))).add(sway.x),
+        p.x.add(lx.mul(c).sub(lz.mul(s))).add(wind.direction.x.mul(bend)).add(flutter.x),
         // Sunk a little so nothing floats on slopes; shrubs more, as they sit low and wide.
-        baseY.sub(treeH.mul(kind.name === "shrub" ? 0.12 : 0.015)).add(local.y.mul(treeH)),
-        p.y.add(lx.mul(s).add(lz.mul(c))).add(sway.y),
+        baseY.sub(treeH.mul(kind.name === "shrub" ? 0.12 : 0.015)).add(local.y.mul(treeH)).add(flutter.y),
+        p.y.add(lx.mul(s).add(lz.mul(c))).add(wind.direction.y.mul(bend)).add(flutter.z),
       );
       // Leaf cards: light them halfway between the card and the crown shape, so cards do not flash.
       const crownOut: N = normalize(vec3(local.x, local.y.sub(kind.crown.centreY).mul(0.7), local.z));
@@ -336,7 +346,10 @@ export function createForest(
       const quad: N = attribute("position", "vec3");
       const centre: N = vec3(p.x, baseY.add(treeH.mul(a.centreY)), p.y);
       const half: N = treeH.mul(a.size * 0.5).mul(widthJitter);
-      material.positionNode = centre.add(camRight.mul(quad.x.mul(half))).add(camUp.mul(quad.y.mul(half)));
+      // Far trees lean with the gusts too (the top of the card moves, the base stays).
+      const lean: N = wind.strength.mul(wind.gust(p)).mul(treeH).mul(0.02).mul(quad.y.add(1).mul(0.5));
+      material.positionNode = centre.add(camRight.mul(quad.x.mul(half))).add(camUp.mul(quad.y.mul(half)))
+        .add(vec3(wind.direction.x, 0, wind.direction.y).mul(lean));
       const v: N = normalize(cameraPosition.sub(centre));
       const yaw: N = seed.mul(Math.PI * 2);
       const c: N = cos(yaw), s: N = sin(yaw);
@@ -368,7 +381,9 @@ export function createForest(
       const rXZ: N = treeH.mul(kind.crown.radiusXZ).mul(widthJitter);
       const toCam: N = normalize(cameraPosition.sub(centre));
       const rY: N = mix(treeH.mul(kind.crown.radiusY), rXZ, abs(toCam.y));
-      material.positionNode = centre.add(camRight.mul(quad.x.mul(rXZ))).add(camUp.mul(quad.y.mul(rY)));
+      const lean: N = wind.strength.mul(wind.gust(p)).mul(treeH).mul(0.02).mul(quad.y.add(1).mul(0.5));
+      material.positionNode = centre.add(camRight.mul(quad.x.mul(rXZ))).add(camUp.mul(quad.y.mul(rY)))
+        .add(vec3(wind.direction.x, 0, wind.direction.y).mul(lean));
       const uv: N = varying(quad.xy, "vImpUv");
       const vSeed: N = varying(seed, "vImpSeed");
       const vCrown: N = varying(crownColour, "vImpC");
