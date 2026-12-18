@@ -104,11 +104,12 @@ export const GRADE_SATURATION = 1.1;
 /**
  * Shadows: cascaded shadow maps from real trees out to SHADOW_FAR_M; beyond that, and for hills at any
  * distance, a sun-horizon map from the height data (sunHorizon.ts). Measured Dec 2026 at 1440p in
- * forest-interior: 3 cascades / 250 m / 2048 px ran at 31 fps; these settings at 47 fps.
+ * forest-interior: 3 cascades / 250 m / 2048 px ran at 31 fps; these settings at 47 fps. Realism plan Q (Dec 2026):
+ * 1536 -> 1280 px, about 1.3 ms faster there, no visible change in forest-interior or stream-gully.
  */
 export const SHADOW_FAR_M = 150;
 export const SHADOW_CASCADES = 2;
-export const SHADOW_MAP_PX = 1536;
+export const SHADOW_MAP_PX = 1280;
 /** Tree shadows fall on trees only at this LOD and nearer (0 = full detail, the nearest ~30-60 m). Further crowns
  *  get their shade from the canopy AO; shadows on them cost ~6 ms in dense forest. Ground and grass always take them. */
 export const TREE_SHADOW_RECEIVE_LOD = 0;

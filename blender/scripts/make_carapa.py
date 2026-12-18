@@ -43,9 +43,11 @@ LEAF_CARD_M = 2.4        # one leaf-rosette card at LOD0
 LODS = {
     # sides of trunk / limbs / branches / twigs, deepest branch level drawn, cards per twig tip, card size factor
     # Few, well-filled cards: alpha-tested leaf cards are what costs most on the GPU (many layers of them).
-    0: dict(sides=(12, 7, 5, 3), depth=3, cards=3, card_scale=1.2, tips_per_twig=2),
-    1: dict(sides=(7, 5, 3, 3), depth=2, cards=4, card_scale=2.2, tips_per_twig=2),
-    2: dict(sides=(5, 3, 3, 3), depth=1, cards=6, card_scale=3.8, tips_per_twig=2),
+    # Realism plan Q1: the card texture is about 1.4 times fuller (six more small rosettes), so about 0.7 times
+    # the cards give the same leaf mass with less transparent card area to draw.
+    0: dict(sides=(12, 7, 5, 3), depth=3, cards=2, card_scale=1.2, tips_per_twig=2),
+    1: dict(sides=(7, 5, 3, 3), depth=2, cards=3, card_scale=2.2, tips_per_twig=2),
+    2: dict(sides=(5, 3, 3, 3), depth=1, cards=4, card_scale=3.8, tips_per_twig=2),
 }
 CENTRE = Vector((0, 0, BOLE + (H - BOLE) * 0.55))
 
@@ -166,6 +168,9 @@ def make_leaf_texture(path, size=1024, seed=6):
     # Three rosettes, so the card is well filled (fewer cards needed) but still has gaps at its edges.
     rosettes = [(size * 0.5, size * 0.5, 1.0)] + [(size * (0.5 + 0.24 * math.cos(q)), size * (0.5 + 0.24 * math.sin(q)), 0.7)
                                               for q in (rng.uniform(0, math.tau) + np.array([0, 2.1, 4.2]))]
+    # Realism plan Q1: six smaller rosettes round those, so fewer cards are needed.
+    q0 = rng.uniform(0, math.tau)
+    rosettes += [(size * (0.5 + 0.34 * math.cos(q)), size * (0.5 + 0.34 * math.sin(q)), 0.62) for q in q0 + np.arange(6) * math.tau / 6]
     for cx, cy, sc in rosettes:
         n = int(rng.integers(7, 10))
         start = rng.uniform(0, math.tau)

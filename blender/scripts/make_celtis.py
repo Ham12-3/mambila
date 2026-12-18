@@ -42,10 +42,12 @@ BARK_TILE_M = 1.4
 LEAF_CARD_M = 2.4        # one leaf-spray card at LOD0 (times card_scale)
 
 LODS = {
-    # Few, well-filled cards: alpha-tested leaf cards are what costs most on the GPU.
-    0: dict(sides=(14, 7, 5, 3), depth=3, cards=3, card_scale=1.5, tips_per_twig=3),
-    1: dict(sides=(8, 5, 3, 3), depth=2, cards=5, card_scale=2.6, tips_per_twig=2),
-    2: dict(sides=(6, 4, 3, 3), depth=1, cards=7, card_scale=4.2, tips_per_twig=2),
+    # Few, well-filled cards: alpha-tested leaf cards are what costs most on the GPU. Realism plan Q1: the spray
+    # texture is about 1.7 times fuller than before (15 sprays with 5 side twigs, was 9 with 3), so about 0.6
+    # times the cards give the same leaf mass with much less transparent card area to draw.
+    0: dict(sides=(14, 7, 5, 3), depth=3, cards=2, card_scale=1.5, tips_per_twig=3),
+    1: dict(sides=(8, 5, 3, 3), depth=2, cards=3, card_scale=2.6, tips_per_twig=2),
+    2: dict(sides=(6, 4, 3, 3), depth=1, cards=4, card_scale=4.2, tips_per_twig=2),
 }
 CENTRE = Vector((0, 0, BOLE + (H - BOLE) * 0.62))
 CROWN_HALF_H = (H - BOLE) * 0.5   # a broad, flat-topped crown (photos)
@@ -181,12 +183,12 @@ def make_leaf_texture(path, size=1024, seed=31):
     under = np.array([0.16, 0.21, 0.09])      # paler underside
     px_per_m = size / LEAF_CARD_M
     # Several sprays radiating from near the middle: each a thin twig with side twigs, leaves along both sides.
-    for s_i in range(9):
-        ang0 = s_i / 9 * math.tau + rng.uniform(-0.3, 0.3)
+    for s_i in range(15):
+        ang0 = s_i / 15 * math.tau + rng.uniform(-0.2, 0.2)
         cx, cy = size * 0.5 + rng.uniform(-0.06, 0.06) * size, size * 0.5 + rng.uniform(-0.06, 0.06) * size
         twigs = [(cx, cy, ang0, rng.uniform(0.85, 1.05))]
-        for _ in range(3):
-            t = rng.uniform(0.25, 0.65)
+        for _ in range(5):
+            t = rng.uniform(0.2, 0.75)
             L = 0.47 * size * twigs[0][3]
             twigs.append((cx + math.cos(ang0) * L * t, cy + math.sin(ang0) * L * t,
                           ang0 + rng.choice([-1, 1]) * math.radians(rng.uniform(30, 45)), rng.uniform(0.45, 0.6)))
