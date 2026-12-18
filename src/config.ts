@@ -198,6 +198,25 @@ export const TREE_SPACING_M = 8;
 /** Level of detail by 3D distance: full trees, then simple trees, then camera-facing impostors. */
 export const TREE_LOD_NEAR_M = 60;
 export const TREE_LOD_MID_M = 500;
+/**
+ * Edge wall (realism plan F1, F2; forest.ts): small edge trees (Dombeya, Croton, young Polyscias, 4-10 m) on a
+ * grid this fine along the forest edge, each spot taken with up to this chance, so the edge is leaves to the
+ * ground (2012 Ngel Nyaki photo, mambilla-plateau-07), not trunks under a line of crowns. GUESSES.
+ */
+export const EDGE_SPACING_M = 3.5;
+export const EDGE_FILL_P = 0.75;
+/** Trees shorter than this switch detail level sooner, in proportion to their height (forest.ts). */
+export const LOD_REF_HEIGHT_M = 18;
+/**
+ * The Ngel Nyaki waterfall (waterfall.ts): the lip and the foot of the steepest real stream drop by the reserve,
+ * found in the traced streams (a 41 m drop over about 95 m). World x, z in metres. Its exact place is not in any
+ * source we can read; this is where the height data has it.
+ */
+export const WATERFALL_TOP_XZ: [number, number] = [6226, 5365];
+export const WATERFALL_FOOT_XZ: [number, number] = [6129, 5377];
+/** No trees or undergrowth this close to the cascade and its pool: spray, floods and bare rock keep a waterfall's
+ *  foot open (Leme photo). GUESS. */
+export const WATERFALL_CLEAR_M = 12;
 /** Placement is worked out lazily in square chunks of this size and kept. */
 export const FOREST_CHUNK_M = 128;
 /** Understory (shrubs, ferns, fallen logs) inside the forest, only this close to the camera. */

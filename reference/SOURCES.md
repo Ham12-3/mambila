@@ -206,6 +206,13 @@ from Kapchorwa, the Ibadan (FHI) sheets (no licence given), the Kew sheets (bloc
 | species/aframomum-angustifolium/thicket-3-anivorano-MG-CC0.jpg | Wikimedia Commons, File:Longoza Anivorano-Nord Madagascar 03.jpg (https://commons.wikimedia.org/wiki/File:Longoza_Anivorano-Nord_Madagascar_03.jpg) | CC0 | Chirocca77 |
 | species/aframomum-angustifolium/fruiting-bandundu-CD-PD.jpg | Wikimedia Commons, File:Aframomum angustifolium fruit.jpg (https://commons.wikimedia.org/wiki/File:Aframomum_angustifolium_fruit.jpg) | Public domain | User:Jawleyford |
 
+
+### Waterfall reference (2026-12-18)
+
+| File | Source | Licence | Author |
+|---|---|---|---|
+| photos/05-streams-gullies/commons-leme-waterfall-BYSA.jpg | Wikimedia Commons, File:Leme Waterfall.jpg (https://commons.wikimedia.org/wiki/File:Leme_Waterfall.jpg), Leme Tela, Mambilla Plateau, 6.7602 N 11.1907 E, 22 May 2019 | CC BY-SA 4.0 | Dotun55 |
+
 ## Place photos fetched by Claude (looking only, never shipped)
 
 Wikimedia Commons, category Mambilla Plateau, fetched 2026-12-17 with the user's approval. Resized to at most 2400 px.

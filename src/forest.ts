@@ -19,7 +19,7 @@ import {
 } from "three/tsl";
 import {
   BARK_ALBEDO_SCALE, BRANCH_CROWN_SHADE, CROWN_SHAPE_LIGHT, FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, SHADOW_CASCADES, TREE_AO_SHARE, TREE_SHADOW_RECEIVE_LOD, SHADOW_FAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M,
-  TREE_SPACING_M, UNDERGROWTH, UNDERGROWTH_LODS_M, UNDERSTORY_M, UNDERSTORY_SPACING_M,
+  TREE_SPACING_M, EDGE_FILL_P, EDGE_SPACING_M, LOD_REF_HEIGHT_M, UNDERGROWTH, WATERFALL_CLEAR_M, WATERFALL_FOOT_XZ, WATERFALL_TOP_XZ, UNDERGROWTH_LODS_M, UNDERSTORY_M, UNDERSTORY_SPACING_M,
 } from "./config";
 import type { HeightField } from "./heightField";
 import { boxBlur, type TerrainData } from "./terrainData";
@@ -126,6 +126,14 @@ export function createForest(
   const chunks = new Map<number, Chunk>();
   const chunksX = Math.ceil(info.width_m / FOREST_CHUNK_M), chunksZ = Math.ceil(info.height_m / FOREST_CHUNK_M);
 
+  /** Inside the open ground round the waterfall (config.ts): no trees, no undergrowth. */
+  const waterfallDist = (x: number, z: number): number => {
+    const [ax, az] = WATERFALL_TOP_XZ, [bx, bz] = WATERFALL_FOOT_XZ;
+    const vx = bx - ax, vz = bz - az, t = Math.min(Math.max(((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz), 0), 1.15);
+    return Math.hypot(x - ax - vx * t, z - az - vz * t);
+  };
+  const byWaterfall = (x: number, z: number): boolean => waterfallDist(x, z) < WATERFALL_CLEAR_M;
+
   function buildChunk(cx: number, cz: number): Chunk {
     let s = (cx * 73856093) ^ (cz * 19349663) ^ 0x5bd1e995;
     const rnd = () => {
@@ -229,7 +237,35 @@ export function createForest(
             }
           }
         }
-        if (bilinear(data.wet, x, z) > 0.6) continue; // stream banks (streams.ts)
+        if (bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z)) continue; // stream banks (streams.ts), the waterfall
+        const y = data.groundAt(x, z);
+        lists[kind].push(x, z, height, crownColourAt(x, z));
+        ys[kind].push(y);
+        yMin = Math.min(yMin, y); yMax = Math.max(yMax, y + height);
+      }
+    }
+    // Edge wall (realism plan F1, F2): in the band along the forest edge (the blurred mask between about 0.3 and
+    // 0.8, the outer 10-15 m), small trees of the edge species on a finer grid fill the space under the edge
+    // crowns down to the ground, as in the 2012 Ngel Nyaki photo; a few stand just outside, so the line is
+    // ragged. Position hashes only: every tree placed above stays where it was.
+    const ne = Math.round(FOREST_CHUNK_M / EDGE_SPACING_M);
+    for (let j = 0; j < ne; j++) {
+      for (let i = 0; i < ne; i++) {
+        const gx = cx * FOREST_CHUNK_M + i * EDGE_SPACING_M, gz = cz * FOREST_CHUNK_M + j * EDGE_SPACING_M;
+        const x = gx + pioneerHash(gx * 0.37 + 11, gz * 1.19 - 5) * EDGE_SPACING_M;
+        const z = gz + pioneerHash(gz * 0.53 - 23, gx * 0.91 + 7) * EDGE_SPACING_M;
+        if (x >= info.width_m || z >= info.height_m) continue;
+        const m = bilinear(mask, x, z);
+        if (m < 0.15 || m > 0.95) continue;
+        // Densest in the middle of the band, a ragged scatter outside it.
+        const p = EDGE_FILL_P * (smooth(0.15, 0.4, m) - smooth(0.7, 0.95, m) * 0.85);
+        const h1 = pioneerHash(x * 1.53 - 71, z * 0.61 + 19);
+        if (h1 >= p || bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z)) continue;
+        const h2 = pioneerHash(z * 1.71 + 43, x * 0.47 - 29), h3 = (h1 * 7919 + h2 * 104729) % 1;
+        let kind = KIND.small, height = 4 + h3 * 6;
+        if (DOMBEYA >= 0 && h2 < 0.4) { kind = DOMBEYA; height = 4 + h3 * 5; }
+        else if (CROTON >= 0 && h2 < 0.75) { kind = CROTON; height = 5 + h3 * 5; }
+        else if (PIONEER >= 0) { kind = PIONEER; height = 5 + h3 * 5; }
         const y = data.groundAt(x, z);
         lists[kind].push(x, z, height, crownColourAt(x, z));
         ys[kind].push(y);
@@ -256,6 +292,7 @@ export function createForest(
       for (let i = 0; i < n; i++) {
         const x = cx * FOREST_CHUNK_M + (i + rnd()) * step, z = cz * FOREST_CHUNK_M + (j + rnd()) * step;
         if (x >= info.width_m || z >= info.height_m || bilinear(mask, x, z) < 0.6) continue;
+        // Close round the waterfall only the bank plants grow (ferns on wet rock), and not on the cascade itself.
         let k = -1, size = 0;
         const wet = bilinear(data.wet, x, z);
         if (useTable) {
@@ -272,6 +309,8 @@ export function createForest(
           }
           if (k < 0) continue;
           if (wet > (UNDERGROWTH[k].habitat === "wet" ? 0.85 : 0.6)) continue; // only the bank plants stand at the water
+          const wd = waterfallDist(x, z);
+          if (wd < WATERFALL_CLEAR_M && (UNDERGROWTH[k].habitat !== "wet" || wd < 5)) continue;
         } else {
           const r = rnd();
           if (r < 0.3) { k = 0; size = 1 + rnd() * 2.2; } // shrub
@@ -670,7 +709,11 @@ export function createForest(
                 const far = Math.max(reach[bin], reach[(bin + 1) % REACH_BINS], reach[(bin + REACH_BINS - 1) % REACH_BINS]);
                 if (dx * dx + dz * dz > (far + REACH_MARGIN_M) ** 2) continue;
               }
-              push((d2 < n2 ? row[0] : d2 < m2 ? row[1] : d2 < f2 && row[2] ? row[2] : row[3])!, t, i);
+              // Detail by apparent size (realism plan F1): a small tree far enough away looks like a big one further
+              // off, so its distance counts as larger (the edge wall's 4-10 m trees were drawn at full detail).
+              const sc = Math.min(Math.max(t[i * STRIDE + 2] / LOD_REF_HEIGHT_M, 0.3), 1);
+              const e2 = d2 / (sc * sc);
+              push((e2 < n2 ? row[0] : e2 < m2 ? row[1] : e2 < f2 && row[2] ? row[2] : row[3])!, t, i);
             }
           }
         }

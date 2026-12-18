@@ -16,6 +16,7 @@ import { setupSky, sunPosition } from "./sky";
 import { createSkyBirds } from "./skyBirds";
 import { createSoundscape } from "./sound";
 import { createStreamMeshes, traceStreams } from "./streams";
+import { createWaterfall } from "./waterfall";
 import { createSunHorizon } from "./sunHorizon";
 import { loadTerrainData } from "./terrainData";
 import { loadTerrainInfo } from "./terrainInfo";
@@ -86,6 +87,10 @@ async function main(): Promise<void> {
   const sky = setupSky(scene, params.time, params.season, info.min_height_m, horizon, haze, cloudCover);
   const streamMeshes = createStreamMeshes(streams, terrain, heights, sky);
   scene.add(streamMeshes.group);
+  // The Ngel Nyaki waterfall, at the steepest real stream drop by the reserve (waterfall.ts).
+  const waterfall = createWaterfall(streams, terrain, heights);
+  if (waterfall) scene.add(waterfall.group);
+  else console.warn("[waterfall] the stream drop was not found");
   console.info(`[sun] ${sky.sun.elevation.toFixed(1)}° up, azimuth ${sky.sun.azimuth.toFixed(0)}° (${params.season} season, ${params.time} h); land shadows ${horizon.ms.toFixed(0)} ms`);
 
   const aspect = window.innerWidth / window.innerHeight;
@@ -186,7 +191,7 @@ async function main(): Promise<void> {
   };
   renderer.toneMappingExposure = adaptTarget();
 
-  const sound = params.sound ? createSoundscape(terrain, streams, params.time) : null;
+  const sound = params.sound ? createSoundscape(terrain, streams, params.time, waterfall?.foot ?? null) : null;
   const skyBirds = createSkyBirds(terrain);
   scene.add(skyBirds.mesh);
   const timer = new THREE.Timer();
@@ -201,6 +206,7 @@ async function main(): Promise<void> {
     streamMeshes.update(camera);
     sound?.update(camera);
     skyBirds.update(camera, controls ? Math.min(timer.getDelta(), 0.1) : 0, controls ? timer.getElapsed() : 0);
+    waterfall?.update(camera);
     sky.update(camera);
     if (minimap) minimap.update(camera as THREE.PerspectiveCamera);
     forest?.update(camera, sky.shadowFrusta());

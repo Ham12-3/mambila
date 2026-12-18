@@ -25,7 +25,7 @@ export interface Soundscape {
   update(camera: THREE.Camera): void;
 }
 
-export function createSoundscape(data: TerrainData, streams: StreamNet, hour: number): Soundscape {
+export function createSoundscape(data: TerrainData, streams: StreamNet, hour: number, fall: THREE.Vector3 | null = null): Soundscape {
   let ctx: AudioContext | null = null;
   let parts: Parts | null = null;
   let muted = false;
@@ -121,6 +121,12 @@ export function createSoundscape(data: TerrainData, streams: StreamNet, hour: nu
       parts.leafWind.gain.setTargetAtTime(0.09 * w * g * g * forest * ground, now, T);
       parts.lowWind.gain.setTargetAtTime(0.12 * w * (0.3 + g) * (0.4 + 0.6 * high), now, T);
       parts.water.gain.setTargetAtTime(0.16 * waterNear * ground, now, T);
+      // The waterfall: a deep roar heard through the forest, loud at the pool (GUESSES: no recording of it).
+      if (fall) {
+        const d = Math.hypot(p.x - fall.x, (p.y - fall.y) * 0.5, p.z - fall.z);
+        parts.fall.gain.setTargetAtTime(0.5 * (1 - smooth01(10, 350, d)) ** 2, now, T);
+        parts.fallPan.positionX.value = fall.x; parts.fallPan.positionY.value = fall.y + 4; parts.fallPan.positionZ.value = fall.z;
+      }
       parts.waterPan.positionX.setTargetAtTime(stream.x, now, 0.2);
       parts.waterPan.positionY.setTargetAtTime(data.groundAt(stream.x, stream.z), now, 0.2);
       parts.waterPan.positionZ.setTargetAtTime(stream.z, now, 0.2);
@@ -152,7 +158,7 @@ export function createSoundscape(data: TerrainData, streams: StreamNet, hour: nu
 
 interface LoadedBird { clip: BirdClip; buffer: AudioBuffer }
 interface Parts {
-  master: GainNode; grassWind: GainNode; leafWind: GainNode; lowWind: GainNode; water: GainNode; waterPan: PannerNode;
+  master: GainNode; grassWind: GainNode; leafWind: GainNode; lowWind: GainNode; water: GainNode; waterPan: PannerNode; fall: GainNode; fallPan: PannerNode;
   cicadas: GainNode; crickets: GainNode; birdBus: GainNode; birds: LoadedBird[]; playing: number;
 }
 
@@ -192,6 +198,16 @@ function buildParts(ctx: AudioContext): Parts {
   wobble(ctx, wB.frequency, 500);
   wMix.connect(water); water.connect(waterPan); waterPan.connect(master);
 
+  // The waterfall: broadband rushing noise, heavy below 1 kHz, from the foot of the fall.
+  const fallPan = ctx.createPanner();
+  fallPan.panningModel = "equalpower"; fallPan.distanceModel = "inverse"; fallPan.refDistance = 15; fallPan.rolloffFactor = 0.4;
+  const fall = ctx.createGain(); fall.gain.value = 0;
+  const fA = lp(900), fB = bp(2200, 0.8);
+  loop().connect(fA); loop().connect(fB);
+  const fMix = ctx.createGain(); fA.connect(fMix); fB.connect(fMix);
+  wobble(ctx, fB.frequency, 400);
+  fMix.connect(fall); fall.connect(fallPan); fallPan.connect(master);
+
   // Day insects in the forest: a high buzz, pulsed.
   const cicadaGate = ctx.createGain(); cicadaGate.gain.value = 0.5;
   const cicadaLfo = ctx.createOscillator(); cicadaLfo.frequency.value = 47; const lfoAmt = ctx.createGain(); lfoAmt.gain.value = 0.5;
@@ -213,7 +229,7 @@ function buildParts(ctx: AudioContext): Parts {
   }
 
   const birdBus = ctx.createGain(); birdBus.gain.value = 1.8; birdBus.connect(master);
-  return { master, grassWind, leafWind, lowWind, water, waterPan, cicadas, crickets, birdBus, birds: [], playing: 0 };
+  return { master, grassWind, leafWind, lowWind, water, waterPan, fall, fallPan, cicadas, crickets, birdBus, birds: [], playing: 0 };
 }
 
 async function loadBirds(ctx: AudioContext, parts: Parts): Promise<void> {

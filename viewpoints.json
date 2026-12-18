@@ -116,6 +116,23 @@
       "pitch_deg": -4,
       "fov_deg": 70,
       "reference_photo": "reference/photos/06-escarpment-views/commons-the-mambilla-plateau-nigeria-13-BYSA.jpg"
+    },
+    {
+      "name": "ngel-nyaki-waterfall",
+      "note": "By the pool below the Ngel Nyaki waterfall, looking up the cascade (east). The fall is where the height data has the steepest real stream drop by the reserve (41 m over about 95 m); no source gives its exact place. The reference is a different Mambilla waterfall (Leme), for its look only.",
+      "lonlat": [
+        11.0554,
+        7.0921
+      ],
+      "x_m": 6106.0,
+      "z_m": 5375.0,
+      "ground_altitude_m": 1365.4,
+      "height_above_ground_m": 1.7,
+      "yaw_deg": 92,
+      "pitch_deg": 14,
+      "fov_deg": 58,
+      "reference_photo": "reference/photos/05-streams-gullies/commons-leme-waterfall-BYSA.jpg",
+      "reference_fit": "contain"
     }
   ]
 }
