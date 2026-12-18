@@ -186,6 +186,13 @@ export function createForest(
           if (DOMBEYA >= 0 && dh < (thickness < 0.7 ? DOMBEYA_EDGE : DOMBEYA_INSIDE)) {
             // Dombeya ledermannii: a small tree, 6-9 m (label: "up to 30 ft"), mostly at the edge (photos).
             kind = DOMBEYA; height = 6 + (dh * 113 % 1) * 3;
+          } else {
+            // The rest of the small places (no placeholders left): young trees of the real species. At the edge,
+            // Croton and Polyscias (both edge and gap trees, as on open ground); inside, young Celtis and Carapa
+            // under the canopy. Which young trees fill the sub-canopy is a GUESS (no understory survey to hand).
+            const f = pioneerHash(x * 1.07 + 61, z * 0.79 - 37);
+            const young = thickness < 0.7 ? (f < 0.5 ? CROTON : PIONEER) : (f < 0.5 ? CELTIS : CARAPA);
+            if (young >= 0) kind = young;
           }
         } else if (PIONEER >= 0 && pioneerHash(x, z) < (thickness < 0.7 ? PIONEER_EDGE : PIONEER_INSIDE)) {
           // Polyscias fulva: a pioneer of edges and gaps, its crown clear above the canopy (photos).
@@ -207,6 +214,19 @@ export function createForest(
             kind = CELTIS; height = Math.min(Math.max(height + 3, 18), 30);
           } else if (CARAPA >= 0 && pioneerHash(z * 1.37 + 11, x * 0.71 - 5) < (thickness < 0.7 ? CARAPA_EDGE : CARAPA_INSIDE)) {
             kind = CARAPA; height = Math.min(height + 2, 28);
+          } else {
+            // The rest of the canopy places (no placeholders left). Edge: Croton "along the outside edge"
+            // (herbarium label), Celtis, and Carapa; inside: Carapa (a dominant, brief) and Celtis.
+            // The split is a GUESS: no plot counts by species for Ngel Nyaki to hand.
+            const f = pioneerHash(x * 1.07 + 61, z * 0.79 - 37);
+            if (thickness < 0.7) {
+              if (CROTON >= 0 && f < 0.4) { kind = CROTON; height = Math.min(Math.max(height, 12), 18); }
+              else if (CELTIS >= 0 && f < 0.6) { kind = CELTIS; height = Math.min(Math.max(height + 3, 18), 30); }
+              else if (CARAPA >= 0) { kind = CARAPA; height = Math.min(height + 2, 28); }
+            } else {
+              if (CELTIS >= 0 && f < 0.35) { kind = CELTIS; height = Math.min(Math.max(height + 3, 18), 30); }
+              else if (CARAPA >= 0) { kind = CARAPA; height = Math.min(height + 2, 28); }
+            }
           }
         }
         if (bilinear(data.wet, x, z) > 0.6) continue; // stream banks (streams.ts)
@@ -302,7 +322,7 @@ export function createForest(
     const tint: N = mix(vec3(1.06, 1.0, 0.88), vec3(0.9, 1.04, 1.02), fract(seed.mul(3.71))).mul(mix(0.8, 1.2, fract(seed.mul(7.13))));
     const crownColour: N = sat.mul(tint).mul(CROWN_BRIGHTNESS);
 
-    const material = new THREE.MeshStandardNodeMaterial({ roughness: 0.9, metalness: 0 });
+    const material = new THREE.MeshLambertNodeMaterial();
     // Fern fronds and leaf cards are single-sided strips.
     if (kind.name === "fern" || (kind.textured && lod < 3)) material.side = THREE.DoubleSide;
     const tex = kind.textured;
@@ -356,7 +376,13 @@ export function createForest(
         const leafTex: N = texture(tex.leaves, vUv);
         const barkTex: N = texture(tex.bark, vUv);
         const isLeaf: N = vPart.greaterThan(0.5);
-        material.colorNode = vec4(select(isLeaf, leafTex.rgb.mul(vTint), barkTex.rgb).mul(vShade), select(isLeaf, leafTex.a, float(1)));
+        // Trees past the shadow-receiving detail level get no shadow maps, so their trunks stood in full sun
+        // deep under the canopy (rows of white poles in stream-gully). Their bark takes the canopy shade
+        // instead: the same depth-below-the-canopy factor as the sky light (heightField.ts).
+        const bark: N = lod > TREE_SHADOW_RECEIVE_LOD
+          ? barkTex.rgb.mul(varying(heights.canopyAO(material.positionNode), `vTreeBarkShade${lod}`))
+          : barkTex.rgb;
+        material.colorNode = vec4(select(isLeaf, leafTex.rgb.mul(vTint), bark).mul(vShade), select(isLeaf, leafTex.a, float(1)));
         material.alphaTest = 0.5;
       } else {
         const colour: N = select(part.greaterThan(0.5), leaves.mul(shade), trunk);
@@ -458,6 +484,10 @@ export function createForest(
   // (phase 9: their shadow texels are too coarse to show leaf detail).
   const casters: Batch[][] = kinds.map((kind, k) => Array.from({ length: SHADOW_CASCADES }, (_, c) =>
     makeCaster(batches[k][c === 0 ? 0 : kind.far ? 2 : 1]!, c)));
+  // In the nearest cascade, trees beyond their own near-detail distance cast with their mid mesh: their
+  // shadow texels are already coarser than its leaf cards (shadow-map time was most of the cost once the
+  // real species filled the forest).
+  const castersMid: Batch[] = kinds.map((_, k) => makeCaster(batches[k][1]!, 0));
 
   // --- per frame ---
   const frustum = new THREE.Frustum(), projView = new THREE.Matrix4(), box = new THREE.Box3(), sphere = new THREE.Sphere();
@@ -518,6 +548,22 @@ export function createForest(
     return reachBuf;
   }
 
+  // Nearest trees first within a batch, so leaves behind them fail the depth test before they are shaded
+  // (alpha-tested leaf cards in many layers were most of the frame once the real species filled the forest).
+  let sortKeys = new Float32Array(0), sortIdx = new Uint32Array(0), sortTmp = new Float32Array(0);
+  const sortNearFirst = (b: Batch, cam: THREE.Vector3) => {
+    const n = b.count;
+    if (n < 2) return;
+    if (sortKeys.length < n) { sortKeys = new Float32Array(n * 2); sortIdx = new Uint32Array(n * 2); sortTmp = new Float32Array(n * 2 * STRIDE); }
+    for (let i = 0; i < n; i++) {
+      const dx = b.data[i * STRIDE] - cam.x, dz = b.data[i * STRIDE + 1] - cam.z;
+      sortKeys[i] = dx * dx + dz * dz;
+      sortIdx[i] = i;
+    }
+    const idx = sortIdx.subarray(0, n).sort((a, c) => sortKeys[a] - sortKeys[c]);
+    for (let i = 0; i < n; i++) for (let j = 0; j < STRIDE; j++) sortTmp[i * STRIDE + j] = b.data[idx[i] * STRIDE + j];
+    b.data.set(sortTmp.subarray(0, n * STRIDE));
+  };
   const flush = (b: Batch) => {
     (b.mesh.geometry as THREE.InstancedBufferGeometry).instanceCount = b.count;
     b.attr.clearUpdateRanges();
@@ -601,6 +647,7 @@ export function createForest(
       // Shadow casters: every tree near enough that a cascade's shadow camera sees it, in front of the
       // camera or not (a tree behind it can throw its shadow into view).
       for (const row of casters) for (const b of row) b.count = 0;
+      for (const b of castersMid) b.count = 0;
       if (shadowFrusta.length) {
         const R = SHADOW_FAR_M + CASTER_PAD_M, R2 = R * R;
         const k0x = Math.max(0, Math.floor((cam.x - R) / FOREST_CHUNK_M));
@@ -620,10 +667,19 @@ export function createForest(
                 const x = t[i * STRIDE], z = t[i * STRIDE + 1], h = t[i * STRIDE + 2];
                 const dx = x - cam.x, dz = z - cam.z;
                 if (dx * dx + dz * dz > R2) continue;
+                if (reach) {
+                  // Under the canopy only what the eye can reach is seen, so a tree whose shadow cannot land
+                  // there casts for nothing. Its shadow reaches about 1.5 tree heights (sun above about 35
+                  // degrees; a lower sun is mostly blocked by the canopy anyway, sunHorizon.ts).
+                  const bin = Math.floor(((Math.atan2(dx, -dz) / (2 * Math.PI)) + 1) * REACH_BINS) % REACH_BINS;
+                  const far = Math.max(reach[bin], reach[(bin + 1) % REACH_BINS], reach[(bin + REACH_BINS - 1) % REACH_BINS]);
+                  if (dx * dx + dz * dz > (far + REACH_MARGIN_M + 1.5 * h) ** 2) continue;
+                }
                 sphere.center.set(x, ys[i] + h * 0.55, z);
                 sphere.radius = h * 0.6;
+                const near = dx * dx + dz * dz < lodLimits[k][0];
                 for (let c = 0; c < shadowFrusta.length; c++) {
-                  if (shadowFrusta[c].intersectsSphere(sphere)) push(casters[k][c], t, i);
+                  if (shadowFrusta[c].intersectsSphere(sphere)) push(c === 0 && !near ? castersMid[k] : casters[k][c], t, i);
                 }
               }
             }
@@ -636,12 +692,13 @@ export function createForest(
       counts[4] = underBatches.reduce((a, b) => a + b.count, 0);
       batches.forEach((row) => row.forEach((b, lod) => {
         if (!b) return;
+        if (lod < 3) sortNearFirst(b, cam);
         flush(b);
         counts[lod] += b.count;
       }));
       pickMs = performance.now() - t0;
       shadowTris = 0;
-      for (const row of casters) {
+      for (const row of [...casters, castersMid]) {
         for (const b of row) {
           flush(b);
           const g = b.mesh.geometry;
@@ -661,7 +718,7 @@ function leafTint(tex: TexturedTree, crownColour: N): N {
 }
 
 /** Share of canopy trees that are Polyscias fulva at forest edges and thin strips, and inside (GUESS). */
-const PIONEER_EDGE = 0.08, PIONEER_INSIDE = 0.02;
+const PIONEER_EDGE = 0.1, PIONEER_INSIDE = 0.04;
 /** Share of canopy places that are Carapa grandiflora, at edges and inside (GUESS: "dominant" in the brief). */
 const CARAPA_EDGE = 0.15, CARAPA_INSIDE = 0.3;
 /** Share of canopy places that are Entandrophragma angolense (GUESS: a big tree, fewer than Carapa). */
