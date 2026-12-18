@@ -8,12 +8,19 @@ const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const src = path.join(root, "data");
 const dst = path.join(root, "public", "data");
 
+// Only the files the app reads (phase 9: the build ships nothing it does not use). The 16-bit heightmap,
+// hillshade, overview and per-class masks are for Blender and for looking at; they stay in data/.
+const USED = [
+  "terrain/terrain.json", "terrain/height.f32",
+  "landcover/classes.png", "landcover/landcover.json",
+  "satellite/satellite_rgb.jpg", "satellite/nbr.png",
+];
+
 fs.rmSync(dst, { recursive: true, force: true });
-fs.cpSync(src, dst, {
-  recursive: true,
-  // raw downloads and notes are not needed by the app
-  filter: (p) => path.relative(src, p).split(path.sep)[0] !== "raw" && !p.endsWith(".md"),
-});
+for (const f of USED) {
+  fs.mkdirSync(path.dirname(path.join(dst, f)), { recursive: true });
+  fs.copyFileSync(path.join(src, f), path.join(dst, f));
+}
 
 let files = 0, bytes = 0;
 (function walk(d) {

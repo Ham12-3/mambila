@@ -86,6 +86,31 @@ Run `prompts/08-realism-review.md` again after every few phases.
 
 ---
 
+## Build and share the app
+
+```bash
+npm run build
+```
+
+This makes `dist/`: one folder of plain files (about 25 MB) that runs from any static web server, at the
+top of the site or in a subfolder. To try it on this Mac:
+
+```bash
+python3 -m http.server 8000 --directory dist
+```
+
+then open http://localhost:8000 in Chrome or Safari. It needs a browser with WebGPU for full quality;
+it falls back to WebGL2 by itself (tree shadows on the ground are left out there).
+
+In the app: click to look, WASD to move, Q/E down and up, Shift to go faster, F walk or fly, M sound,
+N map, C credits. Bird calls load on the first click.
+
+Before putting it on a public site: the reference photos in `reference/` are not in `dist/` and must not
+be shipped (some are non-commercial or for looking at only). Everything in `dist/` is listed in
+`ASSET_LICENSES.md` and on the app's credits screen.
+
+---
+
 ## What is in this kit
 
 ```
