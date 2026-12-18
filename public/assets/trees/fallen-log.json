@@ -1,0 +1,39 @@
+{
+  "species": "Fallen log",
+  "height_m": 0.76,
+  "crown_radius_m": 3.52,
+  "leaf_mean_linear_rgb": [
+    0.035042986273765564,
+    0.07509226351976395,
+    0.01501846220344305
+  ],
+  "leaf_shade_mean": 0.9,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 7.32,
+    "centre_y_m": 0.38,
+    "file": "fallen-log_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 260
+    },
+    {
+      "name": "LOD1",
+      "triangles": 130
+    },
+    {
+      "name": "LOD2",
+      "triangles": 74
+    }
+  ],
+  "model": "fallen-log.glb",
+  "texture_format": "webp"
+}

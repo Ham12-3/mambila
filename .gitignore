@@ -7,3 +7,6 @@ reference/**/_originals/
 .DS_Store
 public/data/
 blender/build/
+
+# Python bytecode from the Blender scripts
+blender/scripts/__pycache__/undergen*.pyc

@@ -1,0 +1,39 @@
+{
+  "species": "Cyathea dregei",
+  "height_m": 3.56,
+  "crown_radius_m": 2.32,
+  "leaf_mean_linear_rgb": [
+    0.08140205591917038,
+    0.17284519970417023,
+    0.04070102795958519
+  ],
+  "leaf_shade_mean": 0.753,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 4.83,
+    "centre_y_m": 1.78,
+    "file": "cyathea-dregei_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 3672
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1752
+    },
+    {
+      "name": "LOD2",
+      "triangles": 516
+    }
+  ],
+  "model": "cyathea-dregei.glb",
+  "texture_format": "webp"
+}

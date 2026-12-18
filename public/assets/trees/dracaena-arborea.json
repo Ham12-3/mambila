@@ -1,0 +1,39 @@
+{
+  "species": "Dracaena arborea",
+  "height_m": 7.72,
+  "crown_radius_m": 1.84,
+  "leaf_mean_linear_rgb": [
+    0.04444218799471855,
+    0.10583886504173279,
+    0.02775784209370613
+  ],
+  "leaf_shade_mean": 0.86,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 8.03,
+    "centre_y_m": 3.86,
+    "file": "dracaena-arborea_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 3152
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1440
+    },
+    {
+      "name": "LOD2",
+      "triangles": 1028
+    }
+  ],
+  "model": "dracaena-arborea.glb",
+  "texture_format": "webp"
+}

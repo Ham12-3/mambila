@@ -19,7 +19,7 @@ import {
 } from "three/tsl";
 import {
   BARK_ALBEDO_SCALE, BRANCH_CROWN_SHADE, CROWN_SHAPE_LIGHT, FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, SHADOW_CASCADES, TREE_AO_SHARE, TREE_SHADOW_RECEIVE_LOD, SHADOW_FAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M,
-  TREE_SPACING_M, UNDERSTORY_M, UNDERSTORY_SPACING_M,
+  TREE_SPACING_M, UNDERGROWTH, UNDERGROWTH_LODS_M, UNDERSTORY_M, UNDERSTORY_SPACING_M,
 } from "./config";
 import type { HeightField } from "./heightField";
 import { boxBlur, type TerrainData } from "./terrainData";
@@ -249,20 +249,38 @@ export function createForest(
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
     const lists: number[][] = under.map(() => []), ys: number[][] = under.map(() => []);
+    const useTable = under.length === UNDERGROWTH.length && under.every((u) => u.textured);
     const n = Math.round(FOREST_CHUNK_M / UNDERSTORY_SPACING_M);
     const step = FOREST_CHUNK_M / n;
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) {
         const x = cx * FOREST_CHUNK_M + (i + rnd()) * step, z = cz * FOREST_CHUNK_M + (j + rnd()) * step;
         if (x >= info.width_m || z >= info.height_m || bilinear(mask, x, z) < 0.6) continue;
-        const r = rnd();
-        let k: number, size: number;
-        if (r < 0.3) { k = 0; size = 1 + rnd() * 2.2; } // shrub
-        else if (r < 0.62) { k = 1; size = 0.7 + rnd() * 0.8; } // fern
-        else if (r < 0.65) { k = 2; size = 4 + rnd() * 7; } // log (length)
-        else continue;
-        if (k >= under.length) continue;
-        if (bilinear(data.wet, x, z) > (k === 1 ? 0.85 : 0.6)) continue; // ferns may stand on stream banks
+        let k = -1, size = 0;
+        const wet = bilinear(data.wet, x, z);
+        if (useTable) {
+          // Realism plan I1 (config.ts: UNDERGROWTH): the habitat triples a plant's chance where it holds and cuts
+          // it to 0.3 elsewhere. Edge: the outer part of the forest mask, or a gap where the canopy is low.
+          const m = bilinear(mask, x, z), canopy = data.rawAt(x, z) - data.groundAt(x, z);
+          const edge = m < 0.85 || canopy < 12, bank = wet > 0.25;
+          let r = rnd();
+          for (let u = 0; u < UNDERGROWTH.length; u++) {
+            const g = UNDERGROWTH[u];
+            const here = g.habitat === "any" ? 1 : (g.habitat === "wet" ? bank : edge) ? 3 : 0.3;
+            r -= g.share * here;
+            if (r < 0) { k = u; size = g.height[0] + rnd() * (g.height[1] - g.height[0]); break; }
+          }
+          if (k < 0) continue;
+          if (wet > (UNDERGROWTH[k].habitat === "wet" ? 0.85 : 0.6)) continue; // only the bank plants stand at the water
+        } else {
+          const r = rnd();
+          if (r < 0.3) { k = 0; size = 1 + rnd() * 2.2; } // shrub
+          else if (r < 0.62) { k = 1; size = 0.7 + rnd() * 0.8; } // fern
+          else if (r < 0.65) { k = 2; size = 4 + rnd() * 7; } // log (length)
+          else continue;
+          if (k >= under.length) continue;
+          if (wet > (k === 1 ? 0.85 : 0.6)) continue; // ferns may stand on stream banks
+        }
         lists[k].push(x, z, size, crownColourAt(x, z));
         ys[k].push(data.groundAt(x, z));
       }
@@ -293,7 +311,11 @@ export function createForest(
     const [n, m, f] = kind.lodDistances ?? [TREE_LOD_NEAR_M, TREE_LOD_MID_M, TREE_LOD_MID_M];
     return [n * n, m * m, f * f];
   });
-  const underBatches: Batch[] = under.map((kind) => makeBatch(kind, 0, true));
+  // Undergrowth: full plants near, simpler further (realism plan I1); the placeholders have one mesh only.
+  const underBatches: Batch[][] = under.map((kind) => (kind.textured
+    ? ([0, 1, 2] as Lod[]).map((lod) => makeBatch(kind, lod, true))
+    : [makeBatch(kind, 0, true)]));
+  const underLod2 = UNDERGROWTH_LODS_M.map((d) => d * d);
 
   function makeBatch(kind: TreeKind, lod: Lod, understory = false): Batch {
     const src = lod === 0 ? kind.near : lod === 1 ? kind.mid : lod === 2 ? kind.far! : impostorQuad;
@@ -346,7 +368,7 @@ export function createForest(
       // 2. Leaves flutter: a quick, small shake with a phase that changes across the crown, so neighbouring
       //    leaf cards do not move together.
       const ph: N = local.x.mul(23.1).add(local.y.mul(17.3)).add(local.z.mul(29.7)).mul(max(treeH, 2)).mul(0.12).add(seed.mul(61));
-      const flutterAmp: N = wind.strength.mul(gustHere).mul(part).mul(local.y).mul(kind.name === "fern" ? 0.06 : 0.15);
+      const flutterAmp: N = wind.strength.mul(gustHere).mul(part).mul(local.y).mul(kind.name === "fern" ? 0.06 : understory ? 0.05 : 0.15);
       const flutter: N = vec3(sin(wind.time.mul(5.3).add(ph)), sin(wind.time.mul(6.1).add(ph.mul(1.3))).mul(0.6), sin(wind.time.mul(4.7).add(ph.mul(0.7))))
         .mul(flutterAmp);
       material.positionNode = vec3(
@@ -601,7 +623,7 @@ export function createForest(
       frustum.setFromProjectionMatrix(projView, camera.coordinateSystem);
       const reach = underCanopyReach(cam);
       for (const row of batches) for (const b of row) if (b) b.count = 0;
-      for (const b of underBatches) b.count = 0;
+      for (const row of underBatches) for (const b of row) b.count = 0;
 
       const c0x = Math.max(0, Math.floor((cam.x - RANGE_M) / FOREST_CHUNK_M));
       const c1x = Math.min(chunksX - 1, Math.floor((cam.x + RANGE_M) / FOREST_CHUNK_M));
@@ -629,10 +651,11 @@ export function createForest(
                 const dx = t[i * STRIDE] - cam.x, dz = t[i * STRIDE + 1] - cam.z, dy = ys[i] - cam.y;
                 const h2 = dx * dx + dz * dz;
                 if (h2 + dy * dy > u2) continue;
-                // Hide a shrub or fern the camera stands in (as if pushed aside); logs stay.
-                const clear = t[i * STRIDE + 2] * 0.5 + 0.4;
-                if (k < 2 && h2 < clear * clear && cam.y - ys[i] < t[i * STRIDE + 2] + 0.5) continue;
-                push(underBatches[k], t, i);
+                // Hide a plant the camera stands in (as if pushed aside); logs stay.
+                const clear = Math.min(t[i * STRIDE + 2], 2) * 0.5 + 0.4;
+                if (under[k].name !== "log" && h2 < clear * clear && cam.y - ys[i] < t[i * STRIDE + 2] + 0.5) continue;
+                const d2 = h2 + dy * dy, row = underBatches[k];
+                push(row[Math.min(row.length - 1, d2 < underLod2[0] ? 0 : d2 < underLod2[1] ? 1 : 2)], t, i);
               }
             }
           }
@@ -696,8 +719,8 @@ export function createForest(
       }
 
       counts[0] = counts[1] = counts[2] = counts[3] = 0;
-      for (const b of underBatches) flush(b);
-      counts[4] = underBatches.reduce((a, b) => a + b.count, 0);
+      for (const row of underBatches) for (const b of row) flush(b);
+      counts[4] = underBatches.flat().reduce((a, b) => a + b.count, 0);
       batches.forEach((row) => row.forEach((b, lod) => {
         if (!b) return;
         if (lod < 3) sortNearFirst(b, cam);

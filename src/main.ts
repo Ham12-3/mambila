@@ -24,7 +24,7 @@ import { createMinimap } from "./minimap";
 import { createRenderScale } from "./renderScale";
 import { createTerrainMesh } from "./terrainMesh";
 import {
-  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
+  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, UNDERGROWTH, UNDERGROWTH_LODS_M, UNDERGROWTH_OWN_COLOUR, UNDERSTORY_M, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
 import { loadSpecies } from "./treeAssets";
 import { placeholderKinds, understoryKinds } from "./treeKinds";
@@ -41,6 +41,8 @@ async function main(): Promise<void> {
   });
   // Every download starts at once (phase 9): the tree species alongside the heights and ground textures.
   const species = params.trees ? loadAllSpecies().then((k) => { loading.done("trees"); return k; }) : null;
+  // Undergrowth plants (realism plan I1); the phase 4 placeholders stand in only if they fail to load.
+  const undergrowth = params.trees ? loadUndergrowth() : null;
   const info = await loadTerrainInfo();
   const [terrain, renderer, satellite] = await Promise.all([
     loadTerrainData(info).then((t) => { loading.done("height data"); return t; }),
@@ -73,7 +75,7 @@ async function main(): Promise<void> {
   // shadows on the ground (hill shadows and canopy shade stay).
   if (window.__RENDERER__ !== "webgpu") terrainMesh.mesh.receiveShadow = false;
   scene.add(terrainMesh.mesh);
-  const forest = species ? createForest(terrain, heights, satellite, await species, understoryKinds()) : null;
+  const forest = species ? createForest(terrain, heights, satellite, await species, await undergrowth!) : null;
   if (forest) scene.add(forest.group);
 
   const grass = createGrass(terrain, heights, ground, satellite);
@@ -222,6 +224,17 @@ async function main(): Promise<void> {
     if (++frames === 1) loading.lift(params.view === null);
     if (frames === 2) window.__SCENE_READY__ = true;
   });
+}
+
+/** The undergrowth plants from Blender (config.ts: UNDERGROWTH), in the table's order. */
+async function loadUndergrowth() {
+  try {
+    return await Promise.all(UNDERGROWTH.map((u) =>
+      loadSpecies(u.file, u.role, [UNDERGROWTH_LODS_M[0], UNDERGROWTH_LODS_M[1], UNDERSTORY_M], UNDERGROWTH_OWN_COLOUR)));
+  } catch (e) {
+    console.warn("[undergrowth] falling back to the placeholders:", e);
+    return understoryKinds();
+  }
 }
 
 /** The tree kinds: placeholders, with real species from Blender swapped in as they were made (phase 5). */

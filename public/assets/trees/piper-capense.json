@@ -1,0 +1,39 @@
+{
+  "species": "Piper capense",
+  "height_m": 1.4,
+  "crown_radius_m": 0.97,
+  "leaf_mean_linear_rgb": [
+    0.06981491297483444,
+    0.1711636483669281,
+    0.03490745648741722
+  ],
+  "leaf_shade_mean": 0.862,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 2.02,
+    "centre_y_m": 0.7,
+    "file": "piper-capense_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 2272
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1184
+    },
+    {
+      "name": "LOD2",
+      "triangles": 720
+    }
+  ],
+  "model": "piper-capense.glb",
+  "texture_format": "webp"
+}

@@ -11,7 +11,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "capture": "node scripts/capture_views.mjs",
-    "trees": "for s in pouteria polyscias carapa entandrophragma dombeya celtis croton; do /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/scripts/make_$s.py || exit 1; done && node scripts/build_trees.mjs",
+    "trees": "for s in pouteria polyscias carapa entandrophragma dombeya celtis croton psychotria piper marattia aframomum cyathea log; do /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/scripts/make_$s.py || exit 1; done && for v in fragrans arborea; do /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup -P blender/scripts/make_dracaena.py -- $v || exit 1; done && node scripts/build_trees.mjs",
     "trees:optimise": "node scripts/build_trees.mjs"
   },
   "dependencies": {

@@ -1,0 +1,39 @@
+{
+  "species": "Dracaena fragrans",
+  "height_m": 3.15,
+  "crown_radius_m": 1.02,
+  "leaf_mean_linear_rgb": [
+    0.044494304805994034,
+    0.10596004128456116,
+    0.02778789773583412
+  ],
+  "leaf_shade_mean": 0.858,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 3.27,
+    "centre_y_m": 1.57,
+    "file": "dracaena-fragrans_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 1296
+    },
+    {
+      "name": "LOD1",
+      "triangles": 612
+    },
+    {
+      "name": "LOD2",
+      "triangles": 384
+    }
+  ],
+  "model": "dracaena-fragrans.glb",
+  "texture_format": "webp"
+}

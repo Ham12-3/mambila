@@ -1,0 +1,39 @@
+{
+  "species": "Marattia fraxinea",
+  "height_m": 0.86,
+  "crown_radius_m": 1.67,
+  "leaf_mean_linear_rgb": [
+    0.06728322803974152,
+    0.16392135620117188,
+    0.03899727016687393
+  ],
+  "leaf_shade_mean": 0.875,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 3.48,
+    "centre_y_m": 0.43,
+    "file": "marattia-fraxinea_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 1806
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1152
+    },
+    {
+      "name": "LOD2",
+      "triangles": 360
+    }
+  ],
+  "model": "marattia-fraxinea.glb",
+  "texture_format": "webp"
+}

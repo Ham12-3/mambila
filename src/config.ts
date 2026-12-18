@@ -201,8 +201,32 @@ export const TREE_LOD_MID_M = 500;
 /** Placement is worked out lazily in square chunks of this size and kept. */
 export const FOREST_CHUNK_M = 128;
 /** Understory (shrubs, ferns, fallen logs) inside the forest, only this close to the camera. */
-export const UNDERSTORY_M = 70;
+export const UNDERSTORY_M = 55;
 export const UNDERSTORY_SPACING_M = 3;
+/** Undergrowth detail by 3D distance (realism plan I1): full plants nearer than the first, simpler out to the second. */
+export const UNDERGROWTH_LODS_M: [number, number] = [12, 30];
+/**
+ * Forest undergrowth (realism plan I1; approved in reference/realism-brief.md, 2026-12-18), made in Blender by
+ * blender/scripts/make_<plant>.py. For each 3 m spot inside the forest one plant may be chosen: `share` is its chance,
+ * times 3 where its habitat holds (wet: stream banks; edge: the outer part of the forest or a gap in the canopy) and
+ * times 0.3 elsewhere for plants that keep to that habitat. Heights in metres. Shares and heights are GUESSES
+ * (Dracaena and Psychotria are among the commonest seedlings in the ForestGEO plot; Cyathea is rare).
+ */
+export interface Undergrowth {
+  file: string; role: string; share: number; height: [number, number]; habitat: "any" | "wet" | "edge";
+}
+export const UNDERGROWTH: Undergrowth[] = [
+  { file: "psychotria-peduncularis", role: "psychotria", share: 0.17, height: [1.0, 2.2], habitat: "any" },
+  { file: "dracaena-fragrans", role: "dracaena", share: 0.1, height: [1.6, 3.4], habitat: "any" },
+  { file: "marattia-fraxinea", role: "marattia", share: 0.12, height: [0.9, 1.5], habitat: "wet" },
+  { file: "piper-capense", role: "piper", share: 0.05, height: [0.9, 1.8], habitat: "edge" },
+  { file: "aframomum-angustifolium", role: "aframomum", share: 0.05, height: [1.6, 2.8], habitat: "edge" },
+  { file: "cyathea-dregei", role: "cyathea", share: 0.008, height: [3.5, 5.5], habitat: "wet" },
+  { file: "dracaena-arborea", role: "dracaena-arborea", share: 0.012, height: [4, 7], habitat: "edge" },
+  { file: "fallen-log", role: "log", share: 0.03, height: [0.7, 1.2], habitat: "any" },
+];
+/** Undergrowth leaves keep this much of their own colour (the satellite sees the canopy above them, not them). */
+export const UNDERGROWTH_OWN_COLOUR = 0.85;
 /** Pouteria altissima (the emergent): full model, LOD1, LOD2 out to these distances, then the impostor. */
 export const POUTERIA_LODS_M: [number, number, number] = [60, 180, 500];
 /** How much Pouteria leaves keep their own brighter green (0 = satellite colour exactly, 1 = their own). */

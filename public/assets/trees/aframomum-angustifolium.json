@@ -1,0 +1,39 @@
+{
+  "species": "Aframomum angustifolium",
+  "height_m": 2.32,
+  "crown_radius_m": 1.62,
+  "leaf_mean_linear_rgb": [
+    0.06454785913228989,
+    0.14579099416732788,
+    0.03227392956614494
+  ],
+  "leaf_shade_mean": 0.906,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 3.38,
+    "centre_y_m": 1.16,
+    "file": "aframomum-angustifolium_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 2160
+    },
+    {
+      "name": "LOD1",
+      "triangles": 900
+    },
+    {
+      "name": "LOD2",
+      "triangles": 456
+    }
+  ],
+  "model": "aframomum-angustifolium.glb",
+  "texture_format": "webp"
+}

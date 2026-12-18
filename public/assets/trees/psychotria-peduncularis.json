@@ -1,0 +1,39 @@
+{
+  "species": "Psychotria peduncularis",
+  "height_m": 1.64,
+  "crown_radius_m": 1.01,
+  "leaf_mean_linear_rgb": [
+    0.0762145072221756,
+    0.17302775382995605,
+    0.035448409616947174
+  ],
+  "leaf_shade_mean": 0.874,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 2.1,
+    "centre_y_m": 0.82,
+    "file": "psychotria-peduncularis_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 1968
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1120
+    },
+    {
+      "name": "LOD2",
+      "triangles": 480
+    }
+  ],
+  "model": "psychotria-peduncularis.glb",
+  "texture_format": "webp"
+}
