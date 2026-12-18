@@ -82,7 +82,7 @@ for (const v of views) {
   }
   const renderer = `${state.kind ?? "unknown"} (${state.detail ?? "no detail"})`;
   const camInfo = state.info
-    ? `, camera ${state.info.heightAboveDrawnGround} m above drawn ground${state.info.walking ? " (walking)" : ""}, canopy offset here ${state.info.canopyOffsetHere} m`
+    ? `, camera ${state.info.heightAboveDrawnGround} m above drawn ground${state.info.walking ? " (walking)" : ""}, canopy offset here ${state.info.canopyOffsetHere} m${state.info.cloudShiftM ? `, clouds shifted ${state.info.cloudShiftM} m` : ""}`
     : "";
   renderers.push(`- ${v.name}: ${renderer}${camInfo}`);
   process.stdout.write(`[${renderer}${camInfo}] `);

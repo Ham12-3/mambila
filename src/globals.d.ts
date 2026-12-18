@@ -20,7 +20,7 @@ declare global {
     __SCENE__?: unknown;
     /** Dev server only: height of the lowered (near-band) ground at x, z, for placing a test camera. */
     __GROUND__?: (x: number, z: number) => number;
-    __VIEW_INFO__?: { walking: boolean; heightAboveDrawnGround: number; canopyOffsetHere: number };
+    __VIEW_INFO__?: { walking: boolean; heightAboveDrawnGround: number; canopyOffsetHere: number; cloudShiftM?: number };
   }
 }
 

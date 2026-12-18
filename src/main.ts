@@ -101,6 +101,21 @@ async function main(): Promise<void> {
       heightAboveDrawnGround: +(camera.position.y - drawn).toFixed(2),
       canopyOffsetHere: +(terrain.rawAt(v.x_m, v.z_m) - terrain.groundAt(v.x_m, v.z_m)).toFixed(2),
     };
+    // Fixed views: slide the clouds so the ground in view is in sun, so a capture's subject is never left in a
+    // cloud shadow by chance (the cloud field itself is unchanged; the free camera drifts as before).
+    const seen: THREE.Vector3[] = [];
+    const ray = new THREE.Raycaster();
+    for (let i = 0; i < 9; i++) {
+      for (let j = 0; j < 6; j++) {
+        ray.setFromCamera(new THREE.Vector2(-0.9 + i * 0.225, -0.95 + j * 0.25), camera);
+        const o = ray.ray.origin, d = ray.ray.direction;
+        for (let t = 5; t < 4000; t *= 1.04) {
+          const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t;
+          if (y <= terrain.rawAt(x, z)) { seen.push(new THREE.Vector3(x, y, z)); break; }
+        }
+      }
+    }
+    window.__VIEW_INFO__.cloudShiftM = sky.clearCloudShadows(seen);
     console.info("[view]", v.name, window.__VIEW_INFO__);
   } else {
     const persp = cameraForView(findView(FREE_START_VIEW), terrain, aspect) as THREE.PerspectiveCamera;

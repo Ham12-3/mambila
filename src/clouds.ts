@@ -16,7 +16,7 @@ import {
 import {
   CLOUD_DRIFT_M_S, CLOUD_PERIOD_M, CLOUD_SHADOW, CLOUD_SOFT, CLOUD_Y_M,
 } from "./config";
-import { wind } from "./wind";
+import { wind, WIND_TOWARD } from "./wind";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -39,12 +39,18 @@ export interface Clouds {
   sampleCoarse(xz: N): { alpha: N; thick: N };
   /** Sunlight let through at a world position, 0..1 (read without a sampler: the ground shader is at its limit). */
   shadow(world: N, sunDir: THREE.Vector3): N;
+  /**
+   * Slide the cloud field downwind (fixed views only) until the given ground points are in sun, so a capture's
+   * subject is not left under a cloud shadow by chance. Returns the shift chosen, in metres.
+   */
+  clearShadowsOn(points: THREE.Vector3[], sunDir: THREE.Vector3): number;
 }
 
 export function createClouds(cover: number): Clouds {
   const tex = makeDensityTexture();
   const uCover = uniform(cover);
-  const drift = vec2(wind.direction).mul(wind.time.mul(CLOUD_DRIFT_M_S));
+  const uShift = uniform(0);
+  const drift = vec2(wind.direction).mul(wind.time.mul(CLOUD_DRIFT_M_S).add(uShift));
 
   /** Ray to a layer CLOUD_Y_M up, on a sphere of the Earth's radius: level rays meet it about 140 km out. */
   const distance = (fromY: N, dir: N): N => {
@@ -97,6 +103,35 @@ export function createClouds(cover: number): Clouds {
       const { alpha, thick } = toAlpha(loadWrapped(xz));
       // A thick core stops most of the direct sun; thin edges let some through.
       return float(1).sub(alpha.mul(mix(0.55, 1, pow(thick, 0.5))).mul(CLOUD_SHADOW));
+    },
+    clearShadowsOn(points, sunDir) {
+      if (sunDir.y <= 0.02 || points.length === 0) return 0;
+      const bytes = tex.image.data as Uint8Array;
+      const edge = 1 - cover;
+      // Cloud alpha at map xz, as the shader works it out (bilinear, wrapped, without the fine puffs).
+      const alphaAt = (x: number, z: number): number => {
+        const px = (x / CLOUD_PERIOD_M) * SIZE - 0.5, pz = (z / CLOUD_PERIOD_M) * SIZE - 0.5;
+        const x0 = Math.floor(px), z0 = Math.floor(pz), fx = px - x0, fz = pz - z0;
+        const at = (i: number, j: number) => bytes[((((j % SIZE) + SIZE) % SIZE) * SIZE + (((i % SIZE) + SIZE) % SIZE)) * 4] / 255;
+        const v = (at(x0, z0) * (1 - fx) + at(x0 + 1, z0) * fx) * (1 - fz) + (at(x0, z0 + 1) * (1 - fx) + at(x0 + 1, z0 + 1) * fx) * fz;
+        return THREE.MathUtils.smoothstep(v, edge, edge + CLOUD_SOFT);
+      };
+      const k = 1 / sunDir.y;
+      const shaded = (shift: number) => points.reduce((sum, p) => {
+        const x = p.x + sunDir.x * k * (CLOUD_Y_M - p.y) + WIND_TOWARD[0] * shift;
+        const z = p.z + sunDir.z * k * (CLOUD_Y_M - p.y) + WIND_TOWARD[1] * shift;
+        return sum + alphaAt(x, z);
+      }, 0) / points.length;
+      // The first shift (every 100 m along the wind, one period at most) that leaves the points nearly all in sun;
+      // otherwise the least shaded one.
+      let best = 0, bestShade = Infinity;
+      for (let s = 0; s < CLOUD_PERIOD_M; s += 100) {
+        const sh = shaded(s);
+        if (sh < bestShade - 1e-6) { best = s; bestShade = sh; }
+        if (sh < 0.02) break;
+      }
+      uShift.value = best;
+      return best;
     },
   };
 }

@@ -67,6 +67,8 @@ export interface Sky {
   attach(camera: THREE.Camera, renderer: THREE.WebGPURenderer): void;
   /** Each frame, before the forest picks its shadow casters. */
   update(camera: THREE.Camera): void;
+  /** Fixed views: slide the clouds so these ground points are in sun (clouds.ts); the shift in metres, or 0. */
+  clearCloudShadows(points: THREE.Vector3[]): number;
   /** Call after the camera's projection changes. */
   resize(): void;
   /** Each cascade's shadow-camera frustum this frame (cascade 0 nearest); empty before attach. */
@@ -121,6 +123,7 @@ export function setupSky(
   return {
     sun,
     skyColour: air.skyColour,
+    clearCloudShadows: (points) => (clouds ? clouds.clearShadowsOn(points, sun.direction) : 0),
     attach(camera, renderer) {
       node._init({ camera, renderer });
       node.lights.forEach((lw: THREE.DirectionalLight, i: number) => lw.shadow.camera.layers.set(1 + i));

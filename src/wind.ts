@@ -5,6 +5,8 @@ import { WIND_FROM_DEG, WIND_STRENGTH } from "./config";
 // Wind blows FROM WIND_FROM_DEG (compass, clockwise from north). World: x = east, z = south.
 const toward = ((WIND_FROM_DEG + 180) * Math.PI) / 180;
 const dirX = Math.sin(toward), dirZ = -Math.cos(toward);
+/** The direction the wind blows toward (x, z), on the CPU. */
+export const WIND_TOWARD: [number, number] = [dirX, dirZ];
 
 /** The same gust as wind.gust(), on the CPU (for sound). Change both together. */
 export function gustAt(x: number, z: number, t: number): number {
