@@ -11,11 +11,11 @@
 //   by land cover and tinted to the satellite colour (groundMaterials.ts).
 import * as THREE from "three/webgpu";
 import {
-  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, clamp, float, luminance, max, mix, normalize,
-  smoothstep, texture, varying, vec2, vec3, vec4,
+  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, clamp, dFdx, dFdy, float, luminance, max, mix,
+  Fn, If, mx_noise_float, normalize, smoothstep, texture, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import {
-  BURN_REGROWTH_LIFT, BURN_REGROWTH_MIX, GRASS_GREEN_CHROMA, GRASS_SIDE_FROM, GRASS_SIDE_MAX, GRASS_SIDE_TO, LOD_SPLIT_FACTOR, NODE_GRID,
+  BURN_REGROWTH_LIFT, BURN_REGROWTH_MIX, GRASS_GREEN_CHROMA, MID_DETAIL_STRENGTH, GRASS_SIDE_FROM, GRASS_SIDE_MAX, GRASS_SIDE_TO, LOD_SPLIT_FACTOR, NODE_GRID,
 } from "./config";
 import { grassChroma, type GroundMaterials } from "./groundMaterials";
 import type { HeightField } from "./heightField";
@@ -99,7 +99,31 @@ export function createTerrainMesh(
   // Burn scars from the side: partly regrown, lighter and greener than the dark scar seen from above.
   const regrown: N = vec3(...GRASS_GREEN_CHROMA).mul(lum).mul(BURN_REGROWTH_LIFT);
   const grassy: N = mix(dry, regrown, vBurnt.mul(sideView).mul(BURN_REGROWTH_MIX));
-  material.colorNode = grassy.mul(mix(float(1), mottle, forestHere.mul(far).mul(MOTTLE_STRENGTH)));
+  // Mid-distance ground detail (realism plan D1): past the close-up textures the satellite's 10 m pixels leave
+  // open slopes smooth. Procedural patches (tens to a hundred metres) and tussock speckle (a metre or two) vary the
+  // brightness of grass ground around 1, each band fading out before it is finer than a pixel, so the average
+  // colour stays the satellite's. Off in the map view.
+  const dX: N = dFdx(xzPx), dY: N = dFdy(xzPx);
+  const footprint: N = max(dX.length(), dY.length());
+  const distPx: N = vWorld.sub(cameraPosition).length();
+  const midWeight: N = grassHere.mul(smoothstep(30, 70, distPx)).mul(float(1).sub(smoothstep(6000, 9000, distPx)))
+    .mul(float(1).sub(ortho)).mul(MID_DETAIL_STRENGTH);
+  // In branches: no work off the grass, and a band finer than a pixel is not worked out at all.
+  const midDetail: N = Fn(() => {
+    const acc: N = float(0).toVar();
+    If(midWeight.greaterThan(0.002), () => {
+      ([[140, 0.45, 1.3], [45, 0.5, 3.1], [14, 0.4, 7.7], [4.5, 0.35, 11.3], [1.6, 0.3, 19.9]] as const).forEach(([period, amp, off]) => {
+        let keep: N = float(1).sub(smoothstep(0.2, 0.5, footprint.div(period)));
+        // The finest speckle only past the grass layers (grass.ts), which already give it nearer.
+        if (period < 2) keep = keep.mul(smoothstep(150, 200, distPx));
+        If(keep.greaterThan(0.001), () => {
+          acc.addAssign(mx_noise_float(xzPx.div(period).add(vec2(off, off * 0.37))).mul(amp * 1).mul(keep));
+        });
+      });
+    });
+    return float(1).add(acc.mul(midWeight));
+  })();
+  material.colorNode = grassy.mul(midDetail).mul(mix(float(1), mottle, forestHere.mul(far).mul(MOTTLE_STRENGTH)));
 
   // --- geometry: one tile with a skirt ring ---
   const geometry = new THREE.InstancedBufferGeometry();

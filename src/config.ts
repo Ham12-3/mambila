@@ -128,6 +128,12 @@ export const AO_DEPTH_M = 16;
  */
 export const DETAIL_NEAR_M = 50;
 export const DETAIL_FAR_M = 250;
+/**
+ * Mid-distance ground detail on grass, 50 m to about 8 km (realism plan D1; terrainMesh.ts): procedural brightness
+ * patches and speckle. Open slopes in the photos vary by about 0.12-0.20 (std / mean of brightness: Ngel Nyaki
+ * 2012, gembu-landscape); ours were about 0.09. Strength is a GUESS tuned to those.
+ */
+export const MID_DETAIL_STRENGTH = 1;
 /** Detail also fades where the view skims along the ground: cos(angle to the surface normal), 0 = edge-on. */
 export const GRAZING_FADE_FROM = 0.02;
 export const GRAZING_FADE_TO = 0.08;
