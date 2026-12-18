@@ -11,7 +11,7 @@
 //   ground is the carved one) and wet rocks on the banks out to STREAM_ROCKS_M, in tiles culled per tile.
 import * as THREE from "three/webgpu";
 import {
-  attribute, cameraPosition, dFdx, dFdy, dot, float, max, mix, normalize, positionWorld, pow, reflect,
+  attribute, cameraPosition, dFdx, dFdy, dot, float, max, mix, normalize, normalWorld, positionWorld, pow, reflect,
   sin, smoothstep, uniform, varying, vec2, vec3,
 } from "three/tsl";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
@@ -164,6 +164,14 @@ export function createStreamMeshes(net: StreamNet, data: TerrainData, heights: H
   const rock = new THREE.MeshStandardNodeMaterial({ color: 0xffffff, roughness: 0.55 });
   rock.name = "stream-rocks";
   rock.aoNode = varying(mix(1, heights.canopyAO(positionWorld), 0.55), "vRockAO");
+  // Moss on the upper faces (realism plan J2): green on top, more under the canopy (damp, shaded) than in the open.
+  // The instance colour (wet dark / dry pale grey) multiplies this, so the tint is relative. GUESS (no photos of
+  // these banks; the Leme photo shows brown stones in the open, mossy ones are typical in montane forest).
+  {
+    const top: N = smoothstep(0.25, 0.75, normalWorld.y);
+    const shaded: N = float(1).sub(heights.canopyAO(positionWorld));
+    rock.colorNode = mix(vec3(1, 1, 1), vec3(0.7, 1.15, 0.45), top.mul(mix(0.2, 0.7, shaded)));
+  }
 
   // Split runs into tiles (each piece keeps one point of overlap, so there are no gaps).
   const tiles = new Map<string, { cx: number; cz: number; pieces: Run[]; rocks: number[] }>();
@@ -188,17 +196,25 @@ export function createStreamMeshes(net: StreamNet, data: TerrainData, heights: H
         if (t) key = t;
       }
     }
-    // Rocks along the banks and a few in the water (sizes and numbers GUESSED).
+    // Rocks (realism plan J2): along the banks, and in the bed, partly under the water; more and bigger where the
+    // stream is steep (riffles and cascades run over stones), fewer on the flat (sand and mud settle). Slope over
+    // about 40 m, as for the white water. Sizes and numbers are GUESSES.
     for (let k = 1; k < m - 1; k++) {
-      if (rnd() > 0.55) continue;
+      const a8 = Math.max(0, k - 8), b8 = Math.min(m - 1, k + 8);
+      const steep = Math.max(0, (run.y[a8] - run.y[b8]) / Math.max(STEP_M * (b8 - a8), 1));
+      const rocky = Math.min(1, steep / 0.25); // 0 flat .. 1 a steep, rocky stretch
+      if (rnd() > 0.35 + 0.55 * rocky) continue;
       const tx = run.x[k + 1] - run.x[k - 1], tz = run.z[k + 1] - run.z[k - 1], tl = Math.hypot(tx, tz) || 1;
+      const inBed = rnd() < 0.25 + 0.35 * rocky;
       const side = rnd() < 0.5 ? -1 : 1;
-      const off = side * (run.half[k] * (0.2 + 0.9 * rnd()) + rnd() * 1.6);
+      const off = inBed ? (rnd() - 0.5) * run.half[k] * 1.6 : side * (run.half[k] * (0.7 + 0.5 * rnd()) + rnd() * 1.8);
       const x = run.x[k] - (tz / tl) * off, z = run.z[k] + (tx / tl) * off;
-      const size = 0.12 + 0.5 * Math.pow(rnd(), 2.2);
+      const size = (0.2 + 0.6 * Math.pow(rnd(), 2)) * (1 + 1.2 * rocky);
       const g = data.groundAt(x, z);
-      const wet = g < run.y[k] + 0.35 ? 1 : 0;
-      tileOf(run.x[k], run.z[k]).rocks.push(x, g - size * 0.15, z, size, rnd() * Math.PI * 2, wet, rnd());
+      // Bed stones sit in the water with their tops out; bank stones half sunk in the ground.
+      const y = inBed ? Math.min(g, run.y[k] - size * 0.08) : g - size * 0.12;
+      const wet = inBed || g < run.y[k] + 0.35 ? 1 : 0;
+      tileOf(run.x[k], run.z[k]).rocks.push(x, y, z, size, rnd() * Math.PI * 2, wet, rnd());
     }
   }
 
