@@ -151,9 +151,15 @@ export const GRASS_NEAR_M = 14;
 export const GRASS_NEAR_SPACING_M = 0.45;
 export const GRASS_MID_M = 60;
 export const GRASS_MID_SPACING_M = 0.9;
-/** Tussock height range (metres) on unburnt grass. Burnt grass regrows at a quarter of this. */
-export const GRASS_HEIGHT_MIN_M = 0.3;
-export const GRASS_HEIGHT_MAX_M = 0.7;
+/** Far grass (realism plan E3): a few wide blades per tussock out to here. */
+export const GRASS_FAR_M = 220;
+export const GRASS_FAR_SPACING_M = 2.4;
+/**
+ * Tussock height range (metres) on unburnt grass. Burnt grass regrows at a quarter of this. Raised in the
+ * realism plan (E1): the December 2025 close-ups (grass-in-mambilla-plateau-15, -16) show grass to about 1 m.
+ */
+export const GRASS_HEIGHT_MIN_M = 0.35;
+export const GRASS_HEIGHT_MAX_M = 0.9;
 
 /** Wind for grass now and trees in phase 7. 0 = still, 1 = strong breeze. */
 export const WIND_STRENGTH = 0.35;

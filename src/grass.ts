@@ -1,7 +1,7 @@
 // Dry-season grass (phase 3b): tussocks of GPU blades near the camera.
 //
-// Two layers, each one draw call: full tussocks out to GRASS_NEAR_M, simpler tussocks (fewer, wider
-// blades) out to GRASS_MID_M. Beyond that the phase 3 ground textures carry the look.
+// Three layers, each one draw call: full tussocks out to GRASS_NEAR_M, simpler tussocks (fewer, wider
+// blades) out to GRASS_MID_M, a few wide blades out to GRASS_FAR_M. Beyond that the ground textures.
 //
 // Every tussock is one instance on a grid that follows the camera. The vertex shader works out, from a
 // hash of the grid cell, where the tussock stands, whether it is there at all (land cover, clumping
@@ -17,7 +17,7 @@ import {
   sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import {
-  GRASS_GREEN_CHROMA, GRASS_SEED_CHROMA, GRASS_SIDE_MAX, GRASS_HEIGHT_MAX_M, GRASS_HEIGHT_MIN_M, GRASS_MID_M, GRASS_MID_SPACING_M, GRASS_NEAR_M, GRASS_NEAR_SPACING_M,
+  GRASS_FAR_M, GRASS_FAR_SPACING_M, GRASS_GREEN_CHROMA, GRASS_SEED_CHROMA, GRASS_SIDE_MAX, GRASS_HEIGHT_MAX_M, GRASS_HEIGHT_MIN_M, GRASS_MID_M, GRASS_MID_SPACING_M, GRASS_NEAR_M, GRASS_NEAR_SPACING_M,
 } from "./config";
 import { grassChroma, type GroundMaterials } from "./groundMaterials";
 import type { HeightField } from "./heightField";
@@ -46,15 +46,23 @@ export function createGrass(
   const layers = [
     makeLayer({
       name: "grass-near", spacing: GRASS_NEAR_SPACING_M, outer: GRASS_NEAR_M, inner: 0,
-      geometry: buildTussock({ blades: 32, segments: 3, width: 0.03, seed: 1 }),
+      geometry: buildTussock({ blades: 26, segments: 3, width: 0.032, seed: 1 }),
     }),
     makeLayer({
       name: "grass-mid", spacing: GRASS_MID_SPACING_M, outer: GRASS_MID_M, inner: GRASS_NEAR_M,
       geometry: buildTussock({ blades: 12, segments: 2, width: 0.065, seed: 2 }),
     }),
+    // Far field (realism plan E3): a few wide blades per tussock, wider apart and spread wider, so the grass
+    // keeps its texture and its sway into the middle distance instead of ending at GRASS_MID_M.
+    makeLayer({
+      name: "grass-far", spacing: GRASS_FAR_SPACING_M, outer: GRASS_FAR_M, inner: GRASS_MID_M, spreadScale: 2,
+      geometry: buildTussock({ blades: 5, segments: 1, width: 0.22, seed: 3 }),
+    }),
   ];
 
-  function makeLayer(o: { name: string; spacing: number; outer: number; inner: number; geometry: THREE.BufferGeometry }) {
+  function makeLayer(o: {
+    name: string; spacing: number; outer: number; inner: number; geometry: THREE.BufferGeometry; spreadScale?: number;
+  }) {
     const n = Math.ceil((2 * o.outer) / o.spacing) + 1;
     const originCell = uniform(new THREE.Vector2());
     const fadeBand = Math.max(3, o.outer * 0.15);
@@ -63,7 +71,8 @@ export function createGrass(
     const cell: N = originCell.add(vec2(instanceIndex.mod(n).toFloat(), instanceIndex.div(n).toFloat()));
     const seed: N = cell.x.toUint().add(cell.y.toUint().mul(32768)).mul(8);
     const h = (k: number): N => hash(seed.add(k));
-    const p: N = cell.add(vec2(h(0), h(1)).mul(0.9).add(0.05)).mul(o.spacing);
+    // Each tussock may stray most of a cell beyond its own (realism plan E1), so no rows show.
+    const p: N = cell.add(0.5).add(vec2(h(0), h(1)).sub(0.5).mul(1.7)).mul(o.spacing);
     const baseY: N = heights.surface(p);
     const dist: N = vec3(p.x, baseY, p.y).sub(cameraPosition).length();
     const uvMap: N = p.div(extent);
@@ -72,13 +81,14 @@ export function createGrass(
     const grassDensity: N = densityWet.r.mul(float(1).sub(smoothstep(0.4, 0.5, densityWet.g)));
     const clump: N = texture(noise, p.div(13)).level(float(0)).r.mul(0.65)
       .add(texture(noise, p.div(4.3)).level(float(0)).r.mul(0.35));
-    const patchy: N = smoothstep(0.35, 0.6, clump);
+    // Clumped (realism plan E1): tussocks gather in patches, bigger there, with gaps of bare ground between.
+    const patchy: N = smoothstep(0.3, 0.62, clump);
     const inside: N = p.x.greaterThan(0).and(p.y.greaterThan(0)).and(p.x.lessThan(extent.x)).and(p.y.lessThan(extent.y));
-    const present: N = inside.and(h(2).lessThan(grassDensity.mul(mix(0.45, 1, patchy))));
+    const present: N = inside.and(h(2).lessThan(grassDensity.mul(mix(0.2, 1, patchy))));
     const burnt: N = ground.burnt(p);
     let fade: N = float(1).sub(smoothstep(o.outer - fadeBand, o.outer, dist));
     if (o.inner > 0) fade = fade.mul(smoothstep(o.inner - 3, o.inner, dist));
-    const height: N = mix(GRASS_HEIGHT_MIN_M, GRASS_HEIGHT_MAX_M, h(3)).mul(mix(0.75, 1.2, patchy))
+    const height: N = mix(GRASS_HEIGHT_MIN_M, GRASS_HEIGHT_MAX_M, h(3)).mul(mix(0.6, 1.3, patchy))
       .mul(mix(1, 0.25, burnt)).mul(fade).mul(select(present, 1, 0));
 
     // --- per vertex ---
@@ -86,7 +96,7 @@ export function createGrass(
     const t: N = attribute("bladeT", "float");
     const yaw: N = h(4).mul(Math.PI * 2);
     const cy: N = cos(yaw), sy: N = sin(yaw);
-    const spread: N = height.mul(0.9).add(0.4).mul(mix(0.8, 1.2, h(5)));
+    const spread: N = height.mul(0.9).add(0.4).mul(mix(0.8, 1.2, h(5))).mul(mix(0.85, 1.3, patchy)).mul(o.spreadScale ?? 1);
     const lx: N = local.x.mul(spread), lz: N = local.z.mul(spread);
     const phase: N = p.dot(wind.direction).mul(0.35).add(h(6).mul(6.28));
     const gust: N = sin(wind.time.mul(1.7).add(phase)).mul(0.35).add(sin(wind.time.mul(4.1).add(phase.mul(1.7))).mul(0.12)).add(0.25);
@@ -150,7 +160,12 @@ export function createGrass(
 
   return {
     meshes: layers.map((l) => l.mesh),
-    update(camera) { for (const l of layers) l.update(camera); },
+    update(camera) {
+      for (const l of layers) l.update(camera);
+      // Under the canopy no grass beyond GRASS_MID_M can be seen: skip the far layer (its triangles count).
+      const far = layers[layers.length - 1].mesh;
+      far.visible = data.rawAt(camera.position.x, camera.position.z) - camera.position.y < 2;
+    },
   };
 }
 
