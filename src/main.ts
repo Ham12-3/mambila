@@ -3,7 +3,7 @@
 // Phases and rules: CLAUDE.md and prompts/.
 import * as THREE from "three/webgpu";
 import Stats from "stats-gl";
-import { pass } from "three/tsl";
+import { clamp, dot, float, mix, pass, renderOutput, vec3, vec4 } from "three/tsl";
 import { bloom } from "three/addons/tsl/display/BloomNode.js";
 import { FlyWalkControls } from "./controls";
 import { createForest } from "./forest";
@@ -24,7 +24,7 @@ import { createMinimap } from "./minimap";
 import { createRenderScale } from "./renderScale";
 import { createTerrainMesh } from "./terrainMesh";
 import {
-  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
+  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
 import { loadSpecies } from "./treeAssets";
 import { placeholderKinds, understoryKinds } from "./treeKinds";
@@ -124,7 +124,21 @@ async function main(): Promise<void> {
     pipeline = new THREE.RenderPipeline(renderer);
     const scenePass = pass(scene, camera);
     const colour = scenePass.getTextureNode("output");
-    pipeline.outputNode = colour.add(bloom(colour, BLOOM_STRENGTH, 0.4, BLOOM_THRESHOLD));
+    // No bloom in the map view (no haze): the satellite image has none, and the bright sky round the map
+    // would glow onto its edges.
+    const lit = haze ? colour.add(bloom(colour, BLOOM_STRENGTH, 0.4, BLOOM_THRESHOLD)) : colour;
+    if (haze) {
+      // Grade after tone mapping (config.ts): deeper blacks, a little contrast and colour, as in the photos.
+      pipeline.outputColorTransform = false;
+      const shown = renderOutput(lit);
+      const c0 = shown.rgb.sub(GRADE_BLACK).div(1 - GRADE_BLACK);
+      const luma = dot(c0, vec3(0.2126, 0.7152, 0.0722));
+      const c1 = mix(vec3(luma), c0, GRADE_SATURATION);
+      const c2 = c1.sub(GRADE_PIVOT).mul(GRADE_CONTRAST).add(GRADE_PIVOT);
+      pipeline.outputNode = vec4(clamp(c2, float(0), float(1)), shown.a);
+    } else {
+      pipeline.outputNode = lit;
+    }
   }
 
   // Compile the shaders behind the loading screen, so the first frames do not stall.

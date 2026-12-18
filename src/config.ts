@@ -74,6 +74,13 @@ export const SKY_GAP_TINT: [number, number, number] = [0.8, 1.02, 1.3];
  * mountains are 188,197,197 against a 197,203,203 sky, not warm grey. Matched to that photo; GUESS beyond it.
  */
 export const HAZE_TINT: [number, number, number] = [0.9, 1.0, 1.1];
+/**
+ * Extra light the air (not the dust) scatters into a view ray (realism plan B1): air is lit by the whole blue sky
+ * as well as the sun, which single scattering leaves out. In every photo far ridges turn blue-green then blue and
+ * stay darker than the sky at the horizon (mambilla-13: 59,81,98 mid ridges, 155,163,179 far; gembu: 147,180,176).
+ * Matched to those photos; GUESS beyond them. The sky light on the ground leaves it out (satellite match).
+ */
+export const AIR_HAZE_GAIN = 3;
 /** Tone mapping (AgX) exposure; set so the map from above matches the satellite (checked Dec 2026, 4 spots). */
 export const EXPOSURE = 0.72;
 /**
@@ -84,6 +91,16 @@ export const ADAPT_MAX = 2.6;
 /** Slight bloom on the sun and the bright sky round it. Strength 0 turns it off. */
 export const BLOOM_STRENGTH = 0.12;
 export const BLOOM_THRESHOLD = 1.5;
+/**
+ * Colour grading after tone mapping (realism plan B3), on display values (0-1). Measured on the lower half of
+ * the frame (Dec 2026): our darkest 5% sat at 30-65 of 255 against 12-52 in the photos (mambilla-13, gembu,
+ * settlements-14, Ngel Nyaki 2012), and our colour was weaker (mean chroma 16-35 against 20-33). Off in the map
+ * view (no haze), which must match the satellite image. GUESSES tuned on those four photos.
+ */
+export const GRADE_BLACK = 0.04;
+export const GRADE_CONTRAST = 1.06;
+export const GRADE_PIVOT = 0.45;
+export const GRADE_SATURATION = 1.1;
 /**
  * Shadows: cascaded shadow maps from real trees out to SHADOW_FAR_M; beyond that, and for hills at any
  * distance, a sun-horizon map from the height data (sunHorizon.ts). Measured Dec 2026 at 1440p in

@@ -8,12 +8,12 @@
 // Single scattering, with one constant for the rest (HAZE_BRIGHTNESS); no Earth curvature.
 import * as THREE from "three/webgpu";
 import {
-  abs, cameraPosition, clamp, dot, exp, float, fog, max, mix, normalize, normalWorldGeometry, positionWorld, pow,
+  abs, cameraPosition, clamp, dot, exp, float, max, mix, normalize, normalWorldGeometry, output, positionWorld, pow,
   select, smoothstep, uniform, varying, vec3, vec4,
 } from "three/tsl";
 import { cloudRadiance, type Clouds } from "./clouds";
 import {
-  CLOUD_FADE_M, CLOUD_GAIN, DUST_ANISOTROPY, DUST_DENSITY, DUST_SCALE_HEIGHT_M, HAZE_BRIGHTNESS, HAZE_TINT, SKY_VEIL, SKY_VEIL_GAIN,
+  AIR_HAZE_GAIN, CLOUD_FADE_M, CLOUD_GAIN, DUST_ANISOTROPY, DUST_DENSITY, DUST_SCALE_HEIGHT_M, HAZE_BRIGHTNESS, HAZE_TINT, SKY_VEIL, SKY_VEIL_GAIN,
   SKY_GAP_TINT, SKY_VEIL_GAPS, SUN_ABOVE_DUST,
 } from "./config";
 
@@ -122,7 +122,9 @@ export function createAtmosphere(
     const pDust: N = mix(float(1), hg, DUST_PEAK);
     // Sunlight reaching the scattering dust: as dimmed as on the plateau for level rays, less for high ones.
     const sunAt: N = pow(uTSun, mix(1, 0.5, clamp(dir.y, 0, 1))).mul(SUN_ABOVE_DUST).mul(uDay);
-    const phase: N = tauAir.mul(pAir.add(MULTI)).add(tauDust.mul(pDust.add(MULTI))).div(max(tau, 1e-6));
+    // Air is lit by the whole blue sky as well as the sun (multiple scattering), so its share is raised by
+    // AIR_HAZE_GAIN: far ridges turn blue as in the photos. The CPU sky light below leaves it out (satellite match).
+    const phase: N = tauAir.mul(pAir.add(MULTI)).mul(AIR_HAZE_GAIN).add(tauDust.mul(pDust.add(MULTI))).div(max(tau, 1e-6));
     const L: N = float(1).sub(T).mul(phase).mul(sunAt).mul(vec3(...HAZE_TINT).mul(HAZE_BRIGHTNESS));
     return { T, L };
   };
@@ -159,16 +161,16 @@ export function createAtmosphere(
     skyRay.T.mul(disc).mul(SUN_DISC * (1 - 0.6 * veilShare)).mul(uDay).mul(float(1).sub(skyCl.alpha)),
   );
 
-  // Haze on the scene: three.js fog takes one factor, so dim the far colour by the mean transmittance and
-  // put the colour of the in-scattering into the fog colour (exact for the added light).
+  // Haze on the scene, per colour channel: far colour times the transmittance (air lets red through best),
+  // plus the light scattered in on the way (blue from the air).
   const ray: N = positionWorld.sub(cameraPosition);
   const len: N = max(ray.length(), 1e-3);
   const hazeRay = along(cameraPosition.y, ray.div(len), len);
-  const factor: N = float(1).sub(hazeRay.T.x.add(hazeRay.T.y).add(hazeRay.T.z).div(3));
   // Worked out per vertex (it changes slowly over a surface): per pixel it cost about 4 ms in the forest,
   // where many leaf layers overlap.
-  const haze: N = varying(vec4(hazeRay.L.div(max(factor, 1e-4)), factor), "vHaze");
-  const fogNode: N = fog(haze.xyz, haze.w);
+  const hazeT: N = varying(hazeRay.T, "vHazeT");
+  const hazeL: N = varying(hazeRay.L, "vHazeL");
+  const fogNode: N = vec4(output.rgb.mul(hazeT).add(hazeL), output.a);
 
   const skyColour = (dir: N): N => {
     const d: N = normalize(vec3(dir.x, max(dir.y, 0.02), dir.z));
