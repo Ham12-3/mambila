@@ -55,6 +55,16 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/photos/08-farms-cattle-villages/commons-the-mambilla-plateau-nigeria-12-BYSA.jpg` (2000x1125): (no caption yet, add one in captions.md or notes.md)
 - `reference/photos/08-farms-cattle-villages/commons-tree-in-mambilla-plateau-21-CC0.jpg` (1685x2000): A broad, dense, dark-leaved tree (species not confirmed), 5 Dec 2025 | Probably planted (looks like mango) | CC0, Gwanki, https://commons.wikimedia.org/wiki/File:Tree_in_Mambilla_Plateau_21.jpg
 
+## reference/species/aframomum-angustifolium
+
+- `reference/species/aframomum-angustifolium/fruiting-bandundu-CD-PD.jpg` (807x1260): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/aframomum-angustifolium/fruits-kalumbila-ZM-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/aframomum-angustifolium/shoot-bases-sofia-MG-CC0.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/aframomum-angustifolium/shoots-grassland-kalumbila-ZM-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/aframomum-angustifolium/thicket-2-anivorano-MG-CC0.jpg` (960x720): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/aframomum-angustifolium/thicket-3-anivorano-MG-CC0.jpg` (960x720): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/aframomum-angustifolium/thicket-anivorano-MG-CC0.jpg` (960x720): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/carapa-grandiflora
 
 - `reference/species/carapa-grandiflora/branches-leaflets-below-cyamudongo-RW-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
@@ -114,6 +124,15 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/croton-macrostachyus/young-tree-edge-kapchorwa-UG-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/croton-macrostachyus/young-tree-hagere-selam-ET-NC.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
 
+## reference/species/cyathea-dregei
+
+- `reference/species/cyathea-dregei/crown-from-above-gauteng-ZA-CCBYSA.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/cyathea-dregei/crozier-witsieshoe-ZA-CCBYSA.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/cyathea-dregei/tall-trunk-ehlanzeni-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/cyathea-dregei/tree-fern-forest-edge-assagay-ZA-CCBY.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/cyathea-dregei/tree-ferns-ehlanzeni-ZA-CC0.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/cyathea-dregei/trunk-crown-gert-sibande-ZA-CCBY.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/dombeya-ledermannii
 
 - `reference/species/dombeya-ledermannii/bark-mayo-banyo-CM-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
@@ -135,6 +154,23 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/dombeya-ledermannii/whole-tree-edge-sardauna-NG-NC.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/dombeya-ledermannii/whole-tree-grassland-sardauna-NG-NC.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
 
+## reference/species/dracaena-arborea
+
+- `reference/species/dracaena-arborea/branched-trees-menoua-CM-CCBY.jpg` (1024x851): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dracaena-arborea/crown-flowering-gabon-GA-CCBYSA.jpg` (960x1103): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dracaena-arborea/crowns-ouest-CM-CCBY.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dracaena-arborea/leaves-tonkpi-CI-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dracaena-arborea/rosette-young-ojo-emo-NG-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dracaena-arborea/stem-gabon-GA-CCBYSA.jpg` (960x1280): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/dracaena-fragrans
+
+- `reference/species/dracaena-fragrans/leaf-tuft-westlands-KE-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dracaena-fragrans/shrubby-clump-bushara-UG-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dracaena-fragrans/single-stem-forest-chirinda-ZW-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dracaena-fragrans/understory-chirinda-ZW-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/dracaena-fragrans/understory-stand-chirinda-ZW-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/entandrophragma-angolense
 
 - `reference/species/entandrophragma-angolense/big-tree-buttress-liberia-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
@@ -153,6 +189,24 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/entandrophragma-angolense/trunk-up-tonkpi-CI.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/entandrophragma-angolense/whole-tree-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 
+## reference/species/marattia-fraxinea
+
+- `reference/species/marattia-fraxinea/fronds-everton-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/marattia-fraxinea/fronds-forest-floor-garden-route-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/marattia-fraxinea/pinnae-ambanja-MG-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/marattia-fraxinea/plant-dark-forest-sava-MG-CC0.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/marattia-fraxinea/plant-forest-everton-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/marattia-fraxinea/stipes-base-cumberland-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/piper-capense
+
+- `reference/species/piper-capense/leaves-garden-route-ZA-CCBYSA.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/piper-capense/leaves-kibale-UG-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/piper-capense/leaves-spikes-south-cape-ZA-CCBY.jpg` (800x533): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/piper-capense/patch-woodville-ZA-CCBYSA.jpg` (814x732): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/piper-capense/shrub-forest-edge-woodville-ZA-CCBYSA.jpg` (613x730): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/piper-capense/stem-nodes-eden-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/polyscias-fulva
 
 - `reference/species/polyscias-fulva/crown-below-lowveld-garden-ZA.jpg` (2000x1781): (no caption yet, add one in captions.md or notes.md)
@@ -170,3 +224,10 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/pouteria-altissima/herbarium-cameroon-BR0000020184872.jpg` (1594x2400): pressed shoot, SE Cameroon, March 1973 (Meise, ex Paris) | leaves crowded at the twig end with small flower clusters in the leaf axils; label gives trunk diameter 60 cm
 - `reference/species/pouteria-altissima/herbarium-guinea-WAG1829396.jpg` (1229x1920): pressed shoot of a young tree, Simandou, Guinea, 822 m, Feb 2012 (Naturalis) | leaf shape and spacing along the twig; leaves green when dried; pointed tips
 - `reference/species/pouteria-altissima/herbarium-ngel-nyaki-LUH9591.jpg` (2000x1377): pressed shoot collected IN Ngel Nyaki Forest Reserve, 13 July 2020 (G. Nodza, Lagos University Herbarium) | the most local reference we have. Label: "grow up about 45 meters tall, up to 200cm in diameter". Large simple elliptic leaves (roughly 20-30 cm), clustered near the shoot tip on long stalks, many straight parallel side veins, dark when dried
+
+## reference/species/psychotria-peduncularis
+
+- `reference/species/psychotria-peduncularis/flower-bracts-martinique-MQ-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/psychotria-peduncularis/illustration-paradisus-londinensis-PD.jpg` (960x1357): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/psychotria-peduncularis/leaf-martinique-MQ-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/psychotria-peduncularis/shrub-leaves-uvinza-TZ-CCBY.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)

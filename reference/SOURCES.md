@@ -160,6 +160,52 @@ Croton macrostachyus: 38 images were downloaded and looked at; 18 kept. Left out
 from Kapchorwa, the Ibadan (FHI) sheets (no licence given), the Kew sheets (blocked) and West African Plants photos
 (all rights reserved).
 
+
+### Forest undergrowth (approved 2026-12-18)
+
+| File | Source | Licence | Author |
+|---|---|---|---|
+| species/marattia-fraxinea/fronds-forest-floor-garden-route-ZA-CCBY.jpg | iNaturalist observation 357600633 (https://www.inaturalist.org/observations/357600633) | CC BY 4.0 | christiaan_viljoen |
+| species/marattia-fraxinea/plant-forest-everton-ZA-CCBY.jpg | iNaturalist observation 190791985 (https://www.inaturalist.org/observations/190791985) | CC BY 4.0 | m_d |
+| species/marattia-fraxinea/fronds-everton-ZA-CCBY.jpg | iNaturalist observation 190791985 (https://www.inaturalist.org/observations/190791985) | CC BY 4.0 | m_d |
+| species/marattia-fraxinea/plant-dark-forest-sava-MG-CC0.jpg | iNaturalist observation 6647381 (https://www.inaturalist.org/observations/6647381) | CC0 | romer |
+| species/marattia-fraxinea/pinnae-ambanja-MG-CCBY.jpg | iNaturalist observation 253916589 (https://www.inaturalist.org/observations/253916589) | CC BY 4.0 | louis_aureglia |
+| species/marattia-fraxinea/stipes-base-cumberland-ZA-CCBY.jpg | iNaturalist observation 174465484 (https://www.inaturalist.org/observations/174465484) | CC BY 4.0 | suncana |
+| species/dracaena-fragrans/understory-stand-chirinda-ZW-CCBYSA.jpg | iNaturalist observation 278149554 (https://www.inaturalist.org/observations/278149554) | CC BY-SA 4.0 | tonyrebelo |
+| species/dracaena-fragrans/understory-chirinda-ZW-CCBYSA.jpg | iNaturalist observation 278096785 (https://www.inaturalist.org/observations/278096785) | CC BY-SA 4.0 | tonyrebelo |
+| species/dracaena-fragrans/single-stem-forest-chirinda-ZW-CCBYSA.jpg | iNaturalist observation 278181659 (https://www.inaturalist.org/observations/278181659) | CC BY-SA 4.0 | tonyrebelo |
+| species/dracaena-fragrans/shrubby-clump-bushara-UG-CCBY.jpg | iNaturalist observation 240903691 (https://www.inaturalist.org/observations/240903691) | CC BY 4.0 | elliotgreiner |
+| species/dracaena-fragrans/leaf-tuft-westlands-KE-CCBY.jpg | iNaturalist observation 122295571 (https://www.inaturalist.org/observations/122295571) | CC BY 4.0 | elliotgreiner |
+| species/dracaena-arborea/branched-trees-menoua-CM-CCBY.jpg | iNaturalist observation 143062751 (https://www.inaturalist.org/observations/143062751) | CC BY 4.0 | lucykeith-diagne |
+| species/dracaena-arborea/crowns-ouest-CM-CCBY.jpg | iNaturalist observation 109350278 (https://www.inaturalist.org/observations/109350278) | CC BY 4.0 | dominik_ramik |
+| species/dracaena-arborea/rosette-young-ojo-emo-NG-CCBY.jpg | iNaturalist observation 37081786 (https://www.inaturalist.org/observations/37081786) | CC BY 4.0 | elliot45 |
+| species/dracaena-arborea/leaves-tonkpi-CI-CCBY.jpg | iNaturalist observation 238215182 (https://www.inaturalist.org/observations/238215182) | CC BY 4.0 | lisahester |
+| species/dracaena-arborea/stem-gabon-GA-CCBYSA.jpg | Wikimedia Commons, File:Dracaena arborea (Willd.) Link stem.jpg (https://commons.wikimedia.org/wiki/File:Dracaena_arborea_(Willd.)_Link_stem.jpg) | CC BY-SA 4.0 | Dracaenaworldwide |
+| species/dracaena-arborea/crown-flowering-gabon-GA-CCBYSA.jpg | Wikimedia Commons, File:Dracaena arborea (Willd.) Link.jpg (https://commons.wikimedia.org/wiki/File:Dracaena_arborea_(Willd.)_Link.jpg) | CC BY-SA 4.0 | Dracaenaworldwide |
+| species/psychotria-peduncularis/shrub-leaves-uvinza-TZ-CCBY.jpg | iNaturalist observation 108639762 (https://www.inaturalist.org/observations/108639762) | CC BY 4.0 | avocat |
+| species/psychotria-peduncularis/flower-bracts-martinique-MQ-CCBY.jpg | iNaturalist observation 344045492 (https://www.inaturalist.org/observations/344045492) | CC BY 4.0 | matteobellu239 |
+| species/psychotria-peduncularis/leaf-martinique-MQ-CCBY.jpg | iNaturalist observation 344045492 (https://www.inaturalist.org/observations/344045492) | CC BY 4.0 | matteobellu239 |
+| species/psychotria-peduncularis/illustration-paradisus-londinensis-PD.jpg | Wikimedia Commons, File:The paradisus londinensis (8318681952).jpg (https://commons.wikimedia.org/wiki/File:The_paradisus_londinensis_(8318681952).jpg) | Public domain | Hooker, William; Salisbury, R. A.; Shury |
+| species/cyathea-dregei/tree-fern-forest-edge-assagay-ZA-CCBY.jpg | iNaturalist observation 43464875 (https://www.inaturalist.org/observations/43464875) | CC BY 4.0 | presha |
+| species/cyathea-dregei/tree-ferns-ehlanzeni-ZA-CC0.jpg | iNaturalist observation 193691932 (https://www.inaturalist.org/observations/193691932) | CC0 | andrewdeacon |
+| species/cyathea-dregei/trunk-crown-gert-sibande-ZA-CCBY.jpg | iNaturalist observation 272389555 (https://www.inaturalist.org/observations/272389555) | CC BY 4.0 | justin_p |
+| species/cyathea-dregei/tall-trunk-ehlanzeni-ZA-CCBY.jpg | iNaturalist observation 172029280 (https://www.inaturalist.org/observations/172029280) | CC BY 4.0 | katuchka |
+| species/cyathea-dregei/crown-from-above-gauteng-ZA-CCBYSA.jpg | iNaturalist observation 9438634 (https://www.inaturalist.org/observations/9438634) | CC BY-SA 4.0 | andrew_hankey |
+| species/cyathea-dregei/crozier-witsieshoe-ZA-CCBYSA.jpg | iNaturalist observation 20179817 (https://www.inaturalist.org/observations/20179817) | CC BY-SA 4.0 | ronald_flipphi |
+| species/piper-capense/shrub-forest-edge-woodville-ZA-CCBYSA.jpg | iNaturalist observation 255174914 (https://www.inaturalist.org/observations/255174914) | CC BY-SA 4.0 | nicky |
+| species/piper-capense/patch-woodville-ZA-CCBYSA.jpg | iNaturalist observation 255174914 (https://www.inaturalist.org/observations/255174914) | CC BY-SA 4.0 | nicky |
+| species/piper-capense/leaves-spikes-south-cape-ZA-CCBY.jpg | iNaturalist observation 26318009 (https://www.inaturalist.org/observations/26318009) | CC BY 4.0 | kareneichholz |
+| species/piper-capense/stem-nodes-eden-ZA-CCBY.jpg | iNaturalist observation 258824306 (https://www.inaturalist.org/observations/258824306) | CC BY 4.0 | adele84 |
+| species/piper-capense/leaves-kibale-UG-CCBY.jpg | iNaturalist observation 31142598 (https://www.inaturalist.org/observations/31142598) | CC BY 4.0 | annikaml |
+| species/piper-capense/leaves-garden-route-ZA-CCBYSA.jpg | iNaturalist observation 263458448 (https://www.inaturalist.org/observations/263458448) | CC BY-SA 4.0 | nannajoubert |
+| species/aframomum-angustifolium/shoots-grassland-kalumbila-ZM-CCBY.jpg | iNaturalist observation 166807591 (https://www.inaturalist.org/observations/166807591) | CC BY 4.0 | m_d |
+| species/aframomum-angustifolium/shoot-bases-sofia-MG-CC0.jpg | iNaturalist observation 6678372 (https://www.inaturalist.org/observations/6678372) | CC0 | romer |
+| species/aframomum-angustifolium/fruits-kalumbila-ZM-CCBY.jpg | iNaturalist observation 166807591 (https://www.inaturalist.org/observations/166807591) | CC BY 4.0 | m_d |
+| species/aframomum-angustifolium/thicket-anivorano-MG-CC0.jpg | Wikimedia Commons, File:Longoza Anivorano-Nord Madagascar 01.jpg (https://commons.wikimedia.org/wiki/File:Longoza_Anivorano-Nord_Madagascar_01.jpg) | CC0 | Chirocca77 |
+| species/aframomum-angustifolium/thicket-2-anivorano-MG-CC0.jpg | Wikimedia Commons, File:Longoza Anivorano-Nord Madagascar 02.jpg (https://commons.wikimedia.org/wiki/File:Longoza_Anivorano-Nord_Madagascar_02.jpg) | CC0 | Chirocca77 |
+| species/aframomum-angustifolium/thicket-3-anivorano-MG-CC0.jpg | Wikimedia Commons, File:Longoza Anivorano-Nord Madagascar 03.jpg (https://commons.wikimedia.org/wiki/File:Longoza_Anivorano-Nord_Madagascar_03.jpg) | CC0 | Chirocca77 |
+| species/aframomum-angustifolium/fruiting-bandundu-CD-PD.jpg | Wikimedia Commons, File:Aframomum angustifolium fruit.jpg (https://commons.wikimedia.org/wiki/File:Aframomum_angustifolium_fruit.jpg) | Public domain | User:Jawleyford |
+
 ## Place photos fetched by Claude (looking only, never shipped)
 
 Wikimedia Commons, category Mambilla Plateau, fetched 2026-12-17 with the user's approval. Resized to at most 2400 px.

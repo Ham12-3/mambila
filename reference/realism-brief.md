@@ -37,6 +37,22 @@ Facts below come from the sources listed at the bottom. Lines marked **(check)**
 
 Get photos for each one into `reference/species/<species-name>/` before modelling (iNaturalist and Wikimedia Commons).
 
+## Forest undergrowth (approved 2026-12-18)
+
+All recorded at Ngel Nyaki in the Nigerian Montane Forest Project flora checklist; Dracaena and *Psychotria
+peduncularis* are among the commonest seedlings in the ForestGEO plot (seedling study, Smithsonian repository).
+
+| Plant | What it is | Where it goes |
+|---|---|---|
+| *Marattia fraxinea* | Giant ground fern, fronds 2-3 m | Damp forest floor, stream banks |
+| *Dracaena fragrans*, *D. arborea* | Slim understory treelet with strap leaves | Throughout the forest; *D. arborea* at edges |
+| *Psychotria peduncularis* | Common understory shrub | Throughout the forest |
+| *Cyathea dregei* | Tree fern (the checklist also has the rare *C. manniana*) | A few in gullies and along streams |
+| *Piper capense* | Soft-stemmed shrub | Gaps and forest edges |
+| *Aframomum angustifolium* | Wild ginger, leafy clumps | Gaps and stream banks |
+
+Also allowed without a species: saplings of the seven trees above, fallen logs and dead branches.
+
 ## Animals (for later)
 
 - Nigeria-Cameroon chimpanzee (*Pan troglodytes*) has been recorded in the reserve.
@@ -69,4 +85,6 @@ Get photos for each one into `reference/species/<species-name>/` before modellin
 - Akinsoji (2013), Vegetation Analysis of Ngel Nyaki Forest Reserve: https://core.ac.uk/download/234654279.pdf
 - Afromontane forest diversity and grassland-forest transition (Diversity, MDPI): https://www.mdpi.com/1424-2818/12/1/30
 - Chapman and Chapman, The Forests of Adamawa and Taraba States (book PDF, has profile drawings of Ngel Nyaki): https://www.canterbury.ac.nz/content/dam/uoc-main-site/documents/faculties/science/biological-sciences/afromontane/The%20Forests%20of%20Adamawa%20and%20Taraba%20States%20Nigeria%20-%20Chapman%20and%20Chapman%20-WEB.pdf
+- Nigerian Montane Forest Project flora checklist (undergrowth list): https://www.canterbury.ac.nz/research/about-uc-research/research-groups-and-centres/afromontane/biodiversity/flora-checklist
+- Seedling study, Ngel Nyaki plot (Dracaena, Psychotria peduncularis): https://repository.si.edu/server/api/core/bitstreams/b755a0cf-0f27-427d-a337-1d9888eba2a7/content
 - Nigerian Montane Forest Project species checklists: https://www.canterbury.ac.nz/research/about-uc-research/research-groups-and-centres/afromontane/biodiversity
