@@ -11,8 +11,8 @@
 //   ground is the carved one) and wet rocks on the banks out to STREAM_ROCKS_M, in tiles culled per tile.
 import * as THREE from "three/webgpu";
 import {
-  attribute, cameraPosition, dot, float, max, mix, mx_noise_vec3, normalize, positionWorld, pow, reflect,
-  smoothstep, transformNormalToView, varying, vec2, vec3,
+  attribute, cameraPosition, dFdx, dFdy, dot, float, max, mix, normalize, positionWorld, pow, reflect,
+  sin, smoothstep, uniform, varying, vec2, vec3,
 } from "three/tsl";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import {
@@ -247,33 +247,84 @@ export function createStreamMeshes(net: StreamNet, data: TerrainData, heights: H
   };
 }
 
-/** Dark, tea-coloured forest water (GUESS: no photos) with moving ripples and the sky or canopy reflected. */
+/**
+ * Forest stream water (realism plan J1). Tea-brown water over a muddy bed: the bed shows through in the shallows
+ * at the edges, the middle is deeper and darker, and the water fades out at the shore instead of ending in a
+ * line. Ripples are long and soft, running downstream; the sky (in the open) or the dark canopy (under trees) is
+ * reflected more at low angles (Fresnel); white water where the stream is steep. Colours are GUESSES set from the
+ * Leme waterfall photo (a brown pool) and darkened for clearer dry-season water.
+ */
 function waterMaterial(heights: HeightField, sky: Sky): THREE.MeshStandardNodeMaterial {
-  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.05, metalness: 0 });
+  // The light on the body colour uses a smooth, rough-ish surface: sharp sun highlights off the rippled normals at
+  // low angles came out as pixel sparkle. The ripples drive the reflection (emissive) only.
+  const mat = new THREE.MeshStandardNodeMaterial({ roughness: 0.6, metalness: 0, transparent: true, depthWrite: false });
   mat.name = "stream-water";
+  // The water's edge sits only centimetres above the bank; pull the water forward in the depth test so the two do
+  // not fight pixel by pixel at a distance (it showed as grain).
+  mat.polygonOffset = true;
+  mat.polygonOffsetFactor = -2;
+  mat.polygonOffsetUnits = -4;
   const flowDir: N = attribute("flowDir", "vec2");
+  const across: N = attribute("across", "float");
+  const steep: N = attribute("steep", "float");
   const t: N = wind.time;
-  const q: N = vec2(positionWorld.x, positionWorld.z).sub(flowDir.mul(t.mul(STREAM_FLOW_SPEED)));
-  const n1: N = mx_noise_vec3(vec3(q.x.mul(0.8), t.mul(0.4), q.y.mul(0.8)));
-  const n2: N = mx_noise_vec3(vec3(q.x.mul(2.9), t.mul(0.9), q.y.mul(2.9)));
-  const n3: N = mx_noise_vec3(vec3(q.x.mul(9.0), t.mul(1.7), q.y.mul(9.0)));
-  const nW: N = normalize(vec3(
-    n1.x.mul(0.22).add(n2.x.mul(0.12)).add(n3.x.mul(0.06)), 1, n1.z.mul(0.22).add(n2.z.mul(0.12)).add(n3.z.mul(0.06))));
-  mat.normalNode = transformNormalToView(nW);
-  mat.colorNode = vec3(0.012, 0.01, 0.005);
+  // Flow frame: s along the stream, c across it, so ripples stretch along the flow and run downstream.
+  const xz: N = vec2(positionWorld.x, positionWorld.z);
+  // Wrapped to 256 m: at map scale (thousands of metres, times the noise scales) the noise lost precision and
+  // returned pixel-by-pixel garbage, seen as grain. The wrap seam every 256 m is hidden in the flow.
+  const s: N = dot(xz, flowDir).mod(256), c: N = dot(xz, vec2(flowDir.y.negate(), flowDir.x)).mod(256);
+  const speed: N = float(STREAM_FLOW_SPEED).add(steep.mul(3));
+  const along: N = s.sub(t.mul(speed));
+  // Ripples from a few crossed sine waves, stretched along the flow (smooth by construction: the noise function gave
+  // pixel grain on the water), with slow phase drift.
+  const w1: N = sin(along.mul(0.9).add(c.mul(0.7)).add(t.mul(0.4))).add(sin(along.mul(0.55).sub(c.mul(1.3)).add(1.7)).mul(0.6));
+  const w2: N = sin(c.mul(2.1).add(sin(along.mul(0.4)).mul(1.5)).add(t.mul(0.6))).add(sin(along.mul(1.9).add(c.mul(0.9)).add(2.3)).mul(0.5));
+  const w3: N = sin(along.mul(2.7).sub(c.mul(1.7)).add(t.mul(1.1))).add(sin(c.mul(4.3).add(along.mul(0.8)).add(0.6)).mul(0.6));
+  const w4: N = sin(along.mul(3.9).add(c.mul(2.6)).sub(t.mul(0.9))).add(sin(c.mul(5.7).sub(along.mul(1.3)).add(4.1)).mul(0.5));
+  const n1: N = vec3(w1, 0, w2).mul(0.6);
+  const n2: N = vec3(w3, 0, w4).mul(0.6);
+  // Each ripple size fades out before it is finer than a pixel (at low angles one pixel spans metres of water,
+  // and ripples finer than that flicker into grain), as the ground detail does (terrainMesh.ts).
+  const footprint: N = max(dFdx(xz).length(), dFdy(xz).length());
+  const dk: N = positionWorld.sub(cameraPosition).length();
+  const k1: N = float(1).sub(smoothstep(0.25, 0.8, footprint.mul(0.35))).mul(float(1).sub(smoothstep(25, 60, dk)));
+  const k2: N = float(1).sub(smoothstep(0.25, 0.8, footprint.mul(1.0))).mul(float(1).sub(smoothstep(8, 25, dk)));
+  const amp: N = float(0.08).add(smoothstep(0.12, 0.35, steep).mul(0.12));
+  const nW: N = normalize(vec3(n1.x.mul(amp).mul(k1).add(n2.x.mul(amp.mul(0.5)).mul(k2)), 1,
+    n1.z.mul(amp).mul(k1).add(n2.z.mul(amp.mul(0.5)).mul(k2))));
+  // Body colour: muddy bed in the shallows, darker tea-brown in the middle.
+  const deep: N = float(1).sub(smoothstep(0.0, 0.62, across));
+  // Water absorbs most light: even the shallows over a muddy bed are dark; the middle darker still.
+  const bed: N = vec3(0.04, 0.031, 0.02);
+  const body: N = mix(bed, vec3(0.011, 0.009, 0.006), deep);
+  // White water where it is steep: streaks running fast downstream.
+  // Riffles where the stream is steep: lighter, frothier water, evenly (a streak pattern broke up into grain and
+  // moire at the distances streams are seen from).
+  const white: N = smoothstep(0.15, 0.4, steep).mul(0.1).mul(float(1).sub(smoothstep(0.55, 0.9, across)));
+  mat.colorNode = mix(body, vec3(0.78, 0.8, 0.8), white);
   const V: N = normalize(positionWorld.sub(cameraPosition));
   const cosT: N = max(dot(V.negate(), nW), 0);
-  const fresnel: N = float(0.02).add(float(0.98).mul(pow(float(1).sub(cosT), 5)));
+  const fresnel: N = float(0.02).add(float(0.95).mul(pow(float(1).sub(cosT), 5))).mul(float(1).sub(white));
   // Under the canopy the water mirrors dark leaves, in the open the sky.
+  // Under the canopy the water mirrors dark leaves, in the open the sky (canopy cover from the height data).
   const open: N = smoothstep(AO_FLOOR, 1, heights.canopyAO(positionWorld));
-  const mirrored: N = mix(vec3(0.012, 0.016, 0.009), sky.skyColour(reflect(V, nW)), open);
-  mat.emissiveNode = mirrored.mul(fresnel);
+  // The reflected ray is lifted off the horizon: near it the cloud detail is squeezed into pixel-sized grain, and
+  // round a forest stream the low sky is trees anyway.
+  const R: N = reflect(V, nW);
+  const mirrored: N = mix(vec3(0.014, 0.02, 0.011), sky.skyColour(normalize(vec3(R.x, max(R.y, 0.3), R.z))), open);
+  // Sun glints off the ripples (dimmed under the canopy, where most of the sun is blocked).
+  const sunDir: N = uniform(sky.sun.direction.clone().normalize());
+  const glint: N = pow(max(dot(R, sunDir), 0), 220).mul(open).mul(3);
+  mat.emissiveNode = mirrored.mul(fresnel).add(vec3(1, 0.95, 0.85).mul(glint));
+  mat.aoNode = varying(heights.canopyAO(positionWorld), "vWaterShade");
+  // Fade out over the shore, so the bank meets wet ground, not a cut edge.
+  mat.opacityNode = float(1).sub(smoothstep(0.5, 0.95, across)).mul(0.96).add(white.mul(0.04));
   return mat;
 }
 
 /** A flat ribbon across each stream, its edges sloping down under the banks. */
 function ribbonGeometry(pieces: Run[], data: TerrainData): THREE.BufferGeometry {
-  const pos: number[] = [], nor: number[] = [], flowDir: number[] = [], idx: number[] = [];
+  const pos: number[] = [], nor: number[] = [], flowDir: number[] = [], across: number[] = [], steep: number[] = [], idx: number[] = [];
   for (const r of pieces) {
     const m = r.x.length;
     const base = pos.length / 3;
@@ -284,17 +335,31 @@ function ribbonGeometry(pieces: Run[], data: TerrainData): THREE.BufferGeometry 
       tx /= tl; tz /= tl;
       const px = -tz, pz = tx; // across the stream
       const h = r.half[k];
-      for (const [o, dy] of [[-h - SHORE_WIDTH_M, -SHORE_DROP_M], [-h, 0], [h, 0], [h + SHORE_WIDTH_M, -SHORE_DROP_M]]) {
+      // Slope of the water surface here (drop per metre) over about 40 m, for white water where it is steep: the traced
+      // surface falls in small steps, and over a few metres every step looked like a rapid.
+      const a8 = Math.max(0, k - 8), b8 = Math.min(m - 1, k + 8);
+      let run = 0;
+      for (let j = a8; j < b8; j++) run += Math.hypot(r.x[j + 1] - r.x[j], r.z[j + 1] - r.z[j]);
+      const sl = Math.max(0, (r.y[a8] - r.y[b8]) / Math.max(run, 1));
+      // Five points across: shore, edge, middle, edge, shore. "across" is 0 in the middle, about 0.6 at the water's
+      // edge and 1 at the shore line under the bank, so the water can be deeper in the middle and fade at the edge.
+      const edgeA = h / (h + SHORE_WIDTH_M);
+      for (const [o, dy, ac] of [[-h - SHORE_WIDTH_M, -SHORE_DROP_M, 1], [-h, 0, edgeA], [0, 0, 0], [h, 0, edgeA],
+        [h + SHORE_WIDTH_M, -SHORE_DROP_M, 1]]) {
         const vx = r.x[k] + px * o, vz = r.z[k] + pz * o;
-        // The sloping shore edge never stands above the bank beside it (no floating slab edges).
-        const vy = dy < 0 ? Math.min(r.y[k] + dy, data.groundAt(vx, vz) - 0.05) : r.y[k] + dy;
+        // The sloping shore edge never stands above the bank beside it (no floating slab edges), and where the bank
+        // is lower than the water (a pool on the 10 m cells) the water's edge comes down to meet it.
+        const g = data.groundAt(vx, vz);
+        const vy = dy < 0 ? Math.min(r.y[k] + dy, g - 0.05) : o === 0 ? r.y[k] : Math.min(r.y[k], g + 0.03);
         pos.push(vx, vy, vz);
         nor.push(0, 1, 0);
         flowDir.push(tx, tz);
+        across.push(ac);
+        steep.push(sl);
       }
       if (k < m - 1) {
-        const v = base + k * 4;
-        for (let j = 0; j < 3; j++) idx.push(v + j, v + j + 1, v + j + 4, v + j + 1, v + j + 5, v + j + 4); // facing up
+        const v = base + k * 5;
+        for (let j = 0; j < 4; j++) idx.push(v + j, v + j + 1, v + j + 5, v + j + 1, v + j + 6, v + j + 5); // facing up
       }
     }
   }
@@ -302,6 +367,8 @@ function ribbonGeometry(pieces: Run[], data: TerrainData): THREE.BufferGeometry 
   g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute("flowDir", new THREE.Float32BufferAttribute(flowDir, 2));
+  g.setAttribute("across", new THREE.Float32BufferAttribute(across, 1));
+  g.setAttribute("steep", new THREE.Float32BufferAttribute(steep, 1));
   g.setIndex(idx);
   g.computeBoundingSphere();
   return g;
