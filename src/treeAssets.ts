@@ -50,6 +50,12 @@ export async function loadSpecies(
     lods.push(merged);
   }
   if (!bark || !leaves) throw new Error(`${name}: bark or leaf texture missing`);
+  // Bottom of the crown: the height below which a tenth of the leaf-card corners lie (LOD0).
+  const ys: number[] = [];
+  const lp = lods[0].getAttribute("position"), lpart = lods[0].getAttribute("part");
+  for (let i = 0; i < lp.count; i++) if (lpart.getX(i) > 0.5) ys.push(lp.getY(i));
+  ys.sort((a, b) => a - b);
+  const crownBaseY = ys.length ? ys[Math.floor(ys.length * 0.1)] : 0.5;
   for (const t of [bark as THREE.Texture, leaves as THREE.Texture]) t.anisotropy = 8;
   impostor.colorSpace = THREE.SRGBColorSpace;
   impostor.flipY = false; // row 0 of the atlas at v = 0
@@ -68,6 +74,7 @@ export async function loadSpecies(
       leafMean: new THREE.Color(r, g, b),
       leafShadeMean: info.leaf_shade_mean,
       ownColour,
+      crownBaseY,
       atlas: {
         columns: im.columns, rows: im.rows, azimuths: im.azimuths, elevationsDeg: im.elevations_deg,
         size: im.size_m / h, centreY: im.centre_y_m / h,

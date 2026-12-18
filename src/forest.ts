@@ -18,7 +18,7 @@ import {
   sin, cos, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import {
-  FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, SHADOW_CASCADES, TREE_AO_SHARE, TREE_SHADOW_RECEIVE_LOD, SHADOW_FAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M,
+  BARK_ALBEDO_SCALE, BRANCH_CROWN_SHADE, CROWN_SHAPE_LIGHT, FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, SHADOW_CASCADES, TREE_AO_SHARE, TREE_SHADOW_RECEIVE_LOD, SHADOW_FAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M,
   TREE_SPACING_M, UNDERSTORY_M, UNDERSTORY_SPACING_M,
 } from "./config";
 import type { HeightField } from "./heightField";
@@ -357,7 +357,9 @@ export function createForest(
       );
       // Leaf cards: light them halfway between the card and the crown shape, so cards do not flash.
       const crownOut: N = normalize(vec3(local.x, local.y.sub(kind.crown.centreY).mul(0.7), local.z));
-      const lnLit: N = tex ? mix(ln, crownOut, part.mul(0.6)) : ln;
+      // Realism plan G1: mostly the crown shape (CROWN_SHAPE_LIGHT), so each crown reads as a lit dome with a
+      // shaded side, as in the 2012 photo, rather than a flat sheet of cards.
+      const lnLit: N = tex ? mix(ln, crownOut, part.mul(CROWN_SHAPE_LIGHT)) : ln;
       const nW: N = normalize(vec3(lnLit.x.mul(c).sub(lnLit.z.mul(s)), lnLit.y, lnLit.x.mul(s).add(lnLit.z.mul(c))));
       const vN: N = varying(nW, `v${understory ? "Under" : "Tree"}N${lod}`);
       material.normalNode = normalize(cameraViewMatrix.mul(vec4(vN, 0)).xyz);
@@ -379,9 +381,15 @@ export function createForest(
         // Trees past the shadow-receiving detail level get no shadow maps, so their trunks stood in full sun
         // deep under the canopy (rows of white poles in stream-gully). Their bark takes the canopy shade
         // instead: the same depth-below-the-canopy factor as the sky light (heightField.ts).
+        // Bark (realism plan H1): the textures come from photos exposed for the bark, about twice real bark's
+        // albedo, so trunks glowed white under the canopy; scaled by BARK_ALBEDO_SCALE. Branches inside the
+        // leafy crown (above its base) sit in the leaves' shade: darker by BRANCH_CROWN_SHADE, so pale sticks
+        // no longer poke out of the canopy seen from above (plan G3).
+        const inCrown: N = smoothstep(tex.crownBaseY - 0.05, tex.crownBaseY + 0.1, local.y);
+        const barkOwn: N = barkTex.rgb.mul(BARK_ALBEDO_SCALE).mul(mix(float(1), float(BRANCH_CROWN_SHADE), inCrown));
         const bark: N = lod > TREE_SHADOW_RECEIVE_LOD
-          ? barkTex.rgb.mul(varying(heights.canopyAO(material.positionNode), `vTreeBarkShade${lod}`))
-          : barkTex.rgb;
+          ? barkOwn.mul(varying(heights.canopyAO(material.positionNode), `vTreeBarkShade${lod}`))
+          : barkOwn;
         material.colorNode = vec4(select(isLeaf, leafTex.rgb.mul(vTint), bark).mul(vShade), select(isLeaf, leafTex.a, float(1)));
         material.alphaTest = 0.5;
       } else {

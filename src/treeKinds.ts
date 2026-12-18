@@ -32,6 +32,8 @@ export interface TexturedTree {
   leafShadeMean: number;
   /** 0 = leaves take the satellite colour exactly, 1 = they keep their own texture colour. */
   ownColour: number;
+  /** Height (fraction of the tree's) below which there are almost no leaves: the bottom of the crown. */
+  crownBaseY: number;
   /** Impostor atlas: views around (azimuths) at a few heights (elevations), in a columns x rows grid. */
   impostor: THREE.Texture;
   atlas: { columns: number; rows: number; azimuths: number; elevationsDeg: number[]; size: number; centreY: number };

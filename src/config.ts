@@ -120,6 +120,21 @@ export const AO_FLOOR = 0.3;
 /** Trees and undergrowth go only part of the way to AO_FLOOR: leaves let light through and catch it from the
  *  side, so crowns seen from below are not as dark as the ground. 0 = no AO on trees, 1 = same as the ground. GUESS. */
 export const TREE_AO_SHARE = 0.55;
+/**
+ * Bark brightness (realism plan H1; forest.ts). The bark textures are photos exposed for the bark itself:
+ * linear albedo 0.21-0.39, about twice what smooth grey bark reflects, so trunks glowed white under the
+ * canopy (forest-interior, stream-gully). Scaled to 0.12-0.21, keeping each species' order (Pouteria and
+ * Polyscias palest). GUESS: no measured bark reflectance for these species.
+ */
+export const BARK_ALBEDO_SCALE = 0.55;
+/** Branches inside the leafy crown are in the leaves' shade: their bark is this much as bright. GUESS. */
+export const BRANCH_CROWN_SHADE = 0.4;
+/**
+ * How much leaf cards are lit as the crown's outer surface rather than as flat cards (forest.ts). 0.6 kept
+ * cards from flashing; 0.85 (realism plan G1) makes each crown a lit dome with a shaded side. GUESS by eye
+ * against the 2012 Ngel Nyaki photo.
+ */
+export const CROWN_SHAPE_LIGHT = 0.85;
 export const AO_DEPTH_M = 16;
 
 /**
