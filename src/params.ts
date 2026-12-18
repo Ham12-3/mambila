@@ -8,6 +8,7 @@
 //   ?trees=0           hide trees and understory, for checking the forest edge against the satellite image
 //   ?sound=0           no sound (sound is always off in ?view captures)
 //   ?dynres=0          keep full resolution (dynamic resolution is on in the free camera, off in ?view)
+//   ?clouds=<0-1>      share of the sky covered by cloud (default by season, config.ts); 0 = none
 
 export type Season = "dry" | "wet";
 
@@ -21,6 +22,8 @@ export interface SceneParams {
   trees: boolean;
   sound: boolean;
   dynres: boolean;
+  /** Cloud cover 0..1, or null for the season's default. */
+  clouds: number | null;
 }
 
 /** Version 1 is dry season, mid-morning (realism brief). */
@@ -51,5 +54,12 @@ export function readParams(search: string = location.search): SceneParams {
 
   const dynres = q.get("dynres") !== "0";
 
-  return { view, time, season, stats, forceWebGL, haze, trees, sound, dynres };
+  let clouds: number | null = null;
+  if (q.has("clouds")) {
+    const c = Number(q.get("clouds"));
+    if (Number.isFinite(c) && c >= 0 && c <= 1) clouds = c;
+    else console.warn(`?clouds=${q.get("clouds")} is not a share from 0 to 1; using the season's default`);
+  }
+
+  return { view, time, season, stats, forceWebGL, haze, trees, sound, dynres, clouds };
 }

@@ -6,6 +6,7 @@ import * as THREE from "three/webgpu";
 import { positionWorld, uniform, varying } from "three/tsl";
 import { CSMShadowNode } from "three/addons/csm/CSMShadowNode.js";
 import { createAtmosphere } from "./atmosphere";
+import { createClouds } from "./clouds";
 import { SHADOW_CASCADES, SHADOW_FAR_M, SHADOW_MAP_PX } from "./config";
 import type { Season } from "./params";
 import type { SunHorizon } from "./sunHorizon";
@@ -77,17 +78,23 @@ export interface Sky {
 
 export function setupSky(
   scene: THREE.Scene, hour: number, season: Season, minAltitude: number, horizon: SunHorizon | null, haze = true,
+  cloudCover = 0,
 ): Sky {
   const sun = sunPosition(hour, season);
-  const air = createAtmosphere(minAltitude, sun.direction, season === "wet" ? 1.4 : 1);
+  // No clouds without haze: the map view matches the satellite image, which has neither.
+  const clouds = haze && cloudCover > 0 ? createClouds(cloudCover) : null;
+  const air = createAtmosphere(minAltitude, sun.direction, season === "wet" ? 1.4 : 1, clouds);
 
   const sunLight = new THREE.DirectionalLight(air.sun, 1);
   // Land and far-canopy shadows multiply the sun wherever it lights something.
   const sunColour = uniform(air.sun);
   // three.js reads light.colorNode (WebGPU lights), not in its types.
   // Hills between the sun and a point (sunHorizon.ts), per vertex: the map is 10 m cells, and per pixel it cost ~1 ms.
-  (sunLight as unknown as { colorNode: unknown }).colorNode = horizon
-    ? sunColour.mul(varying(horizon.visibility(positionWorld), "vSunHorizon")) : sunColour;
+  // Cloud shadows (clouds.ts) the same way: they are hundreds of metres across.
+  const landVis = horizon ? horizon.visibility(positionWorld) : null;
+  const cloudVis = clouds ? clouds.shadow(positionWorld, sun.direction) : null;
+  const vis = landVis && cloudVis ? landVis.mul(cloudVis) : landVis ?? cloudVis;
+  (sunLight as unknown as { colorNode: unknown }).colorNode = vis ? sunColour.mul(varying(vis, "vSunHorizon")) : sunColour;
   sunLight.castShadow = true;
   const s = sunLight.shadow;
   s.mapSize.set(SHADOW_MAP_PX, SHADOW_MAP_PX);

@@ -44,6 +44,31 @@ export const SUN_ABOVE_DUST = 5.15; // 5.4 before phase 8's thinner dust; re-mat
 export const SKY_VEIL = 0.85;
 export const SKY_VEIL_GAIN = 1.7;
 /**
+ * Clouds (realism plan, part A; clouds.ts). One layer of fair-weather cumulus. Cover by season, or ?clouds=0..1:
+ * on 5 Dec 2025 one dry-season photo shows broken cumulus with blue gaps (settlements-14), another a clear hazy
+ * sky (settlements-01); the wet-season photos are cloudier. Height, size, drift and shadow depth are GUESSES.
+ */
+export const CLOUD_COVER_DRY = 0.4;
+export const CLOUD_COVER_WET = 0.65;
+/** Middle of the cloud layer, world y (y = 0 is 874 m): about 3,200 m above sea level, 1.7 km over the plateau. */
+export const CLOUD_Y_M = 2300;
+/** The cloud field repeats every this many metres (16 km: wider than the area). */
+export const CLOUD_PERIOD_M = 16000;
+/** Width of a cloud's soft edge, in the rank-normalised density (0..1). */
+export const CLOUD_SOFT = 0.12;
+/** Clouds drift downwind at this speed (the free camera only; frozen in ?view captures). */
+export const CLOUD_DRIFT_M_S = 6;
+/** Share of direct sunlight a thick cloud stops. */
+export const CLOUD_SHADOW = 0.8;
+/** Cloud brightness: a white Lambertian layer times this (the veil uses SKY_VEIL_GAIN). */
+export const CLOUD_GAIN = 2.4;
+/** Clouds fade into the haze between these distances along the view ray (the layer is flat; real ones pile up). */
+export const CLOUD_FADE_M: [number, number] = [20000, 60000];
+/** Veil left in the clear gaps between clouds, so they show the pale blue of the photos (SKY_VEIL with no clouds). */
+export const SKY_VEIL_GAPS = 0.6;
+/** Colour of that thinner veil in the gaps: the pale blue of settlements-14 (198,215,229 sRGB). GUESS beyond it. */
+export const SKY_GAP_TINT: [number, number, number] = [0.8, 1.02, 1.3];
+/**
  * Colour of the light the haze and veil scatter, relative to single scattering of sunlight (phase 8). Much of
  * it is skylight scattered again, which is bluer than the sun: in the dry-season photo (5 Dec 2025) far
  * mountains are 188,197,197 against a 197,203,203 sky, not warm grey. Matched to that photo; GUESS beyond it.

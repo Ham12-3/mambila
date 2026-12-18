@@ -24,7 +24,7 @@ import { createMinimap } from "./minimap";
 import { createRenderScale } from "./renderScale";
 import { createTerrainMesh } from "./terrainMesh";
 import {
-  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
+  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
 import { loadSpecies } from "./treeAssets";
 import { placeholderKinds, understoryKinds } from "./treeKinds";
@@ -80,7 +80,8 @@ async function main(): Promise<void> {
   scene.add(...grass.meshes);
   const haze = params.haze && (params.view ? findView(params.view).haze !== false : true);
   const horizon = createSunHorizon(terrain, sunPosition(params.time, params.season).direction);
-  const sky = setupSky(scene, params.time, params.season, info.min_height_m, horizon, haze);
+  const cloudCover = params.clouds ?? (params.season === "wet" ? CLOUD_COVER_WET : CLOUD_COVER_DRY);
+  const sky = setupSky(scene, params.time, params.season, info.min_height_m, horizon, haze, cloudCover);
   const streamMeshes = createStreamMeshes(streams, terrain, heights, sky);
   scene.add(streamMeshes.group);
   console.info(`[sun] ${sky.sun.elevation.toFixed(1)}° up, azimuth ${sky.sun.azimuth.toFixed(0)}° (${params.season} season, ${params.time} h); land shadows ${horizon.ms.toFixed(0)} ms`);

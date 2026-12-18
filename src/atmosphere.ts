@@ -11,7 +11,11 @@ import {
   abs, cameraPosition, clamp, dot, exp, float, fog, max, mix, normalize, normalWorldGeometry, positionWorld, pow,
   select, smoothstep, uniform, varying, vec3, vec4,
 } from "three/tsl";
-import { DUST_ANISOTROPY, DUST_DENSITY, DUST_SCALE_HEIGHT_M, HAZE_BRIGHTNESS, HAZE_TINT, SKY_VEIL, SKY_VEIL_GAIN, SUN_ABOVE_DUST } from "./config";
+import { cloudRadiance, type Clouds } from "./clouds";
+import {
+  CLOUD_FADE_M, CLOUD_GAIN, DUST_ANISOTROPY, DUST_DENSITY, DUST_SCALE_HEIGHT_M, HAZE_BRIGHTNESS, HAZE_TINT, SKY_VEIL, SKY_VEIL_GAIN,
+  SKY_GAP_TINT, SKY_VEIL_GAPS, SUN_ABOVE_DUST,
+} from "./config";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -52,8 +56,11 @@ export interface Atmosphere {
  * @param minAltitude  altitude of y = 0 (terrain.json min_height_m), for the air's density
  * @param sunDir       unit vector toward the sun
  * @param dustScale    more or less dust (or, in the wet season, water haze) than config.ts says
+ * @param clouds       the cloud layer (clouds.ts), or null for a cloudless sky
  */
-export function createAtmosphere(minAltitude: number, sunDir: THREE.Vector3, dustScale = 1): Atmosphere {
+export function createAtmosphere(
+  minAltitude: number, sunDir: THREE.Vector3, dustScale = 1, clouds: Clouds | null = null,
+): Atmosphere {
   const airY0: RGB = AIR_SEA.map((b) => b * Math.exp(-minAltitude / AIR_SCALE_M)) as RGB;
   const dustY0: RGB = DUST_RGB.map((s) => s * DUST_DENSITY * dustScale) as RGB;
   const elev = Math.asin(THREE.MathUtils.clamp(sunDir.y, -1, 1));
@@ -90,7 +97,10 @@ export function createAtmosphere(minAltitude: number, sunDir: THREE.Vector3, dus
   const veilC = sun.clone().multiplyScalar(Math.max(sunDir.y, 0)).add(skyAmbient).multiplyScalar(SKY_VEIL_GAIN / Math.PI);
   const uVeil = uniform(new THREE.Vector3(veilC.r * HAZE_TINT[0], veilC.g * HAZE_TINT[1], veilC.b * HAZE_TINT[2]));
   /** Clear sky radiance under the veil; the horizon is already bright with haze, so the veil grows with height. */
-  const veiled = (clear: N, dirY: N): N => mix(clear, uVeil, smoothstep(0.0, 0.35, dirY).mul(SKY_VEIL));
+  const veilShare = clouds ? SKY_VEIL_GAPS : SKY_VEIL;
+  // Between clouds the veil is thinner haze, bluer than the cloud veil it replaces.
+  const veilColour: N = clouds ? uVeil.mul(vec3(...SKY_GAP_TINT)) : uVeil;
+  const veiled = (clear: N, dirY: N): N => mix(clear, veilColour, smoothstep(0.0, 0.35, dirY).mul(veilShare));
 
   /** Integral of exp(-y / H) along a ray: start height y0, rise per metre dirY, length len. */
   const column = (H: number, y0: N, dirY: N, len: N): N => {
@@ -124,7 +134,30 @@ export function createAtmosphere(minAltitude: number, sunDir: THREE.Vector3, dus
   const cosSun: N = dot(viewDir, uSunDir);
   const r = THREE.MathUtils.degToRad(SUN_RADIUS_DEG);
   const disc: N = smoothstep(Math.cos(r * 1.25), Math.cos(r * 0.8), cosSun);
-  const background: N = veiled(skyRay.L, skyDir.y).add(skyRay.T.mul(disc).mul(SUN_DISC * (1 - 0.6 * SKY_VEIL)).mul(uDay));
+  // Sunlight on a level surface and light from the sky, for lighting the clouds.
+  const uWhite = uniform(new THREE.Vector3(veilC.r, veilC.g, veilC.b).multiplyScalar(CLOUD_GAIN / SKY_VEIL_GAIN));
+  /** Sky seen along dir (with clouds, before the sun disc): returns colour and the cloud alpha. */
+  const skyWithClouds = (dir: N, clear: N): { colour: N; alpha: N } => {
+    if (!clouds) return { colour: clear, alpha: float(0) };
+    const up: N = max(dir.y, 1e-3);
+    const tHit: N = clouds.distance(cameraPosition.y, vec3(dir.x, up, dir.z));
+    const xz: N = clouds.hitXZ(vec3(cameraPosition).xz, cameraPosition.y, vec3(dir.x, up, dir.z));
+    const c = clouds.sample(xz);
+    // How much cloud lies between this spot and the sun, a few hundred metres sunward.
+    const sunStep = vec3(uSunDir.x, 0, uSunDir.z).normalize().mul(220);
+    const toward = clouds.sampleCoarse(xz.add(vec3(sunStep).xz));
+    const sunSide: N = toward.alpha.mul(toward.thick).mul(0.5).add(c.thick.mul(0.5));
+    const L0: N = cloudRadiance(c.thick, sunSide, dot(dir, uSunDir), uWhite);
+    const seen = along(cameraPosition.y, vec3(dir.x, up, dir.z), tHit);
+    const colour: N = L0.mul(seen.T).add(seen.L);
+    const fade: N = float(1).sub(smoothstep(CLOUD_FADE_M[0], CLOUD_FADE_M[1], tHit));
+    const alpha: N = c.alpha.mul(fade).mul(smoothstep(0.0, 0.03, dir.y));
+    return { colour: mix(clear, colour, alpha), alpha };
+  };
+  const skyCl = skyWithClouds(skyDir, veiled(skyRay.L, skyDir.y));
+  const background: N = skyCl.colour.add(
+    skyRay.T.mul(disc).mul(SUN_DISC * (1 - 0.6 * veilShare)).mul(uDay).mul(float(1).sub(skyCl.alpha)),
+  );
 
   // Haze on the scene: three.js fog takes one factor, so dim the far colour by the mean transmittance and
   // put the colour of the in-scattering into the fog colour (exact for the added light).
@@ -139,7 +172,7 @@ export function createAtmosphere(minAltitude: number, sunDir: THREE.Vector3, dus
 
   const skyColour = (dir: N): N => {
     const d: N = normalize(vec3(dir.x, max(dir.y, 0.02), dir.z));
-    return veiled(along(cameraPosition.y, d, float(SKY_RAY_M)).L, d.y);
+    return skyWithClouds(d, veiled(along(cameraPosition.y, d, float(SKY_RAY_M)).L, d.y)).colour;
   };
   return { sun, skyAmbient, groundAmbient, background, fog: fogNode, skyColour };
 }
