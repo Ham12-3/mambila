@@ -21,6 +21,7 @@ import {
 } from "./config";
 import { bilinear } from "./bilinear";
 import type { TerrainData } from "./terrainData";
+import type { TerrainFeatures } from "./terrainFeatures";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -54,7 +55,7 @@ export interface GroundMaterials {
    * @param satellite  satellite colour at that spot (linear)
    * @param normal  geometric world normal from the heights
    */
-  shade(world: N, satellite: N, normal: N): { color: N; normal: N };
+  shade(world: N, satellite: N, normal: N): { color: N; normal: N; rock: N; gully: N; scar: N };
   /** 0..1: grass land cover (grass, shrub, wetland) at world xz (no edge noise). */
   grassAt(xz: N): N;
   /** 0..1: forest land cover at world xz (no edge noise). */
@@ -78,7 +79,7 @@ export function bladeColour(c: N, xz: N): N {
   return grassChroma(xz).mul(luminance(c));
 }
 
-export async function loadGroundMaterials(data: TerrainData): Promise<GroundMaterials> {
+export async function loadGroundMaterials(data: TerrainData, features?: TerrainFeatures): Promise<GroundMaterials> {
   const base = `${import.meta.env.BASE_URL}assets/ground`;
   const manifest: Manifest = await (await fetch(`${base}/ground.json`)).json();
   const loader = new THREE.TextureLoader();
@@ -96,10 +97,15 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
   }));
 
   const weights = buildWeights(data);
-  // Wet stream banks (data.wet from streams.ts), one byte per cell, read without a sampler.
-  const wetPx = new Uint8Array(data.wet.length);
-  for (let i = 0; i < wetPx.length; i++) wetPx[i] = Math.round(data.wet[i] * 255);
-  const wetTex = new THREE.DataTexture(wetPx, data.info.width_px, data.info.height_px, THREE.RedFormat, THREE.UnsignedByteType);
+  // Wet stream banks (data.wet from streams.ts) in R; rock, gullies and red-soil scars (terrainFeatures.ts) in G, B, A.
+  // One texture for all four, read without a sampler: the ground shader has no room for another.
+  const wetPx = new Uint8Array(data.wet.length * 4);
+  for (let i = 0; i < data.wet.length; i++) {
+    wetPx[i * 4] = Math.round(data.wet[i] * 255);
+    if (features) for (let c = 0; c < 3; c++) wetPx[i * 4 + 1 + c] = features.bytes[i * 3 + c];
+  }
+  const wetTex = new THREE.DataTexture(wetPx, data.info.width_px, data.info.height_px, THREE.RGBAFormat, THREE.UnsignedByteType);
+  wetTex.colorSpace = THREE.NoColorSpace;
   wetTex.minFilter = wetTex.magFilter = THREE.NearestFilter;
   wetTex.generateMipmaps = false;
   wetTex.needsUpdate = true;
@@ -131,8 +137,9 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
       // derivatives in uniform control flow); every sample below uses them explicitly.
       const dX: N = dFdx(xz), dY: N = dFdy(xz);
       const c = Math.cos(0.7), s = Math.sin(0.7);
-      // Wet stream banks (streams.ts): 1 at the water, 0 about 10 m out.
-      const wet: N = grid(wetTex, xz.div(vec2(width_m, height_m))).r;
+      // Wet stream banks (streams.ts): 1 at the water, 0 about 10 m out. G, B, A: rock, gully, scar.
+      const site: N = grid(wetTex, xz.div(vec2(width_m, height_m)));
+      const wet: N = site.r;
       const turn = (v: N): N => vec2(v.x.mul(c).sub(v.y.mul(s)), v.x.mul(s).add(v.y.mul(c)));
 
       // Everything below only matters where there is detail, and only for materials that are present,
@@ -213,7 +220,7 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
       // Wet banks: darker, cooler mud (GUESS: no stream photos yet).
       const base: N = blend(false).toVar();
       const lit: N = mix(base, base.mul(vec3(0.42, 0.4, 0.36)), wet.mul(0.85));
-      return { color: lit, normal: normalize(geoNormal.add(vec3(bump.x, 0, bump.y))) };
+      return { color: lit, normal: normalize(geoNormal.add(vec3(bump.x, 0, bump.y))), rock: site.g, gully: site.b, scar: site.a };
     },
   };
 }

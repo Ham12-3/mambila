@@ -53,6 +53,8 @@ export interface StreamNet {
   lengthKm: number;
   /** Share of points where the drawn ground still covers the water's centre line (should be ~0). */
   hidden: number;
+  /** Flow accumulation: how many cells drain through each cell (terrainFeatures.ts draws gullies from it). */
+  acc: Float32Array;
   ms: number;
 }
 
@@ -147,7 +149,7 @@ export function traceStreams(data: TerrainData): StreamNet {
 
   let hidden = 0;
   for (const run of runs) for (let k = 0; k < run.x.length; k++) if (data.groundAt(run.x[k], run.z[k]) > run.y[k] - 0.02) hidden++;
-  return { runs, lengthKm: (points * STEP_M) / 1000, hidden: points ? hidden / points : 0, ms: performance.now() - t0 };
+  return { runs, lengthKm: (points * STEP_M) / 1000, hidden: points ? hidden / points : 0, acc, ms: performance.now() - t0 };
 }
 
 export interface StreamMeshes {
@@ -391,7 +393,7 @@ function ribbonGeometry(pieces: Run[], data: TerrainData): THREE.BufferGeometry 
 }
 
 /** A lumpy, roughly rounded stone, 1 m across before scaling (80 triangles). */
-function rockGeometry(): THREE.BufferGeometry {
+export function rockGeometry(): THREE.BufferGeometry {
   let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, 1);
   g.deleteAttribute("normal");
   g.deleteAttribute("uv");

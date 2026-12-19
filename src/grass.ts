@@ -262,7 +262,7 @@ function buildDensity(data: TerrainData): THREE.DataTexture {
   for (let i = 0; i < W * H; i++) forest[i] = data.classes[i] === 10 ? 1 : 0;
   const near = boxBlur(boxBlur(forest, W, H, 8), W, H, 8);
   for (let i = 0; i < W * H; i++) {
-    px[i * 4] = Math.round((CLASS_DENSITY[data.classes[i]] ?? 0) * (1 - smoothWet(data.wet[i])) * 255);
+    px[i * 4] = Math.round((CLASS_DENSITY[data.classes[i]] ?? 0) * (1 - smoothWet(data.wet[i])) * (1 - data.bare[i]) * 255);
     px[i * 4 + 1] = Math.round(data.wet[i] * 255);
     px[i * 4 + 2] = Math.round(Math.min(1, near[i] * 3) * 255);
   }

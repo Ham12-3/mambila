@@ -11,11 +11,11 @@
 //   by land cover and tinted to the satellite colour (groundMaterials.ts).
 import * as THREE from "three/webgpu";
 import {
-  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, clamp, dFdx, dFdy, float, luminance, max, mix,
+  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, clamp, dFdx, dFdy, float, luminance, max, min, mix,
   Fn, If, mx_noise_float, normalize, smoothstep, texture, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import {
-  BURN_REGROWTH_LIFT, BURN_REGROWTH_MIX, GRASS_GREEN_CHROMA, MID_DETAIL_STRENGTH, GRASS_SIDE_FROM, GRASS_SIDE_MAX, GRASS_SIDE_TO, LOD_SPLIT_FACTOR, NODE_GRID,
+  BURN_REGROWTH_LIFT, BURN_REGROWTH_MIX, GULLY_TINT, ROCK_COLOUR, SCAR_COLOUR, GRASS_GREEN_CHROMA, MID_DETAIL_STRENGTH, GRASS_SIDE_FROM, GRASS_SIDE_MAX, GRASS_SIDE_TO, LOD_SPLIT_FACTOR, NODE_GRID,
 } from "./config";
 import { grassChroma, type GroundMaterials } from "./groundMaterials";
 import type { HeightField } from "./heightField";
@@ -88,7 +88,11 @@ export function createTerrainMesh(
   // The view ray: from the camera for perspective, the camera's own axis for the map view (orthographic).
   const xzPx: N = vec2(vWorld.x, vWorld.z);
   const grassHere: N = ground.grassAt(xzPx), burntHere: N = ground.burnt(xzPx);
-  const vGrass: N = grassHere.mul(float(1).sub(burntHere));
+  // Rock, gullies and red soil (terrainFeatures.ts, realism plan C2-C3), not in the map view (it must match the
+  // satellite image). Grass does not turn straw where the ground is rock or bare soil.
+  const notMap: N = float(1).sub((cameraProjectionMatrix as N).element(3).w);
+  const rockW: N = shaded.rock.mul(notMap), gullyW: N = shaded.gully.mul(notMap), scarW: N = shaded.scar.mul(notMap);
+  const vGrass: N = grassHere.mul(float(1).sub(burntHere)).mul(float(1).sub(min(rockW.add(scarW), 1)));
   const vBurnt: N = grassHere.mul(burntHere);
   const vChroma: N = grassChroma(xzPx);
   const ortho: N = (cameraProjectionMatrix as N).element(3).w;
@@ -123,7 +127,25 @@ export function createTerrainMesh(
     });
     return float(1).add(acc.mul(midWeight));
   })();
-  material.colorNode = grassy.mul(midDetail).mul(mix(float(1), mottle, forestHere.mul(far).mul(MOTTLE_STRENGTH)));
+  const plain: N = grassy.mul(midDetail).mul(mix(float(1), mottle, forestHere.mul(far).mul(MOTTLE_STRENGTH)));
+  // Gullies hold water longer: darker, greener grass along them. Red soil and grey rock take their own colours, with
+  // a little grain (rock in streaks along the contour, as layered outcrops weather); colours are GUESSES from the
+  // two photos (reference/photos/04-grassland-ridges/ -03, -04).
+  const sited: N = Fn(() => {
+    const c: N = plain.mul(mix(vec3(1, 1, 1), vec3(...GULLY_TINT), gullyW)).toVar();
+    If(rockW.add(scarW).greaterThan(0.004), () => {
+      const n1: N = mx_noise_float(xzPx.div(2.3)).mul(0.5).add(mx_noise_float(xzPx.div(0.7).add(vec2(5.1, 9.3))).mul(0.25));
+      const streak: N = mx_noise_float(vec2(xzPx.x.add(xzPx.y).div(9), vWorld.y.div(0.9))).mul(0.35);
+      c.assign(mix(c, vec3(...SCAR_COLOUR).mul(n1.mul(0.5).add(1)), scarW));
+      // Rock breaks through the grass in outcrops a few metres across, not as an even sheet; darker in the cracks.
+      const outcrop: N = smoothstep(-0.15, 0.25, mx_noise_float(xzPx.div(7).add(vec2(3.3, 8.1))).add(rockW.sub(0.5)));
+      const crack: N = smoothstep(0.0, 0.12, mx_noise_float(xzPx.div(1.1).add(vec2(9.7, 1.3))).abs());
+      const rockCol: N = vec3(...ROCK_COLOUR).mul(n1.add(streak).add(1)).mul(mix(0.55, 1, crack));
+      c.assign(mix(c, rockCol, smoothstep(0.1, 0.6, rockW).mul(outcrop)));
+    });
+    return c;
+  })();
+  material.colorNode = sited;
 
   // --- geometry: one tile with a skirt ring ---
   const geometry = new THREE.InstancedBufferGeometry();

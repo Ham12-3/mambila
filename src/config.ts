@@ -167,6 +167,26 @@ export const FOREST_MOSS_SHARE = 0.15;
 /** The leaf-litter photo texture is darker than dead leaves are (luminance 0.046; dry leaf litter is about 0.08-0.15),
  *  which left the floor under the canopy almost black: scaled up, soil and moss with it. */
 export const FOREST_FLOOR_GAIN = 1.8;
+
+/**
+ * Rock, gullies and red soil (realism plan C2-C3, terrainFeatures.ts). Rock: slopes past ROCK_SLOPE_DEG that stand
+ * ROCK_CONVEX_M above the ground 20 m round them (crests and scarp edges, as in the photo the-mambilla-plateau-
+ * nigeria-04), and any slope past CLIFF_SLOPE_DEG. Gullies: flow lines draining GULLY_AREA_M2 or more (and too small for
+ * streams). Scars: red soil on about SCAR_SHARE of grass steeper than SCAR_SLOPE_DEG (photo -03). Linear colours.
+ * All GUESSES from those two photos.
+ */
+export const ROCK_SLOPE_DEG = 26;
+export const ROCK_CONVEX_M = 1.0;
+export const CLIFF_SLOPE_DEG = 45;
+export const GULLY_AREA_M2 = 4000;
+export const SCAR_SLOPE_DEG = 16;
+export const SCAR_SHARE = 0.15;
+export const ROCK_COLOUR: [number, number, number] = [0.15, 0.14, 0.12];
+export const SCAR_COLOUR: [number, number, number] = [0.21, 0.085, 0.045];
+export const GULLY_TINT: [number, number, number] = [0.72, 0.86, 0.62];
+/** Boulders on the rock (rocks.ts): up to BOULDERS_PER_CELL per 10 m cell of full rock, drawn within BOULDER_M. */
+export const BOULDERS_PER_CELL = 7;
+export const BOULDER_M = 600;
 /** Land-cover edges are 10 m pixels; noise moves them by up to this much so they are not straight. */
 export const LANDCOVER_EDGE_WARP_M = 6;
 /**
