@@ -11,6 +11,7 @@ import * as THREE from "three/webgpu";
 import { abs, attribute, cameraPosition, float, max, mix, positionLocal, sin, smoothstep, varying, vec3 } from "three/tsl";
 import { PATH_COLOUR, PATH_MIN_PX_M, PATH_VISIBLE_M, PATH_WIDTH_M } from "./config";
 import type { TerrainData } from "./terrainData";
+import { WET } from "./season";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -267,7 +268,8 @@ export function createPathMeshes(paths: Paths, data: TerrainData): PathMeshes {
   const along: N = varying(attribute("along", "float"), "vPathAlong");
   // Worn and compacted in the middle, soft edges into the grass; patches where it is fainter (less used).
   const wear: N = sin(along.mul(0.11)).mul(0.5).add(sin(along.mul(0.037).add(2.1)).mul(0.5)).mul(0.5).add(0.5);
-  material.colorNode = vec3(...PATH_COLOUR).mul(mix(0.85, 1.15, wear)).mul(mix(1.12, 0.85, abs(across)));
+  // Wet season: darker, wetter earth.
+  material.colorNode = vec3(...PATH_COLOUR).mul(WET ? 0.7 : 1).mul(mix(0.85, 1.15, wear)).mul(mix(1.12, 0.85, abs(across)));
   material.opacityNode = smoothstep(float(1), float(0.4), abs(across)).mul(mix(0.7, 1, wear)).mul(thin);
 
   type Tile = { pos: number[]; acr: number[]; alo: number[]; side: number[]; half: number[]; idx: number[]; cx: number; cz: number };

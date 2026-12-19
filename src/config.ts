@@ -414,6 +414,18 @@ export const GRASS_BLADE_GAIN = 1.08;
 export const GRASS_GREEN_CHROMA: [number, number, number] = [0.934, 1.084, 0.365];
 /** Pale gold of the seed heads on tussock tips (Dec 2025 close-ups; sRGB 200,180,130), luminance 1. */
 export const GRASS_SEED_CHROMA: [number, number, number] = [1.243, 0.98, 0.479];
+/** Wet season (realism plan O1): fresh green blades and the deeper green of lush patches (wet-season photos, Sept 2016
+ *  and June 2019: bright yellow-green slopes, sRGB about 100,130,55; deeper 70,110,40), luminance 1. */
+export const GRASS_WET_CHROMA: [number, number, number] = [0.66, 1.2, 0.1];
+export const GRASS_WET_DEEP_CHROMA: [number, number, number] = [0.5, 1.26, 0.12];
+/** Wet-season grass is lit brighter than the satellite's average (fresh blades, wet sheen; photos: vivid slopes). */
+export const GRASS_WET_GAIN = 1.25;
+/** Dust and haze in the wet season, against the dry season's harmattan (atmosphere.ts dustScale; photos: clearer air,
+ *  far ridges dark blue-green). */
+export const WET_DUST_SCALE = 0.55;
+/** Wet season: grass grows taller (photos: knee to waist high), and few seed heads yet. */
+export const GRASS_WET_HEIGHT_SCALE = 1.3;
+export const GRASS_WET_HEADS = 0.2;
 /** At most this share of green in the greener patches (patches about 40-150 m across; GUESS). */
 export const GRASS_GREEN_SHARE = 0.75;
 /** Burn scars seen from the side: partly regrown, so lighter and greener than the satellite's dark scar. */
@@ -437,3 +449,10 @@ export const TREE_ALPHA_MIP_BOOST = 0.25;
 export const BLOB_FAR_M = 2500;
 export const BLOB_SHADE = 0.62;
 export const BLOB_CROWN_SCALE = 0.85;
+/** Valley mist (realism plan O2, mist.ts): its top is the canopy surface smoothed over MIST_SMOOTH_M, less MIST_BELOW_M;
+ *  mist MIST_DEPTH_M deep is about two thirds opaque; at most MIST_OPACITY; drawn on a MIST_CELL_M grid. GUESSES. */
+export const MIST_SMOOTH_M = 600;
+export const MIST_BELOW_M = 8;
+export const MIST_DEPTH_M = 40;
+export const MIST_OPACITY = 0.75;
+export const MIST_CELL_M = 80;

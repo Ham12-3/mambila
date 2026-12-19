@@ -18,8 +18,9 @@ import {
 } from "three/tsl";
 import {
   SPOROBOLUS_HEIGHT_SCALE, TALL_GRASS_HEAD_CHROMA, TALL_GRASS_HEIGHT_M, TALL_GRASS_NEAR_BOOST, TALL_GRASS_PATCH_M, TALL_GRASS_SHARE,
-  GRASS_FAR_M, GRASS_FAR_SPACING_M, GRASS_GREEN_CHROMA, GRASS_SEED_CHROMA, GRASS_SIDE_MAX, GRASS_HEIGHT_MAX_M, GRASS_HEIGHT_MIN_M, GRASS_MID_M, GRASS_MID_SPACING_M, GRASS_NEAR_M, GRASS_NEAR_SPACING_M,
+  GRASS_WET_HEADS, GRASS_WET_HEIGHT_SCALE, GRASS_FAR_M, GRASS_FAR_SPACING_M, GRASS_GREEN_CHROMA, GRASS_SEED_CHROMA, GRASS_SIDE_MAX, GRASS_HEIGHT_MAX_M, GRASS_HEIGHT_MIN_M, GRASS_MID_M, GRASS_MID_SPACING_M, GRASS_NEAR_M, GRASS_NEAR_SPACING_M,
 } from "./config";
+import { WET } from "./season";
 import { grassChroma, type GroundMaterials } from "./groundMaterials";
 import type { HeightField } from "./heightField";
 import { boxBlur, type TerrainData } from "./terrainData";
@@ -96,8 +97,9 @@ export function createGrass(
     let fade: N = float(1).sub(smoothstep(o.outer - fadeBand, o.outer, dist));
     if (o.inner > 0) fade = fade.mul(smoothstep(o.inner - 3, o.inner, dist));
     // Sporobolus: the ordinary tussock, a little shorter (grazed). Hyparrhenia: tall, in its patches.
-    const shortH: N = mix(GRASS_HEIGHT_MIN_M, GRASS_HEIGHT_MAX_M, h(3)).mul(mix(0.6, 1.3, patchy)).mul(SPOROBOLUS_HEIGHT_SCALE);
-    const tallH: N = mix(TALL_GRASS_HEIGHT_M[0], TALL_GRASS_HEIGHT_M[1], h(3));
+    const season = WET ? GRASS_WET_HEIGHT_SCALE : 1;
+    const shortH: N = mix(GRASS_HEIGHT_MIN_M, GRASS_HEIGHT_MAX_M, h(3)).mul(mix(0.6, 1.3, patchy)).mul(SPOROBOLUS_HEIGHT_SCALE * season);
+    const tallH: N = mix(TALL_GRASS_HEIGHT_M[0], TALL_GRASS_HEIGHT_M[1], h(3)).mul(season);
     const height: N = mix(shortH, tallH, tall)
       .mul(mix(1, 0.25, burnt)).mul(fade).mul(select(present, 1, 0));
 
@@ -134,11 +136,11 @@ export function createGrass(
     const lum: N = luminance(sat);
     const base0: N = mix(grassChroma(p), vec3(...GRASS_GREEN_CHROMA), float(1).sub(smoothstep(0.0, 0.45, t)).mul(0.5));
     // Hyparrhenia stands read red-brown overall in the dry season (tall-stand-hawaii-US, dry-stand-sainte-anne-RE).
-    const base: N = mix(base0, vec3(...TALL_GRASS_HEAD_CHROMA), tall.mul(0.3));
+    const base: N = WET ? base0 : mix(base0, vec3(...TALL_GRASS_HEAD_CHROMA), tall.mul(0.3)); // green in the rains
     // Heads: Sporobolus pale narrow spikes on most tussocks; Hyparrhenia rusty red on nearly all, lower down the stem.
     const headCol: N = mix(vec3(...GRASS_SEED_CHROMA).mul(1.2), vec3(...TALL_GRASS_HEAD_CHROMA), tall);
     const headFrom: N = mix(0.72, 0.5, tall);
-    const headAmt: N = select(h(9).lessThan(mix(0.65, 0.9, tall)), 0.8, 0);
+    const headAmt: N = select(h(9).lessThan(mix(0.65, 0.9, tall).mul(WET ? GRASS_WET_HEADS : 1)), 0.8, 0);
     const blade: N = mix(base, headCol, smoothstep(headFrom, headFrom.add(0.23), t).mul(headAmt));
     // Some red-brown kept, as on the ground beyond (GRASS_SIDE_MAX), so the tussocks match it.
     const colour: N = mix(sat, blade.mul(lum), GRASS_SIDE_MAX).mul(tint).mul(mix(vec3(1, 1, 1), regrowth, burnt.mul(0.6))).mul(tipShade).mul(GRASS_BRIGHTNESS);

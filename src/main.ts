@@ -28,6 +28,7 @@ import { createFarTerrain } from "./farTerrain";
 import { computeTerrainFeatures } from "./terrainFeatures";
 import { createBoulders } from "./rocks";
 import { createPathMeshes, tracePaths } from "./paths";
+import { createMist, mistAmount } from "./mist";
 import {
   ADAPT_MAX, AO_DEPTH_M, ROOTS_LODS_M, ROOTS_MAX_M, ROOTS_SHADOW_M, LIANA_LODS_M, LIANA_MAX_M, LIANA_SHADOW_M, LIANA_LEAF_OWN_COLOUR, CLIMBER_LEAF_OWN_COLOUR, BLOOM_STRENGTH, UNDERGROWTH, UNDERGROWTH_LODS_M, SHRUB_LODS_M, BRACKEN_LODS_M, GRASSLAND_LEAF_OWN_COLOUR, BRACKEN_MAX_M, BRACKEN_SHADOW_M, UNDERGROWTH_OWN_COLOUR, UNDERSTORY_M, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
@@ -52,7 +53,8 @@ async function main(): Promise<void> {
   const [terrain, renderer, satellite] = await Promise.all([
     loadTerrainData(info).then((t) => { loading.done("height data"); return t; }),
     createRenderer(params.forceWebGL),
-    new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}data/satellite/satellite_rgb.jpg`)
+    // The wet season has its own image (cloud-free median of June-October scenes), the dry season the 16 Dec one.
+    new THREE.TextureLoader().loadAsync(`${import.meta.env.BASE_URL}data/${params.season === "wet" ? "satellite_wet" : "satellite"}/satellite_rgb.jpg`)
       .then((t) => { loading.done("satellite image"); return t; }),
   ]);
 
@@ -95,6 +97,10 @@ async function main(): Promise<void> {
   scene.add(boulders.mesh);
   const pathMeshes = createPathMeshes(paths, terrain);
   scene.add(pathMeshes.group);
+  // Morning mist in the valleys (realism plan O2); not in the map view.
+  const mist = params.view && findView(params.view).projection === "orthographic" ? null
+    : createMist(terrain, heights, mistAmount(params.time, params.season === "wet"));
+  if (mist) scene.add(mist);
   if (farTerrain) scene.add(farTerrain.group);
   const forest = species ? createForest(terrain, heights, satellite, await species, await undergrowth!) : null;
   if (forest) scene.add(forest.group);
@@ -235,6 +241,7 @@ async function main(): Promise<void> {
       const under = canopy > 10 && c.y < g + 0.7 * canopy;
       if (farTerrain) farTerrain.group.visible = !under;
       pathMeshes.group.visible = !under; // paths keep out of the forest: none to see from under the crowns
+      if (mist) mist.visible = !under; // the valley mist is seen from above the crowns, not from under them
     }
     grass.update(camera);
     streamMeshes.update(camera);

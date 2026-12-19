@@ -7,7 +7,7 @@ import { positionWorld, uniform, varying } from "three/tsl";
 import { CSMShadowNode } from "three/addons/csm/CSMShadowNode.js";
 import { createAtmosphere } from "./atmosphere";
 import { createClouds } from "./clouds";
-import { SHADOW_CASCADES, SHADOW_FAR_M, SHADOW_MAP_PX } from "./config";
+import { SHADOW_CASCADES, SHADOW_FAR_M, SHADOW_MAP_PX, WET_DUST_SCALE } from "./config";
 import type { Season } from "./params";
 import type { SunHorizon } from "./sunHorizon";
 
@@ -88,7 +88,7 @@ export function setupSky(
   const sun = sunPosition(hour, season);
   // No clouds without haze: the map view matches the satellite image, which has neither.
   const clouds = haze && cloudCover > 0 ? createClouds(cloudCover) : null;
-  const air = createAtmosphere(minAltitude, sun.direction, season === "wet" ? 1.4 : 1, clouds);
+  const air = createAtmosphere(minAltitude, sun.direction, season === "wet" ? WET_DUST_SCALE : 1, clouds);
 
   const sunLight = new THREE.DirectionalLight(air.sun, 1);
   // Land and far-canopy shadows multiply the sun wherever it lights something.

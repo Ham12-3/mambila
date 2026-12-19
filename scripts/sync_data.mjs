@@ -13,7 +13,7 @@ const dst = path.join(root, "public", "data");
 const USED = [
   "terrain/terrain.json", "terrain/height.f32",
   "landcover/classes.png", "landcover/landcover.json",
-  "satellite/satellite_rgb.jpg", "satellite/nbr.png",
+  "satellite/satellite_rgb.jpg", "satellite/nbr.png", "satellite_wet/satellite_rgb.jpg",
   "terrain_far/far.json", "terrain_far/height_far.f32", "terrain_far/classes_far.png",
 ];
 

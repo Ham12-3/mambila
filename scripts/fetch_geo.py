@@ -22,6 +22,11 @@ Run:           python3 scripts/fetch_geo.py                     (Ngel Nyaki, 12 
                python3 scripts/fetch_geo.py --bbox 11.00 7.03 11.12 7.14 --res 5
                python3 scripts/fetch_geo.py --skip terrain landcover satellite   (burn ratio only)
                python3 scripts/fetch_geo.py --far-only                  (the far ring only, see below)
+               python3 scripts/fetch_geo.py --wet-season                (a wet-season colour image, see below)
+
+Wet season (--wet-season): a cloud-free mosaic of the least cloudy Sentinel-2 scenes from June to October (each pixel
+  from the first scene whose scene classification calls it clear) into data/satellite_wet/ (satellite_rgb.jpg and
+  satellite.json, same grid), for the app's ?season=wet. Nothing else is touched.
 
 Far ring (--far-only, or every full run): coarse real terrain for the horizon, past the edge of the main grid:
   data/terrain_far/height_far.f32   float32, 200 m pixels, 160 km square centred on the main grid, same CRS
@@ -309,7 +314,7 @@ def s3_to_https(href):
     return href
 
 
-def do_satellite(bbox, grid, out, dates, max_cloud, months):
+def do_satellite(bbox, grid, out, dates, max_cloud, months, folder="satellite", clear_only=False):
     try:
         from pystac_client import Client
     except ImportError:
@@ -336,8 +341,9 @@ def do_satellite(bbox, grid, out, dates, max_cloud, months):
     items.sort(key=lambda i: i.properties.get("eo:cloud_cover", 100))
     rgb = np.zeros((3, grid["height"], grid["width"]), dtype=np.uint8)
     used = []
+    stack, used_first, first = [], [], None
     with rasterio.Env(AWS_NO_SIGN_REQUEST="YES", GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
-        for it in items[:8]:
+        for it in items[:(14 if clear_only else 8)]:
             asset = it.assets.get("visual")
             if asset is None:
                 continue
@@ -348,18 +354,58 @@ def do_satellite(bbox, grid, out, dates, max_cloud, months):
                     for b in range(3):
                         reproject(rasterio.band(src, b + 1), part[b], dst_transform=grid["transform"],
                                   dst_crs=grid["crs"], resampling=Resampling.bilinear, dst_nodata=0)
+                ok = part.sum(axis=0) > 0
+                if clear_only:
+                    # Only pixels the scene classification calls clear (vegetation, bare, water), with the cloud and
+                    # shadow mask grown by about 60 m, as cloud edges and thin shadows are often missed.
+                    scl_asset = it.assets.get("scl")
+                    if scl_asset is None:
+                        continue
+                    with rasterio.open("/vsicurl/" + s3_to_https(scl_asset.href)) as src:
+                        scl = np.zeros((grid["height"], grid["width"]), dtype=np.uint8)
+                        reproject(rasterio.band(src, 1), scl, dst_transform=grid["transform"], dst_crs=grid["crs"],
+                                  resampling=Resampling.nearest, dst_nodata=0)
+                    bad = ~np.isin(scl, (4, 5, 6))
+                    for _ in range(6):
+                        bad = bad | np.roll(bad, 1, 0) | np.roll(bad, -1, 0) | np.roll(bad, 1, 1) | np.roll(bad, -1, 1)
+                    ok &= ~bad
             except Exception as e:
                 log(f"skip {it.id}: {e}")
                 continue
+            if clear_only:
+                # Keep every clear look at each pixel; the median of them is taken below (drops leftover cloud wisps
+                # and shadows that the classification missed in one scene but not in the others).
+                lum = part.astype(np.float32).mean(axis=0)
+                ok &= (lum > 12) & (lum < 165)
+                look = part.astype(np.float32)
+                look[:, ~ok] = np.nan
+                stack.append(look)
+                if not used_first:
+                    first = part.copy(); used_first.append(1)
+                used.append({"id": it.id, "date": str(it.datetime), "cloud_cover": it.properties.get("eo:cloud_cover")})
+                seen = np.isfinite(np.stack([l[0] for l in stack])).sum(axis=0)
+                log(f"used {it.id} ({it.properties.get('eo:cloud_cover')}% cloud), pixels seen clear at least twice {np.mean(seen >= 2):.1%}")
+                if len(stack) >= 10 or (len(stack) >= 4 and np.mean(seen >= 3) > 0.99):
+                    break
+                continue
             empty = rgb.sum(axis=0) == 0
-            fill = empty & (part.sum(axis=0) > 0)
+            fill = empty & ok
             rgb[:, fill] = part[:, fill]
             used.append({"id": it.id, "date": str(it.datetime), "cloud_cover": it.properties.get("eo:cloud_cover")})
             coverage = 1 - (rgb.sum(axis=0) == 0).mean()
             log(f"used {it.id} ({it.properties.get('eo:cloud_cover')}% cloud), coverage {coverage:.1%}")
             if coverage > 0.995:
                 break
-    d = out / "satellite"
+    if clear_only and stack:
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            med = np.nanmedian(np.stack(stack), axis=0)
+        never = ~np.isfinite(med[0])
+        med[:, never] = first[:, never]
+        log(f"median of {len(stack)} scenes; {never.mean():.2%} of pixels never seen clear (first scene used there)")
+        rgb = np.clip(np.round(med), 0, 255).astype(np.uint8)
+    d = out / folder
     d.mkdir(parents=True, exist_ok=True)
     Image.fromarray(np.moveaxis(rgb, 0, -1)).save(d / "satellite_rgb.jpg", quality=92)
     (d / "satellite.json").write_text(json.dumps({
@@ -421,6 +467,7 @@ def main():
     ap.add_argument("--dem-file", help="use a local DEM GeoTIFF instead of downloading")
     ap.add_argument("--landcover-file", help="use a local WorldCover GeoTIFF instead of streaming")
     ap.add_argument("--far-only", action="store_true", help="make only the far ring (data/terrain_far/)")
+    ap.add_argument("--wet-season", action="store_true", help="make only a wet-season colour image (data/satellite_wet/)")
     a = ap.parse_args()
 
     p = PRESETS[a.preset]
@@ -434,6 +481,9 @@ def main():
 
     if a.far_only:
         do_far(grid, out)
+        return
+    if a.wet_season:
+        do_satellite(bbox, grid, out, a.dates, max(a.max_cloud, 40), {6, 7, 8, 9, 10}, folder="satellite_wet", clear_only=True)
         return
     if "terrain" not in a.skip:
         do_terrain(bbox, grid, out, a.dem_file)

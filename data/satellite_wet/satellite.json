@@ -1,0 +1,46 @@
+{
+  "scenes": [
+    {
+      "id": "S2B_32NQN_20260619_0_L2A",
+      "date": "2026-06-19 09:48:51.116000+00:00",
+      "cloud_cover": 3.570572
+    },
+    {
+      "id": "S2A_32NQN_20260825_0_L2A",
+      "date": "2026-08-25 09:49:07.619000+00:00",
+      "cloud_cover": 4.851656
+    },
+    {
+      "id": "S2A_32NQN_20231028_0_L2A",
+      "date": "2023-10-28 09:48:52.604000+00:00",
+      "cloud_cover": 5.871025
+    },
+    {
+      "id": "S2A_32NQN_20261014_0_L2A",
+      "date": "2026-10-14 09:49:04.026000+00:00",
+      "cloud_cover": 9.841918
+    },
+    {
+      "id": "S2B_32NQN_20261007_0_L2A",
+      "date": "2026-10-07 09:48:52.287000+00:00",
+      "cloud_cover": 10.80381
+    },
+    {
+      "id": "S2A_32NQN_20261024_0_L2A",
+      "date": "2026-10-24 09:49:00.546000+00:00",
+      "cloud_cover": 12.332978
+    },
+    {
+      "id": "S2B_32NQN_20261017_0_L2A",
+      "date": "2026-10-17 09:48:51.665000+00:00",
+      "cloud_cover": 14.544922
+    },
+    {
+      "id": "S2A_32NQN_20241022_0_L2A",
+      "date": "2024-10-22 09:48:52.587000+00:00",
+      "cloud_cover": 16.55474
+    }
+  ],
+  "note": "Least cloudy scenes first. Cloud shadows may remain; use this for large-scale colour only.",
+  "attribution": "Contains modified Copernicus Sentinel data, processed via Element 84 Earth Search"
+}

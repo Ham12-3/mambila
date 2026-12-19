@@ -17,11 +17,12 @@ import {
   cameraPosition, dFdx, dFdy, float, floor, Fn, fract, If, luminance, max, mix, mx_noise_float, normalize, sin, smoothstep, texture, vec2, vec3,
 } from "three/tsl";
 import {
-  BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, FOREST_SOIL, FOREST_MOSS, FOREST_BARE_SHARE, FOREST_MOSS_SHARE, FOREST_FLOOR_GAIN, GRASS_BLADE_CHROMA, GRASS_BLADE_GAIN, GRASS_GREEN_CHROMA, GRASS_GREEN_SHARE, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
+  BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, GRASS_WET_CHROMA, GRASS_WET_DEEP_CHROMA, GRASS_WET_GAIN, FOREST_SOIL, FOREST_MOSS, FOREST_BARE_SHARE, FOREST_MOSS_SHARE, FOREST_FLOOR_GAIN, GRASS_BLADE_CHROMA, GRASS_BLADE_GAIN, GRASS_GREEN_CHROMA, GRASS_GREEN_SHARE, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
 } from "./config";
 import { bilinear } from "./bilinear";
 import type { TerrainData } from "./terrainData";
 import type { TerrainFeatures } from "./terrainFeatures";
+import { WET } from "./season";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -71,6 +72,8 @@ export interface GroundMaterials {
 export function grassChroma(xz: N): N {
   const n: N = mx_noise_float(xz.mul(0.022)).add(mx_noise_float(xz.mul(0.07).add(vec2(31.7, 12.9))).mul(0.5));
   const green: N = smoothstep(-0.3, 0.3, n).mul(GRASS_GREEN_SHARE);
+  // Wet season: fresh green everywhere, deeper in the lush patches.
+  if (WET) return mix(vec3(...GRASS_WET_CHROMA), vec3(...GRASS_WET_DEEP_CHROMA), green).mul(GRASS_WET_GAIN);
   return mix(vec3(...GRASS_BLADE_CHROMA), vec3(...GRASS_GREEN_CHROMA), green).mul(GRASS_BLADE_GAIN);
 }
 
@@ -118,8 +121,9 @@ export async function loadGroundMaterials(data: TerrainData, features?: TerrainF
   // Data grids are read without samplers (bilinear.ts): the ground shader is at the sampler limit.
   const grid = (tex: THREE.Texture, uv: N): N => bilinear(tex, width_px, height_px, uv);
 
+  // Burn scars are a dry-season thing (the burn ratio is from the 16 Dec image): none in the wet season.
   const burntAt = (uv: N): N =>
-    smoothstep(BURN_NBR_START, BURN_NBR_FULL, grid(nbr, uv).r.mul(2).sub(1));
+    WET ? float(0) : smoothstep(BURN_NBR_START, BURN_NBR_FULL, grid(nbr, uv).r.mul(2).sub(1));
 
   return {
     burnt: (xz) => burntAt(xz.div(vec2(width_m, height_m))),
