@@ -2,8 +2,14 @@
 //
 // - Wind in the grass in the open, leaves rustling under the trees: generated noise, filtered, its loudness
 //   following the same rolling gusts as the grass and trees (wind.ts gustAt).
-// - Stream water near streams: generated noise and small bubble chirps, placed at the nearest stream point.
-// - Insects: a day buzz inside the forest, crickets everywhere at night. Generated, and the least convincing part.
+// - Stream water near streams: a recorded stream (public/assets/audio/ambience/, CC0) and small generated bubble
+//   chirps, placed at the nearest stream point.
+// - Insects: a generated day buzz inside the forest; at night three recorded African crickets (CC0 / CC BY,
+//   ASSET_LICENSES.md), each looping out of step with the others, the forest one under the trees, the field
+//   crickets in the open. Frogs are left out: mostly silent in the December dry season.
+// - Under the canopy (realism plan N2): a short echo and duller highs, as sound is in a forest.
+// - Footsteps in walk mode (N3): generated, dry grass crunch, leaf-litter crackle, or a wet squelch by streams.
+// - Leaves (N4): rustle near trees rising with each gust as it reaches them, with a quick flutter in it.
 // - Birds: real calls (public/assets/audio/birds/birds.json, open licences, ASSET_LICENSES.md) of species
 //   recorded at Ngel Nyaki, chosen by habitat: forest birds under the trees, grassland birds in the open,
 //   edge birds where the two meet. More at dawn and dusk, almost none at night. Played from random spots
@@ -34,6 +40,9 @@ export function createSoundscape(data: TerrainData, streams: StreamNet, hour: nu
     ctx = new AudioContext();
     parts = buildParts(ctx);
     void loadBirds(ctx, parts);
+    void loadAmbience(ctx, parts);
+    // Dev only: test scripts can record what the app plays (the compressor's output).
+    if (import.meta.env.DEV) (window as unknown as { __SOUND_OUT__: unknown }).__SOUND_OUT__ = { ctx, out: parts.out };
   };
   window.addEventListener("pointerdown", start);
   window.addEventListener("keydown", (ev) => {
@@ -84,7 +93,9 @@ export function createSoundscape(data: TerrainData, streams: StreamNet, hour: nu
   const birdActivity = smoothHours([[0, 0.02], [5, 0.05], [6, 1], [8, 0.9], [11, 0.45], [15, 0.4], [17.5, 0.8], [18.7, 0.5], [19.5, 0.03], [24, 0.02]]);
   const nightness = smoothHours([[0, 1], [5.2, 1], [6.4, 0], [18.4, 0], [19.4, 1], [24, 1]]);
 
-  let lastSample = 0, forest = 0, open = 1, waterNear = 0, high = 0, nextBird = 0, lastSpecies = "";
+  let lastSample = 0, forest = 0, open = 1, waterNear = 0, high = 0, nextBird = 0, lastSpecies = "", trees = 0;
+  // Footsteps: distance walked since the last step, and where the camera was.
+  let stepDist = 0, lastX = NaN, lastZ = NaN, lastT = 0, stepSide = 1;
   const stream = { x: 0, z: 0 };
   const fwd = new THREE.Vector3(), up = new THREE.Vector3();
 
@@ -109,6 +120,8 @@ export function createSoundscape(data: TerrainData, streams: StreamNet, hour: nu
         high = smooth01(15, 150, above); // ground sounds fade as you climb
         forest = forestShare(p.x, p.z);
         open = 1 - forest;
+        // Trees within about 60 m, for the leaves: a forest edge rustles even from the grass beside it.
+        trees = Math.max(forest, 0.7 * forestShare(p.x + 30, p.z), 0.7 * forestShare(p.x - 30, p.z), 0.7 * forestShare(p.x, p.z + 30), 0.7 * forestShare(p.x, p.z - 30));
         const s = nearestStream(p.x, p.z);
         waterNear = s.d < Infinity ? 1 - smooth01(5, 45, Math.hypot(s.d, Math.max(0, above - 2))) : 0;
         stream.x = s.x; stream.z = s.z;
@@ -118,9 +131,17 @@ export function createSoundscape(data: TerrainData, streams: StreamNet, hour: nu
       const g = gustAt(p.x, p.z, wind.time.value);
       const T = 0.4;
       parts.grassWind.gain.setTargetAtTime(0.11 * w * (0.35 + g) * (0.25 + 0.75 * open) * (0.5 + 0.5 * ground), now, T);
-      parts.leafWind.gain.setTargetAtTime(0.09 * w * g * g * forest * ground, now, T);
+      // Leaves: little in a lull, rising steeply as a gust reaches the trees; the flutter quickens with it.
+      const gust = smooth01(0.15, 0.95, g);
+      parts.leafWind.gain.setTargetAtTime(0.13 * w * gust * Math.sqrt(gust) * trees * ground, now, 0.25);
+      parts.leafFlutter.frequency.setTargetAtTime(6 + 10 * gust, now, 0.3);
+      // Under the canopy: an echo, and the highs dulled (more so deeper in).
+      parts.echo.gain.setTargetAtTime(0.45 * forest * ground, now, 0.6);
+      parts.tone.frequency.setTargetAtTime(18000 - 9500 * forest * ground, now, 0.6);
       parts.lowWind.gain.setTargetAtTime(0.12 * w * (0.3 + g) * (0.4 + 0.6 * high), now, T);
-      parts.water.gain.setTargetAtTime(0.16 * waterNear * ground, now, T);
+      // Generated water fades to a trickle under the recording once that has loaded.
+      parts.water.gain.setTargetAtTime((parts.recWater ? 0.05 : 0.16) * waterNear * ground, now, T);
+      if (parts.recWater) parts.recWater.gain.setTargetAtTime(0.5 * waterNear * ground, now, T);
       // The waterfall: a deep roar heard through the forest, loud at the pool (GUESSES: no recording of it).
       if (fall) {
         const d = Math.hypot(p.x - fall.x, (p.y - fall.y) * 0.5, p.z - fall.z);
@@ -132,7 +153,29 @@ export function createSoundscape(data: TerrainData, streams: StreamNet, hour: nu
       parts.waterPan.positionZ.setTargetAtTime(stream.z, now, 0.2);
       const night = nightness(hour);
       parts.cicadas.gain.setTargetAtTime(0.035 * (1 - night) * forest * ground, now, T);
-      parts.crickets.gain.setTargetAtTime(0.03 * night * ground, now, T);
+      parts.crickets.gain.setTargetAtTime((parts.recCrickets.length ? 0 : 0.03) * night * ground, now, T);
+      for (const c of parts.recCrickets) {
+        c.gain.gain.setTargetAtTime(0.32 * night * ground * (c.forest ? 0.3 + 0.7 * forest : 0.3 + 0.7 * open), now, 1.5);
+      }
+
+      // Footsteps when walking: a step every 0.7 m or so (shorter, quicker steps when running).
+      const dt = now - lastT;
+      lastT = now;
+      if (Number.isFinite(lastX) && dt > 0 && dt < 0.5) {
+        const moved = Math.hypot(p.x - lastX, p.z - lastZ), speed = moved / dt;
+        const onFoot = p.y - data.groundAt(p.x, p.z) < 2.5;
+        if (onFoot && speed > 0.3 && speed < 12) {
+          stepDist += moved;
+          const stride = speed > 3 ? 1.1 : 0.72;
+          if (stepDist > stride) {
+            stepDist = 0;
+            stepSide = -stepSide;
+            const surface = waterNear > 0.75 ? "wet" : forest > 0.5 ? "litter" : "grass";
+            footstep(ctx, parts.steps, surface, stepSide, Math.min(1.3, 0.75 + speed * 0.08));
+          }
+        } else stepDist = 0.5;
+      }
+      lastX = p.x; lastZ = p.z;
 
       // Water bubbles: little rising chirps near streams.
       if (waterNear > 0.05 && Math.random() < waterNear * 0.25) bubble(ctx, parts.water, now);
@@ -158,16 +201,28 @@ export function createSoundscape(data: TerrainData, streams: StreamNet, hour: nu
 
 interface LoadedBird { clip: BirdClip; buffer: AudioBuffer }
 interface Parts {
-  master: GainNode; grassWind: GainNode; leafWind: GainNode; lowWind: GainNode; water: GainNode; waterPan: PannerNode; fall: GainNode; fallPan: PannerNode;
-  cicadas: GainNode; crickets: GainNode; birdBus: GainNode; birds: LoadedBird[]; playing: number;
+  master: GainNode; grassWind: GainNode; leafWind: GainNode; leafFlutter: OscillatorNode; lowWind: GainNode; water: GainNode; waterPan: PannerNode;
+  fall: GainNode; fallPan: PannerNode; cicadas: GainNode; crickets: GainNode; birdBus: GainNode; birds: LoadedBird[]; playing: number;
+  /** Forest space: the echo's level and the lowpass that dulls the highs. */
+  echo: GainNode; tone: BiquadFilterNode; steps: GainNode; out: AudioNode;
+  /** Recordings, once loaded (null / empty before). */
+  recWater: GainNode | null; recCrickets: { gain: GainNode; forest: boolean }[];
 }
 
 function buildParts(ctx: AudioContext): Parts {
   const comp = ctx.createDynamicsCompressor();
   comp.threshold.value = -14; comp.ratio.value = 3;
   comp.connect(ctx.destination);
+  // Everything goes through master, then a lowpass (duller under the canopy), then straight out and through a short
+  // forest echo: a synthetic impulse of decaying, darkening noise (GUESS: about 1 s, no recording of the forest).
   const master = ctx.createGain();
-  master.connect(comp);
+  const tone = ctx.createBiquadFilter(); tone.type = "lowpass"; tone.frequency.value = 18000; tone.Q.value = 0.5;
+  master.connect(tone);
+  tone.connect(comp);
+  const conv = ctx.createConvolver();
+  conv.buffer = forestImpulse(ctx, 1.1);
+  const echo = ctx.createGain(); echo.gain.value = 0;
+  tone.connect(conv); conv.connect(echo); echo.connect(comp);
 
   const noise = noiseBuffer(ctx, 6);
   const loop = () => { const s = ctx.createBufferSource(); s.buffer = noise; s.loop = true; s.loopStart = Math.random() * 3; s.start(0, Math.random() * 5); return s; };
@@ -183,7 +238,12 @@ function buildParts(ctx: AudioContext): Parts {
   // Wind: a soft hiss through dry grass, a brighter rustle of leaves, a low rumble that is louder up high.
   const grassBand = bp(1400, 0.5);
   const grassWind = chain(loop(), grassBand, lp(5000));
-  const leafWind = chain(loop(), hp(2500), bp(4200, 0.7));
+  // Leaves: a bright rustle with a quick flutter in its loudness (6-16 Hz), quicker in a strong gust.
+  const flutterGate = ctx.createGain(); flutterGate.gain.value = 0.6;
+  const leafFlutter = ctx.createOscillator(); leafFlutter.type = "triangle"; leafFlutter.frequency.value = 8;
+  const flutterAmt = ctx.createGain(); flutterAmt.gain.value = 0.4;
+  leafFlutter.connect(flutterAmt); flutterAmt.connect(flutterGate.gain); leafFlutter.start();
+  const leafWind = chain(loop(), hp(2500), bp(4200, 0.7), flutterGate);
   const lowWind = chain(loop(), lp(260));
   // Slow random wobble in the grass hiss's colour, so it does not sound like a fan.
   wobble(ctx, grassBand.frequency, 350);
@@ -229,7 +289,11 @@ function buildParts(ctx: AudioContext): Parts {
   }
 
   const birdBus = ctx.createGain(); birdBus.gain.value = 1.8; birdBus.connect(master);
-  return { master, grassWind, leafWind, lowWind, water, waterPan, fall, fallPan, cicadas, crickets, birdBus, birds: [], playing: 0 };
+  const steps = ctx.createGain(); steps.gain.value = 1; steps.connect(master);
+  return {
+    master, grassWind, leafWind, leafFlutter, lowWind, water, waterPan, fall, fallPan, cicadas, crickets, birdBus, birds: [], playing: 0,
+    echo, tone, steps, out: comp, recWater: null, recCrickets: [],
+  };
 }
 
 async function loadBirds(ctx: AudioContext, parts: Parts): Promise<void> {
@@ -242,6 +306,88 @@ async function loadBirds(ctx: AudioContext, parts: Parts): Promise<void> {
     } catch (e) { console.warn(`[sound] could not load ${clip.file}`, e); }
   }));
   console.info(`[sound] ${parts.birds.length} bird calls loaded`);
+}
+
+/** The recorded loops (public/assets/audio/ambience/, ASSET_LICENSES.md): stream water at the stream panner, and three
+ *  crickets, each looping at its own rate from its own start, panned apart and drifting, so the chorus never repeats. */
+async function loadAmbience(ctx: AudioContext, parts: Parts): Promise<void> {
+  const base = `${import.meta.env.BASE_URL}assets/audio/ambience/`;
+  const load = async (f: string) => ctx.decodeAudioData(await (await fetch(base + f)).arrayBuffer());
+  const play = (buf: AudioBuffer, rate: number) => {
+    const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.playbackRate.value = rate;
+    s.start(0, Math.random() * buf.duration);
+    return s;
+  };
+  try {
+    const water = await load("stream-water.mp3");
+    const g = ctx.createGain(); g.gain.value = 0;
+    play(water, 1).connect(g); g.connect(parts.waterPan);
+    parts.recWater = g;
+  } catch (e) { console.warn("[sound] stream recording not loaded", e); }
+  for (const [file, forest, pan] of [["crickets-ankasa.mp3", true, -0.4], ["crickets-brachytrupes.mp3", false, 0.5], ["crickets-gryllus.mp3", false, -0.1]] as const) {
+    try {
+      const buf = await load(file);
+      const g = ctx.createGain(); g.gain.value = 0;
+      const sp = ctx.createStereoPanner(); sp.pan.value = pan;
+      wobble(ctx, sp.pan, 0.5);
+      play(buf, 0.97 + Math.random() * 0.06).connect(g); g.connect(sp); sp.connect(parts.master);
+      parts.recCrickets.push({ gain: g, forest });
+    } catch (e) { console.warn(`[sound] ${file} not loaded`, e); }
+  }
+  console.info(`[sound] recordings: stream ${parts.recWater ? "yes" : "no"}, ${parts.recCrickets.length} crickets`);
+}
+
+/** One step: generated noise shaped for the ground underfoot. GUESSES by ear (no recordings). */
+function footstep(ctx: AudioContext, out: AudioNode, surface: "grass" | "litter" | "wet", side: number, level: number): void {
+  const now = ctx.currentTime;
+  const pan = ctx.createStereoPanner(); pan.pan.value = 0.12 * side; pan.connect(out);
+  const burst = (t: number, dur: number, f: number, q: number, gain: number, type: BiquadFilterType = "bandpass") => {
+    const n = Math.ceil(ctx.sampleRate * (dur + 0.02));
+    const buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(); s.buffer = buf;
+    const f1 = ctx.createBiquadFilter(); f1.type = type; f1.frequency.value = f; f1.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, now + t);
+    g.gain.linearRampToValueAtTime(gain * level, now + t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0005, now + t + dur);
+    s.connect(f1); f1.connect(g); g.connect(pan);
+    s.start(now + t); s.stop(now + t + dur + 0.02);
+    s.onended = () => { s.disconnect(); g.disconnect(); };
+    return f1;
+  };
+  if (surface === "grass") {
+    // Dry stems crushing: a soft thud and a run of small crunches.
+    burst(0, 0.06, 180, 0.7, 0.08, "lowpass");
+    for (let k = 0; k < 6; k++) burst(0.005 + Math.random() * 0.09, 0.02 + Math.random() * 0.03, 2500 + Math.random() * 3000, 1.2, 0.05 + Math.random() * 0.05);
+  } else if (surface === "litter") {
+    // Dead leaves: sharper, drier crackles and a deeper thud on soft ground.
+    burst(0, 0.08, 150, 0.7, 0.1, "lowpass");
+    for (let k = 0; k < 10; k++) burst(0.01 + Math.random() * 0.13, 0.008 + Math.random() * 0.02, 2000 + Math.random() * 5000, 2, 0.04 + Math.random() * 0.07);
+  } else {
+    // Wet bank: a dull squelch, its pitch falling.
+    const f = burst(0, 0.17, 700, 3, 0.12);
+    f.frequency.setValueAtTime(700, now);
+    f.frequency.exponentialRampToValueAtTime(260, now + 0.15);
+    burst(0, 0.05, 220, 0.7, 0.07, "lowpass");
+  }
+}
+
+/** A forest's short echo: stereo noise decaying over `seconds`, losing its highs as it fades. */
+function forestImpulse(ctx: AudioContext, seconds: number): AudioBuffer {
+  const n = Math.floor(ctx.sampleRate * seconds);
+  const buf = ctx.createBuffer(2, n, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) {
+    const d = buf.getChannelData(c);
+    let lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / n;
+      const a = 0.08 + 0.85 * t; // the filter closes as the echo fades
+      lp += (Math.random() * 2 - 1 - lp) * (1 - a);
+      d[i] = lp * Math.exp(-5 * t) * (i < ctx.sampleRate * 0.012 ? i / (ctx.sampleRate * 0.012) : 1);
+    }
+  }
+  return buf;
 }
 
 /** One call: a 3-8 s piece of a clip, from a random spot around the listener, high up for forest birds. */

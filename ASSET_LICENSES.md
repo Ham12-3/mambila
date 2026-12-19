@@ -42,7 +42,18 @@ Data (not assets, listed for attribution): data/satellite/nbr.png is derived fro
 
 ## Sounds
 
-Bird calls: research-grade iNaturalist recordings, open licences only (CC0, CC BY). Species are birds recorded at Ngel Nyaki (GBIF), approved by the user on 2026-12-17; none of the recordings are from the plateau itself. Wind, stream water and insects are generated in the browser (src/sound.ts), no recordings.
+Bird calls: research-grade iNaturalist recordings, open licences only (CC0, CC BY). Species are birds recorded at Ngel Nyaki (GBIF), approved by the user on 2026-12-17; none of the recordings are from the plateau itself. Wind, day insects, footsteps and the forest echo are generated in the browser (src/sound.ts).
+
+Ambience (approved by the user on 2026-12-19): stream water and three night crickets, none from the plateau (no openly licensed recordings from Nigeria or Cameroon were found). Each was trimmed, made mono, high-passed, loudness-levelled (-23 LUFS) and made into a seamless loop (its end crossfaded into its start).
+
+| File | Source | Author | Licence | Notes |
+|---|---|---|---|---|
+| audio/ambience/stream-water.mp3 | https://commons.wikimedia.org/wiki/File:433589_jackthemurray_stream-river-water-up-close.wav (from https://freesound.org/people/jackthemurray/sounds/433589/) | jackthemurray | CC0 1.0 | A small stream close up; 36 s of it as a 33 s loop |
+| audio/ambience/crickets-ankasa.mp3 | https://www.inaturalist.org/observations/261999990 | Antoine Thivolle | CC BY 4.0 | Crickets (Gryllidae) at night, Ankasa, Ghana (West African forest); 13 s as a 12 s loop; played under the trees |
+| audio/ambience/crickets-brachytrupes.mp3 | https://www.inaturalist.org/observations/149620639 | Nogga_Eugene | CC0 1.0 | Giant cricket (*Brachytrupes*), Karibib, Namibia; 10 s as a 9 s loop; played in the open |
+| audio/ambience/crickets-gryllus.mp3 | https://www.inaturalist.org/observations/239263985 | Karim Haddad | CC BY 4.0 | Two-spotted field cricket (*Gryllus bimaculatus*, native across Africa), Constantine, Algeria; 23 s as a 22 s loop; played in the open |
+
+Bird calls:
 
 | File | Source | Author | Licence | Notes |
 |---|---|---|---|---|
