@@ -76,6 +76,9 @@ export interface Sky {
   /** Sky colour in a world direction (TSL), for water reflections. */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   skyColour(dir: any): any;
+  /** How much sun reaches a world point past hills and clouds (TSL, 0..1), or null when nothing can block it. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  sunVisibility(world: any): any;
 }
 
 export function setupSky(
@@ -123,6 +126,10 @@ export function setupSky(
   return {
     sun,
     skyColour: air.skyColour,
+    sunVisibility: (world) => {
+      const l = horizon ? horizon.visibility(world) : null, c = clouds ? clouds.shadow(world, sun.direction) : null;
+      return l && c ? l.mul(c) : l ?? c;
+    },
     clearCloudShadows: (points) => (clouds ? clouds.clearShadowsOn(points, sun.direction) : 0),
     attach(camera, renderer) {
       node._init({ camera, renderer });

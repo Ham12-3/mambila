@@ -2,7 +2,7 @@
 // rock bands have some relief close up. One instanced draw call (plus shadow passes); only the boulders within
 // BOULDER_M of the camera are drawn, re-picked when the camera has moved. Sizes and numbers are GUESSES.
 import * as THREE from "three/webgpu";
-import { mix, positionWorld, normalWorld, smoothstep, vec3 } from "three/tsl";
+import { mix, positionLocal, positionWorld, normalWorld, smoothstep, vec3 } from "three/tsl";
 import { BOULDER_M, BOULDERS_PER_CELL } from "./config";
 import { rockGeometry } from "./streams";
 import type { TerrainData } from "./terrainData";
@@ -44,7 +44,8 @@ export function createBoulders(data: TerrainData, features: TerrainFeatures): Bo
   const top: N = smoothstep(0.3, 0.9, normalWorld.y);
   material.colorNode = mix(vec3(0.13, 0.125, 0.11), vec3(0.17, 0.17, 0.13), top).mul(
     mix(0.85, 1.15, smoothstep(-2, 2, positionWorld.x.mul(0.7).add(positionWorld.z.mul(1.3)).sin())),
-  );
+  // Contact shade (realism plan P2): darker where the stone meets the ground, as little sky reaches there.
+  ).mul(mix(0.45, 1, smoothstep(-0.3, 0.12, positionLocal.y)));
   const mesh = new THREE.InstancedMesh(rockGeometry(), material, Math.max(1, Math.min(total, 6000)));
   mesh.name = "boulders";
   mesh.castShadow = true;

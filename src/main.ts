@@ -161,6 +161,8 @@ async function main(): Promise<void> {
   }
 
   sky.attach(camera, renderer);
+  // Far tree shadows (realism plan P3), not in the map view (it must match the satellite image).
+  if (forest && haze && !(camera instanceof THREE.OrthographicCamera)) forest.setSun(sky.sun.direction, sky.sunVisibility);
 
   // Tone mapping (renderer.toneMapping) is applied at the end; a slight bloom on the sun and the sky round it.
   let pipeline: THREE.RenderPipeline | null = null;

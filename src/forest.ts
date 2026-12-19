@@ -15,9 +15,10 @@
 import * as THREE from "three/webgpu";
 import {
   abs, atan, attribute, floor, cameraPosition, cameraViewMatrix, float, fract, max, mix, normalize, pow, select,
-  sin, cos, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4,
+  sin, cos, smoothstep, sqrt, texture, uniform, varying, vec2, vec3, vec4, dFdx, dFdy, log2,
 } from "three/tsl";
 import {
+  TREE_ALPHA_TO_COVERAGE, TREE_ALPHA_MIP_BOOST, BLOB_FAR_M, BLOB_SHADE, BLOB_CROWN_SCALE,
   BARK_ALBEDO_SCALE, BRANCH_CROWN_SHADE, CROWN_SHAPE_LIGHT, FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, SHADOW_CASCADES, TREE_AO_SHARE, TREE_SHADOW_RECEIVE_LOD, SHADOW_FAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M,
   TREE_SPACING_M, EDGE_FILL_P, EDGE_SPACING_M, LOD_REF_HEIGHT_M, UNDERGROWTH, WATERFALL_CLEAR_M, WATERFALL_FOOT_XZ, WATERFALL_TOP_XZ, UNDERGROWTH_LODS_M, UNDERSTORY_M, UNDERSTORY_SPACING_M,
 } from "./config";
@@ -64,6 +65,9 @@ export interface Forest {
   update(camera: THREE.Camera, shadowFrusta?: THREE.Frustum[]): void;
   /** Drawn last update: trees near, mid, far, impostor, then understory items. */
   readonly counts: [number, number, number, number, number];
+  /** Far tree shadows (realism plan P3): call once the sky exists, with the sun's direction and its visibility. */
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  setSun(direction: THREE.Vector3, visibility: (world: any) => any): void;
   /** Triangles drawn into the shadow maps last update (not visible triangles). */
   readonly shadowTriangles: number;
   /** Milliseconds the last re-pick of trees took on the CPU (0 when the camera had not moved). */
@@ -556,12 +560,17 @@ export function createForest(
         // leafy crown (above its base) sit in the leaves' shade: darker by BRANCH_CROWN_SHADE, so pale sticks
         // no longer poke out of the canopy seen from above (plan G3).
         const inCrown: N = smoothstep(tex.crownBaseY - 0.05, tex.crownBaseY + 0.1, local.y);
-        const barkOwn: N = barkTex.rgb.mul(BARK_ALBEDO_SCALE).mul(mix(float(1), float(BRANCH_CROWN_SHADE), inCrown));
+        // Contact shade (realism plan P2): the foot of the trunk, among roots and litter, sees little sky.
+        const foot: N = mix(float(0.5), float(1), smoothstep(0, 0.035, local.y));
+        const barkOwn: N = barkTex.rgb.mul(BARK_ALBEDO_SCALE).mul(mix(float(1), float(BRANCH_CROWN_SHADE), inCrown)).mul(foot);
         const bark: N = lod > TREE_SHADOW_RECEIVE_LOD
           ? barkOwn.mul(varying(heights.canopyAO(material.positionNode), `vTreeBarkShade${lod}`))
           : barkOwn;
-        material.colorNode = vec4(select(isLeaf, leafTex.rgb.mul(vTint), bark).mul(vShade), select(isLeaf, leafTex.a, float(1)));
+        material.colorNode = vec4(select(isLeaf, leafTex.rgb.mul(vTint), bark).mul(vShade), select(isLeaf, mipAlpha(leafTex.a, vUv, 1024), float(1)));
         material.alphaTest = 0.5;
+        // Realism plan P1: leaf edges by alpha-to-coverage (MSAA), not a hard cut, so cards do not shimmer as the
+        // camera moves. The shadow maps still cut at alphaTest.
+        material.alphaToCoverage = TREE_ALPHA_TO_COVERAGE;
       } else {
         const colour: N = select(part.greaterThan(0.5), leaves.mul(shade), trunk);
         const vC: N = varying(colour, `v${understory ? "Under" : "Tree"}C${lod}`);
@@ -593,8 +602,9 @@ export function createForest(
       const atlasUv: N = vec2(vCell.x.add(vUv.x).div(a.columns), vCell.y.add(float(1).sub(vUv.y)).div(a.rows));
       const t4: N = texture(tex.impostor, atlasUv);
       material.colorNode = t4.rgb.mul(vTint);
-      material.opacityNode = t4.a;
+      material.opacityNode = mipAlpha(t4.a, atlasUv, 2048);
       material.alphaTest = 0.5;
+      // No alpha-to-coverage on the impostors: tens of thousands far off, where it cost about 4 fps for little gain.
       // Light it as a dome: brighter on top, like the meshes it replaces.
       const nn: N = quad.xy;
       const nz: N = sqrt(max(float(1).sub(nn.dot(nn).mul(0.5)), 0));
@@ -749,9 +759,79 @@ export function createForest(
     b.attr.needsUpdate = true;
   };
 
+  // --- far tree shadows (realism plan P3) ---
+  // The shadow maps reach SHADOW_FAR_M; past that every tree with a crown lays a soft oval on the ground, away from
+  // the sun by the crown's height and stretched as the sun gets lower. It multiplies what is already drawn (so the
+  // ground keeps its colour, only darker), less where hills or clouds already block the sun, and fades out with
+  // distance as the haze takes over. Darkness, sizes and distances are GUESSES.
+  const blobKind = kinds.map((k) =>
+    // crown radius / height (the impostor's half-size is about the tree's half-height, so capped at a crown's share)
+    k.maxDistanceM !== undefined && k.maxDistanceM < 1000 ? 0 : Math.min(k.crown.radiusXZ, 0.3) * BLOB_CROWN_SCALE);
+  const BLOB_FROM2 = (SHADOW_FAR_M - 25) ** 2, BLOB_TO2 = BLOB_FAR_M ** 2;
+  let blobs: Batch | null = null;
+  const growBlobs = () => {
+    const b = blobs!, bigger = new Float32Array(b.data.length * 2);
+    bigger.set(b.data);
+    b.data = bigger;
+    b.attr = new THREE.InstancedBufferAttribute(bigger, STRIDE);
+    b.attr.setUsage(THREE.DynamicDrawUsage);
+    (b.mesh.geometry as THREE.InstancedBufferGeometry).setAttribute("tree", b.attr);
+  };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const setSun = (direction: THREE.Vector3, visibility: (world: any) => any) => {
+    if (blobs || direction.y < 0.05) return;
+    const geometry = new THREE.InstancedBufferGeometry();
+    geometry.index = impostorQuad.index;
+    geometry.setAttribute("position", impostorQuad.getAttribute("position"));
+    const arr = new Float32Array(4096 * STRIDE), attr = new THREE.InstancedBufferAttribute(arr, STRIDE);
+    attr.setUsage(THREE.DynamicDrawUsage);
+    geometry.setAttribute("tree", attr);
+    geometry.instanceCount = 0;
+    const inst: N = attribute("tree", "vec4");
+    const p: N = inst.xy, h: N = inst.z, r: N = inst.w;
+    const away = new THREE.Vector2(-direction.x, -direction.z).normalize();
+    const tanE = direction.y / Math.hypot(direction.x, direction.z);
+    const along: N = vec2(away.x, away.y), across: N = vec2(-away.y, away.x);
+    const q: N = attribute("position", "vec3").xy; // -1..1
+    // Crown centre at about 0.62 of the height: its shadow falls that height over tan(elevation) away from the trunk.
+    const centre: N = p.add(along.mul(h.mul(0.62 / tanE)));
+    const xz: N = centre.add(along.mul(q.y.mul(r).mul(1 / Math.min(1, Math.max(direction.y, 0.25))))).add(across.mul(q.x.mul(r)));
+    const hs: N = heights.sample(xz);
+    const ground: N = mix(hs.x, hs.y, heights.nearWeight(xz, hs.x));
+    const world: N = vec3(xz.x, ground.add(0.3), xz.y);
+    const material = new THREE.MeshBasicNodeMaterial();
+    material.name = "tree-far-shadows";
+    material.positionNode = world;
+    material.transparent = true;
+    material.depthWrite = false;
+    material.fog = false;
+    material.blending = THREE.CustomBlending;
+    material.blendEquation = THREE.AddEquation;
+    material.blendSrc = THREE.DstColorFactor; // result = this colour x what is there
+    material.blendDst = THREE.ZeroFactor;
+    material.polygonOffset = true;
+    material.polygonOffsetFactor = -2;
+    material.polygonOffsetUnits = -2;
+    const vQ: N = varying(q, "vBlobQ");
+    const vDist: N = varying(world.sub(cameraPosition).length(), "vBlobDist");
+    const vis: N | null = visibility(world);
+    const vSun: N = vis ? varying(vis, "vBlobSun") : float(1);
+    const shape: N = smoothstep(1, 0.45, vQ.length());
+    const fade: N = smoothstep(SHADOW_FAR_M - 25, SHADOW_FAR_M + 15, vDist).mul(smoothstep(BLOB_FAR_M, BLOB_FAR_M * 0.5, vDist));
+    material.colorNode = vec4(vec3(mix(float(1), float(BLOB_SHADE), shape.mul(fade).mul(vSun))), 1);
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.frustumCulled = false;
+    mesh.renderOrder = 2; // after the ground and the trees
+    mesh.name = material.name;
+    group.add(mesh);
+    blobs = { mesh, attr, data: arr, count: 0 };
+    lastPos.set(Infinity, 0, 0); // re-pick, so the shadows appear at once
+  };
+
   return {
     group,
     counts,
+    setSun,
     get shadowTriangles() { return shadowTris; },
     get pickMs() { return pickMs; },
     update(camera, shadowFrusta = []) {
@@ -772,6 +852,7 @@ export function createForest(
       const reach = underCanopyReach(cam);
       for (const row of batches) for (const b of row) if (b) b.count = 0;
       for (const row of underBatches) for (const b of row) b.count = 0;
+      if (blobs) blobs.count = 0;
 
       const c0x = Math.max(0, Math.floor((cam.x - RANGE_M) / FOREST_CHUNK_M));
       const c1x = Math.min(chunksX - 1, Math.floor((cam.x + RANGE_M) / FOREST_CHUNK_M));
@@ -828,6 +909,13 @@ export function createForest(
               const sc = Math.min(Math.max(t[i * STRIDE + 2] / LOD_REF_HEIGHT_M, 0.3), 1);
               const e2 = d2 / (sc * sc);
               push((e2 < n2 ? row[0] : e2 < m2 ? row[1] : e2 < f2 && row[2] ? row[2] : row[3])!, t, i);
+              // Past the shadow maps, a soft shadow on the ground for trees with a crown (not climbers, roots, bracken).
+              if (blobs && blobKind[k] > 0 && d2 > BLOB_FROM2 && d2 < BLOB_TO2) {
+                if ((blobs.count + 1) * STRIDE > blobs.data.length) growBlobs();
+                const o = blobs.count * STRIDE, h = t[i * STRIDE + 2];
+                blobs.data[o] = t[i * STRIDE]; blobs.data[o + 1] = t[i * STRIDE + 1]; blobs.data[o + 2] = h; blobs.data[o + 3] = h * blobKind[k];
+                blobs.count++;
+              }
             }
           }
         }
@@ -875,6 +963,7 @@ export function createForest(
         }
       }
 
+      if (blobs) flush(blobs);
       counts[0] = counts[1] = counts[2] = counts[3] = 0;
       for (const row of underBatches) for (const b of row) flush(b);
       counts[4] = underBatches.flat().reduce((a, b) => a + b.count, 0);
@@ -895,6 +984,16 @@ export function createForest(
       }
     },
   };
+}
+
+/**
+ * Alpha of a cut-out texture, raised with its mip level (Ben Golus, "Anti-aliased alpha test"): mipmaps average a
+ * leaf's edge with the empty space round it, so far-off leaves thin out; with alpha-to-coverage that showed as
+ * see-through crowns. A quarter more per mip level keeps their coverage, while near leaves are unchanged.
+ */
+function mipAlpha(alpha: N, uv: N, size: number): N {
+  const d: N = max(dFdx(uv).mul(size).length(), dFdy(uv).mul(size).length());
+  return alpha.mul(float(1).add(max(log2(d), 0).mul(TREE_ALPHA_MIP_BOOST)));
 }
 
 /** Multiplier for a species' leaf texture: its mean colour moves `ownColour` of the way from the satellite

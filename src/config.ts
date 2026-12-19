@@ -426,3 +426,14 @@ export const BURN_REGROWTH_LIFT = 1.9, BURN_REGROWTH_MIX = 0.8;
 export const GRASS_SIDE_FROM = 0.97, GRASS_SIDE_TO = 0.5;
 /** At most this much blade colour on the ground: some red soil still shows between tussocks (GUESS; 0.85 before, by request). */
 export const GRASS_SIDE_MAX = 0.7;
+
+/** Rendering quality (realism plan P1): leaf cards and impostors use alpha-to-coverage with the MSAA samples, so
+ *  their edges are smooth and do not shimmer when the camera moves. */
+export const TREE_ALPHA_TO_COVERAGE = true;
+/** Alpha raised by this share per mip level (forest.ts mipAlpha), so far crowns keep their density. */
+export const TREE_ALPHA_MIP_BOOST = 0.25;
+/** Far tree shadows (realism plan P3, forest.ts): past the shadow maps out to BLOB_FAR_M, a soft oval under each crown
+ *  (its radius the crown's times BLOB_CROWN_SCALE), darkening what is there to BLOB_SHADE in full sun. GUESSES. */
+export const BLOB_FAR_M = 2500;
+export const BLOB_SHADE = 0.62;
+export const BLOB_CROWN_SCALE = 0.85;
