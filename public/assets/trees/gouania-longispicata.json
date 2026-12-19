@@ -1,0 +1,39 @@
+{
+  "species": "Gouania longispicata",
+  "height_m": 24,
+  "crown_radius_m": 6.49,
+  "leaf_mean_linear_rgb": [
+    0.13061681389808655,
+    0.18917834758758545,
+    0.07318688184022903
+  ],
+  "leaf_shade_mean": 0.829,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 23.89,
+    "centre_y_m": 11.48,
+    "file": "gouania-longispicata_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 2702
+    },
+    {
+      "name": "LOD1",
+      "triangles": 806
+    },
+    {
+      "name": "LOD2",
+      "triangles": 310
+    }
+  ],
+  "model": "gouania-longispicata.glb",
+  "texture_format": "webp"
+}

@@ -300,6 +300,19 @@ export const GRASSLAND_LEAF_OWN_COLOUR = 0.8;
 /** Bracken is not drawn beyond this, and casts shadows only within BRACKEN_SHADOW_M (patches of many plants). */
 export const BRACKEN_MAX_M = 350;
 export const BRACKEN_SHADOW_M = 25;
+/**
+ * Climbers (approved 2026-12-19, blender/scripts/make_climber.py). The lianas, Gouania longispicata and Landolphia
+ * buchananii, hang from big trees inside the forest: each is built round a host tree and placed at its host's
+ * position and height. Thin stems vanish with distance, so they are not drawn beyond LIANA_MAX_M (no impostor), cast
+ * shadows only within LIANA_SHADOW_M, and their leaves, up in the host's crown, take the forest colour like it.
+ * The drapes, Clematis hirsuta and Jasminum dichotomum, cover a share of the edge wall and of the margin shrubs: they
+ * keep most of their own colour (pale seed heads, white flowers), like the grassland shrubs.
+ */
+export const LIANA_LODS_M: [number, number, number] = [20, 45, 1000];
+export const LIANA_MAX_M = 90;
+export const LIANA_SHADOW_M = 30;
+export const LIANA_LEAF_OWN_COLOUR = 0.15;
+export const CLIMBER_LEAF_OWN_COLOUR = 0.8;
 
 /**
  * Streams (phase 7, streams.ts): traced from the ground heights by flow accumulation. GUESSES (no stream photos

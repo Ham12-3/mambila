@@ -1,0 +1,39 @@
+{
+  "species": "Landolphia buchananii",
+  "height_m": 24,
+  "crown_radius_m": 6.08,
+  "leaf_mean_linear_rgb": [
+    0.08682682365179062,
+    0.13326071202754974,
+    0.04689875617623329
+  ],
+  "leaf_shade_mean": 0.83,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 24.47,
+    "centre_y_m": 11.76,
+    "file": "landolphia-buchananii_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 1744
+    },
+    {
+      "name": "LOD1",
+      "triangles": 526
+    },
+    {
+      "name": "LOD2",
+      "triangles": 206
+    }
+  ],
+  "model": "landolphia-buchananii.glb",
+  "texture_format": "webp"
+}

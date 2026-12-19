@@ -1,0 +1,39 @@
+{
+  "species": "Jasminum dichotomum",
+  "height_m": 4.62,
+  "crown_radius_m": 4.4,
+  "leaf_mean_linear_rgb": [
+    0.13766922056674957,
+    0.19259051978588104,
+    0.10799465328454971
+  ],
+  "leaf_shade_mean": 0.87,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 9.16,
+    "centre_y_m": 2.31,
+    "file": "jasminum-dichotomum_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 2684
+    },
+    {
+      "name": "LOD1",
+      "triangles": 858
+    },
+    {
+      "name": "LOD2",
+      "triangles": 444
+    }
+  ],
+  "model": "jasminum-dichotomum.glb",
+  "texture_format": "webp"
+}

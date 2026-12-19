@@ -1,0 +1,39 @@
+{
+  "species": "Clematis hirsuta",
+  "height_m": 5.81,
+  "crown_radius_m": 4.72,
+  "leaf_mean_linear_rgb": [
+    0.18561112880706787,
+    0.2618429362773895,
+    0.10479625314474106
+  ],
+  "leaf_shade_mean": 0.882,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 9.82,
+    "centre_y_m": 2.91,
+    "file": "clematis-hirsuta_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 3042
+    },
+    {
+      "name": "LOD1",
+      "triangles": 966
+    },
+    {
+      "name": "LOD2",
+      "triangles": 496
+    }
+  ],
+  "model": "clematis-hirsuta.glb",
+  "texture_format": "webp"
+}

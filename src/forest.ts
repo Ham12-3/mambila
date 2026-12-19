@@ -129,6 +129,13 @@ export function createForest(
   const NUXIA = kinds.findIndex((k) => k.name === "nuxia");
   const HARUNGANA = kinds.findIndex((k) => k.name === "harungana");
   const BRACKEN = kinds.findIndex((k) => k.name === "bracken");
+  // Climbers (approved 2026-12-19): lianas on big trees inside the forest, drapes over the edge wall and margin shrubs.
+  const GOUANIA = kinds.findIndex((k) => k.name === "gouania");
+  const LANDOLPHIA = kinds.findIndex((k) => k.name === "landolphia");
+  const CLEMATIS = kinds.findIndex((k) => k.name === "clematis");
+  const JASMINUM = kinds.findIndex((k) => k.name === "jasminum");
+  /** A drape (Clematis or Jasminum) from a hash in 0..1, or -1 if neither loaded. */
+  const drape = (h: number): number => (CLEMATIS >= 0 && (h < CLEMATIS_SHARE || JASMINUM < 0) ? CLEMATIS : JASMINUM);
   /** One of the three margin shrubs from a hash in 0..1 (shares GUESSED), or -1 if none loaded. */
   const marginShrub = (h: number): [number, number] => {
     if (MAESA >= 0 && h < 0.4) return [MAESA, 2.5 + (h * 37 % 1) * 2];
@@ -184,7 +191,12 @@ export function createForest(
             const pMargin = MARGIN_SHRUB_P * near * near;
             let kind = -1, height = 0;
             if (PROTEA >= 0 && hs < pProtea) { kind = PROTEA; height = 2 + hk * 2.5; }
-            else if (hs < pProtea + pMargin) [kind, height] = marginShrub(hk);
+            else if (hs < pProtea + pMargin) {
+              [kind, height] = marginShrub(hk);
+              // Some margin shrubs are buried under a climber (Clematis "draped over ... edge shrubs").
+              const hd = pioneerHash(x * 1.23 + 37, z * 0.69 - 83);
+              if (kind >= 0 && hd < SHRUB_DRAPE_P && drape(hd / SHRUB_DRAPE_P) >= 0) { kind = drape(hd / SHRUB_DRAPE_P); height += 0.5; }
+            }
             if (kind < 0) continue;
             const y = data.groundAt(x, z);
             lists[kind].push(x, z, height, FALLBACK_CROWN);
@@ -268,10 +280,21 @@ export function createForest(
           }
         }
         if (bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z)) continue; // stream banks (streams.ts), the waterfall
-        const y = data.groundAt(x, z);
-        lists[kind].push(x, z, height, crownColourAt(x, z));
+        const y = data.groundAt(x, z), colour = crownColourAt(x, z);
+        lists[kind].push(x, z, height, colour);
         ys[kind].push(y);
         yMin = Math.min(yMin, y); yMax = Math.max(yMax, y + height);
+        // A liana on some of the big trees inside the forest: at the tree's own place and height, so its stems hang
+        // from that crown (make_climber.py builds it round a host tree). Its own hash: nothing above moves.
+        const big = kind === CARAPA || kind === CELTIS || kind === ENTANDRO || kind === KIND.emergent;
+        if (big && thickness >= 0.5 && height >= 14 && (GOUANIA >= 0 || LANDOLPHIA >= 0)) {
+          const hl = pioneerHash(x * 1.41 + 7, z * 0.67 - 3);
+          if (hl < LIANA_P) {
+            const liana = (hl / LIANA_P < 0.5 && GOUANIA >= 0) || LANDOLPHIA < 0 ? GOUANIA : LANDOLPHIA;
+            lists[liana].push(x, z, height, colour);
+            ys[liana].push(y);
+          }
+        }
       }
     }
     // Edge wall (realism plan F1, F2): in the band along the forest edge (the blurred mask between about 0.3 and
@@ -295,7 +318,12 @@ export function createForest(
         let kind = KIND.small, height = 4 + h3 * 6;
         // The margin shrubs (Maesa, Nuxia, Harungana) take a share of the edge wall (GUESS: about a third).
         const [shrub, shrubH] = h2 >= 1 - EDGE_SHRUB_SHARE ? marginShrub(h3) : [-1, 0];
-        if (shrub >= 0) { kind = shrub; height = shrubH; }
+        // Climbers draped over the edge (Clematis, Jasminum): their own hash, a share of the wall's places.
+        const hd = pioneerHash(x * 0.79 + 53, z * 1.33 - 17);
+        // Mostly on the outside of the band, where the edge faces the light.
+        const pd = EDGE_DRAPE_SHARE * (0.4 + 1.2 * smooth(0.6, 0.25, m));
+        if (hd < pd && drape(hd / pd) >= 0) { kind = drape(hd / pd); height = 3.5 + h3 * 3.5; }
+        else if (shrub >= 0) { kind = shrub; height = shrubH; }
         else if (DOMBEYA >= 0 && h2 < 0.4) { kind = DOMBEYA; height = 4 + h3 * 5; }
         else if (CROTON >= 0 && h2 < 0.75) { kind = CROTON; height = 5 + h3 * 5; }
         else if (PIONEER >= 0) { kind = PIONEER; height = 5 + h3 * 5; }
@@ -896,6 +924,13 @@ const PROTEA_P = 0.014, PROTEA_SHRUBLAND_P = 0.08, MARGIN_SHRUB_P = 0.08, EDGE_S
 /** Bracken: candidate spots BRACKEN_SPACING_M apart, patches about BRACKEN_PATCH_M across, base share (GUESSES). */
 const BRACKEN_SPACING_M = 1.8, BRACKEN_PATCH_M = 14, BRACKEN_SHARE = 0.04;
 const GRASS_CLASS = 30, SHRUB_CLASS = 20;
+/**
+ * Climbers (approved 2026-12-19): the share of big trees (Carapa, Celtis, Entandrophragma, Pouteria) inside the forest
+ * that carry a liana (fewer in thin strips), half Gouania, half Landolphia; the share of edge-wall places and of margin shrubs on the grass
+ * draped in a climber; and of those, the share that are Clematis (the rest Jasminum). All GUESSES: no counts for Ngel
+ * Nyaki to hand.
+ */
+const LIANA_P = 0.4, EDGE_DRAPE_SHARE = 0.12, SHRUB_DRAPE_P = 0.15, CLEMATIS_SHARE = 0.6;
 
 /** Occlusion under the canopy (phase 9): directions (bins), the crown layer's base as a share of canopy height,
  *  how far the eye sees among trunks and undergrowth (GUESS: montane forest understory), trees always kept

@@ -25,7 +25,7 @@ import { createMinimap } from "./minimap";
 import { createRenderScale } from "./renderScale";
 import { createTerrainMesh } from "./terrainMesh";
 import {
-  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, UNDERGROWTH, UNDERGROWTH_LODS_M, SHRUB_LODS_M, BRACKEN_LODS_M, GRASSLAND_LEAF_OWN_COLOUR, BRACKEN_MAX_M, BRACKEN_SHADOW_M, UNDERGROWTH_OWN_COLOUR, UNDERSTORY_M, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
+  ADAPT_MAX, AO_DEPTH_M, LIANA_LODS_M, LIANA_MAX_M, LIANA_SHADOW_M, LIANA_LEAF_OWN_COLOUR, CLIMBER_LEAF_OWN_COLOUR, BLOOM_STRENGTH, UNDERGROWTH, UNDERGROWTH_LODS_M, SHRUB_LODS_M, BRACKEN_LODS_M, GRASSLAND_LEAF_OWN_COLOUR, BRACKEN_MAX_M, BRACKEN_SHADOW_M, UNDERGROWTH_OWN_COLOUR, UNDERSTORY_M, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
 import { loadSpecies } from "./treeAssets";
 import { placeholderKinds, understoryKinds } from "./treeKinds";
@@ -268,6 +268,14 @@ async function loadAllSpecies() {
     loadSpecies("harungana-madagascariensis", "harungana", SHRUB_LODS_M, GRASSLAND_LEAF_OWN_COLOUR),
     loadSpecies("pteridium-aquilinum", "bracken", BRACKEN_LODS_M, GRASSLAND_LEAF_OWN_COLOUR)
       .then((k) => ({ ...k, maxDistanceM: BRACKEN_MAX_M, shadowM: BRACKEN_SHADOW_M })),
+    // Climbers (approved 2026-12-19): lianas hanging from big trees inside the forest, drapes over the forest edge.
+    ...(["gouania-longispicata:gouania", "landolphia-buchananii:landolphia"].map((s) => {
+      const [file, role] = s.split(":");
+      return loadSpecies(file, role, LIANA_LODS_M, LIANA_LEAF_OWN_COLOUR)
+        .then((k) => ({ ...k, maxDistanceM: LIANA_MAX_M, shadowM: LIANA_SHADOW_M }));
+    })),
+    loadSpecies("clematis-hirsuta", "clematis", SHRUB_LODS_M, CLIMBER_LEAF_OWN_COLOUR),
+    loadSpecies("jasminum-dichotomum", "jasminum", SHRUB_LODS_M, CLIMBER_LEAF_OWN_COLOUR),
   ]);
   kinds[kinds.findIndex((k) => k.name === "emergent")] = pouteria;
   kinds.push(...more);

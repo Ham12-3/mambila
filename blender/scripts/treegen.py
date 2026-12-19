@@ -307,10 +307,12 @@ def reset_scene():
     return s
 
 
-def run(name, species, objs, mats, leaf_mean, leaf_shades, turntable_view, leaves_view):
+def run(name, species, objs, mats, leaf_mean, leaf_shades, turntable_view, leaves_view, height_ref=None, impostor_cell=512):
     """Export, impostor atlas, .json and turntable for a species whose LOD0-2 objects are built.
     turntable_view = (distance, camera height, look-at height); leaves_view = (azimuth deg, distance,
-    camera height, look-at height) for the close-up of leaves."""
+    camera height, look-at height) for the close-up of leaves. height_ref: the height the app scales by, if not the
+    model's top (a liana is built round a host tree of that height, and placed at the host's height). impostor_cell:
+    pixels per atlas view (a plant never drawn as an impostor can use a tiny one)."""
     NAME = name
     stages = args()
     os.makedirs(BUILD, exist_ok=True)
@@ -327,7 +329,7 @@ def run(name, species, objs, mats, leaf_mean, leaf_shades, turntable_view, leave
     centre_z = top / 2
     info = {
         "species": species,
-        "height_m": round(top, 2),
+        "height_m": round(height_ref or top, 2),
         "crown_radius_m": round(crown_r, 2),
         "leaf_mean_linear_rgb": leaf_mean,
         "leaf_shade_mean": round(float(np.mean(leaf_shades)), 3),
@@ -357,11 +359,11 @@ def run(name, species, objs, mats, leaf_mean, leaf_shades, turntable_view, leave
         cam = bpy.data.objects.new("imp", cam_data)
         scene.collection.objects.link(cam)
         scene.camera = cam
-        scene.render.resolution_x = scene.render.resolution_y = 512
+        scene.render.resolution_x = scene.render.resolution_y = impostor_cell
         scene.render.image_settings.file_format = "PNG"
         scene.render.image_settings.color_mode = "RGBA"
         scene.view_settings.view_transform = "Standard"
-        cell = 512
+        cell = impostor_cell
         atlas = np.zeros((cell * 4, cell * 4, 4), np.float32)
         for e, elev in enumerate(info["impostor"]["elevations_deg"]):
             for a in range(8):
