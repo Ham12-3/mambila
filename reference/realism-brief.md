@@ -92,6 +92,14 @@ Recorded at Ngel Nyaki in the NMFP flora checklist (Gouania: "Liane to 15 m"; th
   - Grassland: Rufous-naped Lark (*Mirafra africana*), Croaking Cisticola (*Cisticola natalensis*), Singing Cisticola (*Cisticola cantans*),
     Yellow-throated Longclaw (*Macronyx croceus*), Double-spurred Francolin (*Pternistis bicalcaratus*), African Stonechat (*Saxicola torquatus*).
 - Freshwater crayfish live in the forested streams.
+- Approved for the scene (2026-12-19, version 2, realism plan L1-L3):
+  - White Fulani (Bunaji) cattle: white humped zebu with long lyre-shaped horns, in small herds with a herder on the
+    open grass and the cattle tracks; never in forest or on fields.
+  - Butterflies recorded within 40 km of Ngel Nyaki (iNaturalist): Citrus Swallowtail (*Papilio demodocus*) and Blue
+    Diadem (*Hypolimnas salmacis*) at the forest edge and farms, Fashion Commodore (*Precis pelarga*) and African
+    Grass Blue (*Zizeeria knysna*) over the grass. Sunny days only.
+  - Birds in the trees: the approved soundscape birds Red-eyed Dove, Tambourine Dove and Variable Sunbird, flying
+    between crowns near the camera.
 
 ## Weather, light and season
 

@@ -237,6 +237,13 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/hyparrhenia-rufa/tall-stems-sky-ihorombe-MG-CC0.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/hyparrhenia-rufa/tussocks-gladstone-AU-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 
+## reference/species/hypolimnas-salmacis
+
+- `reference/species/hypolimnas-salmacis/hypolimnas-salmacis-10-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/hypolimnas-salmacis/hypolimnas-salmacis-11-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/hypolimnas-salmacis/hypolimnas-salmacis-13-CC0.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/hypolimnas-salmacis/hypolimnas-salmacis-15-CCBY.jpg` (1024x1024): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/jasminum-dichotomum
 
 - `reference/species/jasminum-dichotomum/flowers-buds-miamidade-US-CC0.jpg` (1600x1200): (no caption yet, add one in captions.md or notes.md)
@@ -282,6 +289,13 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/nuxia-congesta/tree-makhelwane-SZ-CCBYSA.jpg` (684x1024): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/nuxia-congesta/trunk-ehlanzeni-ZA-CC0.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 
+## reference/species/papilio-demodocus
+
+- `reference/species/papilio-demodocus/papilio-demodocus-01-CCBYSA.jpg` (1024x682): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/papilio-demodocus/papilio-demodocus-02-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/papilio-demodocus/papilio-demodocus-04-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/papilio-demodocus/papilio-demodocus-07-CC0.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/piper-capense
 
 - `reference/species/piper-capense/leaves-garden-route-ZA-CCBYSA.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
@@ -308,6 +322,13 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/pouteria-altissima/herbarium-cameroon-BR0000020184872.jpg` (1594x2400): pressed shoot, SE Cameroon, March 1973 (Meise, ex Paris) | leaves crowded at the twig end with small flower clusters in the leaf axils; label gives trunk diameter 60 cm
 - `reference/species/pouteria-altissima/herbarium-guinea-WAG1829396.jpg` (1229x1920): pressed shoot of a young tree, Simandou, Guinea, 822 m, Feb 2012 (Naturalis) | leaf shape and spacing along the twig; leaves green when dried; pointed tips
 - `reference/species/pouteria-altissima/herbarium-ngel-nyaki-LUH9591.jpg` (2000x1377): pressed shoot collected IN Ngel Nyaki Forest Reserve, 13 July 2020 (G. Nodza, Lagos University Herbarium) | the most local reference we have. Label: "grow up about 45 meters tall, up to 200cm in diameter". Large simple elliptic leaves (roughly 20-30 cm), clustered near the shoot tip on long stalks, many straight parallel side veins, dark when dried
+
+## reference/species/precis-pelarga
+
+- `reference/species/precis-pelarga/precis-pelarga-16-CC0.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/precis-pelarga/precis-pelarga-18-CC0.jpg` (1024x733): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/precis-pelarga/precis-pelarga-19-CCBY.jpg` (512x385): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/precis-pelarga/precis-pelarga-23-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
 
 ## reference/species/protea-madiensis
 
@@ -343,3 +364,21 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/sporobolus-pyramidalis/seed-head-hazelmere-ZA-CC0.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/sporobolus-pyramidalis/tufts-rufiji-TZ-CCBYSA.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/sporobolus-pyramidalis/tussocks-kzn-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/white-fulani-cattle
+
+- `reference/species/white-fulani-cattle/commons-bull-head-BYSA.jpg` (330x517): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/white-fulani-cattle/commons-cow-and-calf-BYSA.jpg` (330x247): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/white-fulani-cattle/commons-cow-standing-CC0.jpg` (330x220): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/white-fulani-cattle/commons-grazing-cow-CC0.jpg` (330x441): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/white-fulani-cattle/commons-group-grazing-BYSA.jpg` (330x220): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/white-fulani-cattle/commons-herd-by-huts-CC0.jpg` (330x220): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/white-fulani-cattle/commons-herd-to-grazing-BYSA.jpg` (330x220): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/white-fulani-cattle/commons-herd-with-herder-BYSA.jpg` (330x247): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/zizeeria-knysna
+
+- `reference/species/zizeeria-knysna/zizeeria-knysna-24-CC0.jpg` (1024x922): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/zizeeria-knysna/zizeeria-knysna-27-CCBY.jpg` (819x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/zizeeria-knysna/zizeeria-knysna-28-CCBY.jpg` (973x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/zizeeria-knysna/zizeeria-knysna-30-CCBYSA.jpg` (713x591): (no caption yet, add one in captions.md or notes.md)

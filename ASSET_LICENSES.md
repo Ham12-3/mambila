@@ -42,6 +42,7 @@ Data (not assets, listed for attribution): data/satellite/nbr.png is derived fro
 | trees/eucalyptus.glb (bark colour and normal) | https://polyhaven.com/a/japanese_zelkova_bark | Charlotte Baglioni | CC0 | bark of the planted eucalyptus: the zelkova bark made pale grey by blender/scripts/make_eucalyptus.py (eucalyptus_bark_diff.png, _bark_nor.png), re-encoded as WebP |
 | trees/eucalyptus.glb (leaves), trees/eucalyptus_impostor.webp | made by blender/scripts/make_eucalyptus.py | this project | CC0 | leaf sprays drawn in the script; shapes judged from the photos in reference/species/eucalyptus/ (looked at only); impostor atlas rendered from the model |
 | village/houses.glb | made by blender/scripts/make_houses.py | this project | CC0 | round thatched hut and rectangular house with a metal roof; textures drawn in the script; shapes judged from the photos in reference/photos/08-farms-cattle-villages/ (looked at only) |
+| animals/cattle.glb | made by blender/scripts/make_cattle.py | this project | CC0 | White Fulani cow, two detail levels, colours per vertex (no textures); shapes judged from the photos in reference/species/white-fulani-cattle/ (looked at only) |
 
 ## Sounds
 

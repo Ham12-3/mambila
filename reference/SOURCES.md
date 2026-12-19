@@ -345,3 +345,37 @@ Species in brackets where the photo shows a related stand-in, not the approved s
 | species/eucalyptus/pale-trunks-bot-river-ZA-CCBYSA.jpg | https://www.inaturalist.org/observations/215926631 | CC BY-SA 4.0 | Tony Rebelo |
 | species/eucalyptus/hanging-leaves-overberg-ZA-CCBY.jpg | https://www.inaturalist.org/observations/193059700 | CC BY 4.0 | Shaun Swanepoel |
 | species/eucalyptus/leaves-buds-stellenbosch-ZA-CCBY.jpg | https://www.inaturalist.org/observations/69008059 | CC BY 4.0 | Dave Richardson |
+
+### Butterflies (approved 2026-12-19)
+
+| File | Source | Licence | Author |
+|---|---|---|---|
+| species/papilio-demodocus/papilio-demodocus-02-CCBY.jpg | https://www.inaturalist.org/observations/106556937 | CC BY 4.0 | Jacek Pietruszewski |
+| species/papilio-demodocus/papilio-demodocus-04-CCBY.jpg | https://www.inaturalist.org/observations/106547435 | CC BY 4.0 | Jacek Pietruszewski |
+| species/papilio-demodocus/papilio-demodocus-07-CC0.jpg | https://www.inaturalist.org/observations/197006550 | CC0 1.0 | Klaus Wehrlin |
+| species/papilio-demodocus/papilio-demodocus-01-CCBYSA.jpg | https://www.inaturalist.org/observations/19658391 | CC BY-SA 4.0 | magriet b |
+| species/hypolimnas-salmacis/hypolimnas-salmacis-10-CCBY.jpg | https://www.inaturalist.org/observations/351450243 | CC BY 4.0 | Philippe Hornus |
+| species/hypolimnas-salmacis/hypolimnas-salmacis-13-CC0.jpg | https://www.inaturalist.org/observations/338329559 | CC0 1.0 | Peter Alfrey |
+| species/hypolimnas-salmacis/hypolimnas-salmacis-11-CCBY.jpg | https://www.inaturalist.org/observations/358586543 | CC BY 4.0 | Philippe Hornus |
+| species/hypolimnas-salmacis/hypolimnas-salmacis-15-CCBY.jpg | https://www.inaturalist.org/observations/251219758 | CC BY 4.0 | Erwann André |
+| species/precis-pelarga/precis-pelarga-23-CCBY.jpg | https://www.inaturalist.org/observations/66351640 | CC BY 4.0 | Lucky Atabo |
+| species/precis-pelarga/precis-pelarga-19-CCBY.jpg | https://www.inaturalist.org/observations/163670 | CC BY 4.0 | Matt Muir |
+| species/precis-pelarga/precis-pelarga-16-CC0.jpg | https://www.inaturalist.org/observations/37964550 | CC0 1.0 | Isaac Caswell |
+| species/precis-pelarga/precis-pelarga-18-CC0.jpg | https://www.inaturalist.org/observations/36366549 | CC0 1.0 | Vijay Barve |
+| species/zizeeria-knysna/zizeeria-knysna-24-CC0.jpg | https://www.inaturalist.org/observations/331287210 | CC0 1.0 | brianvds |
+| species/zizeeria-knysna/zizeeria-knysna-27-CCBY.jpg | https://www.inaturalist.org/observations/190784604 | CC BY 4.0 | Sunčana Bradley |
+| species/zizeeria-knysna/zizeeria-knysna-30-CCBYSA.jpg | https://www.inaturalist.org/observations/389366739 | CC BY-SA 4.0 | Debbie |
+| species/zizeeria-knysna/zizeeria-knysna-28-CCBY.jpg | https://www.inaturalist.org/observations/167151847 | CC BY 4.0 | Charly |
+
+### White Fulani cattle (approved 2026-12-19)
+
+| File | Source | Licence | Author |
+|---|---|---|---|
+| species/white-fulani-cattle/commons-cow-standing-CC0.jpg | https://commons.wikimedia.org/wiki/File:A_cow_standing.jpg | CC0 | Fulani215 |
+| species/white-fulani-cattle/commons-grazing-cow-CC0.jpg | https://commons.wikimedia.org/wiki/File:A_grazing_cow_in_Nigeria.jpg | CC0 | Jonywikis |
+| species/white-fulani-cattle/commons-herd-to-grazing-BYSA.jpg | https://commons.wikimedia.org/wiki/File:A_boy_taking_his_cows_for_grazing.jpg | CC BY-SA 4.0 | Fulani215 |
+| species/white-fulani-cattle/commons-bull-head-BYSA.jpg | https://commons.wikimedia.org/wiki/File:A_photo_of_a_bull.jpg | CC BY-SA 4.0 | 4toscenethesis |
+| species/white-fulani-cattle/commons-herd-by-huts-CC0.jpg | https://commons.wikimedia.org/wiki/File:A_long_distance_cows.jpg | CC0 | Fulani215 |
+| species/white-fulani-cattle/commons-group-grazing-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Another_group_of_cows.jpg | CC BY-SA 4.0 | Fulani215 |
+| species/white-fulani-cattle/commons-cow-and-calf-BYSA.jpg | https://commons.wikimedia.org/wiki/File:Animals_love_too.jpg | CC BY-SA 4.0 | Oluwalogo |
+| species/white-fulani-cattle/commons-herd-with-herder-BYSA.jpg | https://commons.wikimedia.org/wiki/File:A_Young_Boy_and_His_Herd_of_Cattle.jpg | CC BY-SA 4.0 | Ikani |

@@ -478,3 +478,9 @@ export const FARM_CROP_CHROMA: [number, number, number] = [0.72, 1.24, 0.46];
 // and detail-level distances.
 export const EUCALYPTUS_HEIGHT_M: [number, number] = [15, 26];
 export const EUCALYPTUS_LODS_M: [number, number, number] = [40, 90, 200];
+
+// White Fulani cattle (realism plan L1, approved 2026-12-19, cattle.ts): herds, how far a herd wanders from home, and
+// the distances for the detailed cow and for any cow at all. GUESSES.
+export const CATTLE_HERDS = 22;
+export const HERD_RANGE_M = 260;
+export const CATTLE_LOD_M = 90, CATTLE_FAR_M = 2200;
