@@ -21,6 +21,13 @@ Run:           python3 scripts/fetch_geo.py                     (Ngel Nyaki, 12 
                python3 scripts/fetch_geo.py --preset plateau     (whole plateau, 30 m pixels)
                python3 scripts/fetch_geo.py --bbox 11.00 7.03 11.12 7.14 --res 5
                python3 scripts/fetch_geo.py --skip terrain landcover satellite   (burn ratio only)
+               python3 scripts/fetch_geo.py --far-only                  (the far ring only, see below)
+
+Far ring (--far-only, or every full run): coarse real terrain for the horizon, past the edge of the main grid:
+  data/terrain_far/height_far.f32   float32, 200 m pixels, 160 km square centred on the main grid, same CRS
+  data/terrain_far/classes_far.png  WorldCover class per pixel (from the map's coarse overview)
+  data/terrain_far/hillshade_far.png, far.json (size, metres per pixel, offset from the main grid's top-left)
+  From Copernicus DEM GLO-90 (four 1-degree tiles, about 5 MB each).
 """
 import argparse
 import json
@@ -187,6 +194,60 @@ def do_terrain(bbox, grid, out, dem_file=None):
     (d / "terrain.json").write_text(json.dumps(meta, indent=2))
     log(f"terrain: {grid['width']}x{grid['height']} px, {hmin:.0f} to {hmax:.0f} m")
     return meta
+
+
+# ---------- far ring ----------
+
+def do_far(grid, out, half_m=80_000.0, res=200.0):
+    """Coarse real terrain and land cover round the main grid, for the horizon (the app draws it past the main grid)."""
+    cx = grid["x0"] + grid["width"] * grid["res"] / 2
+    cy = grid["y1"] - grid["height"] * grid["res"] / 2
+    n = int(round(2 * half_m / res))
+    fx0, fy1 = cx - half_m, cy + half_m
+    far = {"crs": grid["crs"], "transform": from_origin(fx0, fy1, res, res), "width": n, "height": n,
+           "x0": fx0, "y1": fy1, "res": res}
+    lon0, lat0, lon1, lat1 = transform_bounds(grid["crs"], "EPSG:4326", fx0, fy1 - n * res, fx0 + n * res, fy1)
+    paths = []
+    for lat in range(math.floor(lat0), math.floor(lat1) + 1):
+        for lon in range(math.floor(lon0), math.floor(lon1) + 1):
+            ns = f"N{lat:02d}" if lat >= 0 else f"S{-lat:02d}"
+            ew = f"E{lon:03d}" if lon >= 0 else f"W{-lon:03d}"
+            name = f"Copernicus_DSM_COG_30_{ns}_00_{ew}_00_DEM"
+            paths.append(download(f"https://copernicus-dem-90m.s3.amazonaws.com/{name}/{name}.tif", RAW / "dem90" / f"{name}.tif"))
+    h = warp_to_grid(paths, far, Resampling.average, np.float32, nodata=np.float32(-9999))
+    bad = h <= -9000
+    if bad.any():
+        log(f"far: {bad.mean():.1%} of pixels had no elevation; filled with the median")
+        h[bad] = np.median(h[~bad])
+    d = out / "terrain_far"
+    d.mkdir(parents=True, exist_ok=True)
+    h.astype("<f4").tofile(d / "height_far.f32")
+    Image.fromarray(hillshade(h, res)).save(d / "hillshade_far.png")
+
+    # Land cover from WorldCover's coarse overview (16x: about 160 m), so only a few MB are read.
+    cls = np.zeros((n, n), dtype=np.uint8)
+    with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR", CPL_VSIL_CURL_ALLOWED_EXTENSIONS=".tif"):
+        for name in worldcover_tiles((lon0, lat0, lon1, lat1)):
+            url = f"/vsicurl/https://esa-worldcover.s3.eu-central-1.amazonaws.com/v200/2021/map/{name}.tif"
+            log(f"far: land cover tile {name} (coarse overview, streamed)")
+            with rasterio.open(url, overview_level=3) as src:
+                part = np.zeros_like(cls)
+                reproject(rasterio.band(src, 1), part, dst_transform=far["transform"], dst_crs=far["crs"],
+                          resampling=Resampling.mode, dst_nodata=0)
+                cls = np.where(part > 0, part, cls)
+    Image.fromarray(cls).save(d / "classes_far.png")
+    meta = {
+        "description": "Coarse real elevation for the horizon ring, past the main grid. Copernicus DEM GLO-90.",
+        "width_px": n, "height_px": n, "metres_per_pixel": res,
+        "offset_from_main_m": [fx0 - grid["x0"], grid["y1"] - fy1],
+        "offset_rule": "app x = offset[0] + column * metres_per_pixel (east), app z = offset[1] + row * metres_per_pixel (south)",
+        "height_f32_layout": "row-major float32 little-endian, row 0 = north edge, column 0 = west edge",
+        "min_height_m": float(h.min()), "max_height_m": float(h.max()),
+        "crs": grid["crs"], "bbox_lonlat": [lon0, lat0, lon1, lat1],
+        "attribution": "Copernicus DEM GLO-90, produced using Copernicus WorldDEM-90 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; (c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0",
+    }
+    (d / "far.json").write_text(json.dumps(meta, indent=2))
+    log(f"far: {n}x{n} px at {res:.0f} m, {h.min():.0f} to {h.max():.0f} m")
 
 
 # ---------- land cover ----------
@@ -359,6 +420,7 @@ def main():
     ap.add_argument("--max-cloud", type=float, default=15)
     ap.add_argument("--dem-file", help="use a local DEM GeoTIFF instead of downloading")
     ap.add_argument("--landcover-file", help="use a local WorldCover GeoTIFF instead of streaming")
+    ap.add_argument("--far-only", action="store_true", help="make only the far ring (data/terrain_far/)")
     a = ap.parse_args()
 
     p = PRESETS[a.preset]
@@ -370,6 +432,9 @@ def main():
     if grid["width"] * grid["height"] > 64_000_000:
         sys.exit("Grid is too big. Use a larger --res or a smaller --bbox.")
 
+    if a.far_only:
+        do_far(grid, out)
+        return
     if "terrain" not in a.skip:
         do_terrain(bbox, grid, out, a.dem_file)
     if "landcover" not in a.skip:
@@ -378,6 +443,8 @@ def main():
         do_satellite(bbox, grid, out, a.dates, a.max_cloud, set(a.months) if a.months else None)
     if "burn" not in a.skip:
         do_burn(grid, out)
+    if "terrain" not in a.skip and a.preset == "ngel-nyaki" and not a.bbox:
+        do_far(grid, out)
     log(f"done. Files are in {out}")
 
 

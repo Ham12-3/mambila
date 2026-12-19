@@ -332,6 +332,22 @@ export const ROOTS_MAX_M = 45;
 export const ROOTS_SHADOW_M = 15;
 
 /**
+ * Horizon ring (realism plan C1, farTerrain.ts): coarse real terrain from data/terrain_far/ past the main grid's edge,
+ * as a polar mesh from FAR_INNER_M to FAR_RING_M round the main grid's centre (FAR_RINGS rings spaced geometrically,
+ * FAR_SEGMENTS round, in FAR_SECTORS slices culled on their own). Within FAR_EDGE_BLEND_M of the main grid its heights
+ * and colours blend into the main grid's. The earth's radius is stretched by standard refraction (k = 0.13).
+ */
+export const FAR_INNER_M = 5000;
+export const FAR_RING_M = 78000;
+export const FAR_RINGS = 150;
+export const FAR_SEGMENTS = 384;
+export const FAR_SECTORS = 16;
+export const FAR_EDGE_BLEND_M = 1500;
+/** The ring runs on this far inside the main grid, just under the main terrain, so the join has no gaps. */
+export const FAR_OVERLAP_M = 100;
+export const EARTH_RADIUS_EFF_M = 6_371_000 / (1 - 0.13);
+
+/**
  * Streams (phase 7, streams.ts): traced from the ground heights by flow accumulation. GUESSES (no stream photos
  * yet): water shows in forest from STREAM_MIN_AREA_KM2 of catchment, in open grass only from
  * STREAM_OPEN_AREA_KM2 (the small grass channels are dry in December).

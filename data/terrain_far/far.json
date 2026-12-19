@@ -1,0 +1,22 @@
+{
+  "description": "Coarse real elevation for the horizon ring, past the main grid. Copernicus DEM GLO-90.",
+  "width_px": 800,
+  "height_px": 800,
+  "metres_per_pixel": 200.0,
+  "offset_from_main_m": [
+    -73340.0,
+    -73885.0
+  ],
+  "offset_rule": "app x = offset[0] + column * metres_per_pixel (east), app z = offset[1] + row * metres_per_pixel (south)",
+  "height_f32_layout": "row-major float32 little-endian, row 0 = north edge, column 0 = west edge",
+  "min_height_m": 132.59947204589844,
+  "max_height_m": 2400.899658203125,
+  "crs": "EPSG:32632",
+  "bbox_lonlat": [
+    10.333947023545871,
+    6.358392659472068,
+    11.78837485831967,
+    7.811100662529871
+  ],
+  "attribution": "Copernicus DEM GLO-90, produced using Copernicus WorldDEM-90 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA; (c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium. CC BY 4.0"
+}

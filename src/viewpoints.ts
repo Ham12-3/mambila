@@ -53,7 +53,7 @@ export function cameraForView(v: Viewpoint, terrain: TerrainData, aspect: number
     const h = (v.ortho_height_m ?? terrain.info.height_m) / 2;
     camera = new THREE.OrthographicCamera(-h * aspect, h * aspect, h, -h, 1, 30000);
   } else {
-    camera = new THREE.PerspectiveCamera(v.fov_deg, aspect, 0.5, 60000);
+    camera = new THREE.PerspectiveCamera(v.fov_deg, aspect, 0.5, 100000); // the horizon ring reaches about 80 km
   }
   placeCamera(camera, v, viewGroundY(v, terrain));
   return camera;

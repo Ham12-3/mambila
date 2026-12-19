@@ -14,6 +14,7 @@ const USED = [
   "terrain/terrain.json", "terrain/height.f32",
   "landcover/classes.png", "landcover/landcover.json",
   "satellite/satellite_rgb.jpg", "satellite/nbr.png",
+  "terrain_far/far.json", "terrain_far/height_far.f32", "terrain_far/classes_far.png",
 ];
 
 fs.rmSync(dst, { recursive: true, force: true });

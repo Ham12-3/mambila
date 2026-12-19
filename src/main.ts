@@ -24,6 +24,7 @@ import { createLoading } from "./loading";
 import { createMinimap } from "./minimap";
 import { createRenderScale } from "./renderScale";
 import { createTerrainMesh } from "./terrainMesh";
+import { createFarTerrain } from "./farTerrain";
 import {
   ADAPT_MAX, AO_DEPTH_M, ROOTS_LODS_M, ROOTS_MAX_M, ROOTS_SHADOW_M, LIANA_LODS_M, LIANA_MAX_M, LIANA_SHADOW_M, LIANA_LEAF_OWN_COLOUR, CLIMBER_LEAF_OWN_COLOUR, BLOOM_STRENGTH, UNDERGROWTH, UNDERGROWTH_LODS_M, SHRUB_LODS_M, BRACKEN_LODS_M, GRASSLAND_LEAF_OWN_COLOUR, BRACKEN_MAX_M, BRACKEN_SHADOW_M, UNDERGROWTH_OWN_COLOUR, UNDERSTORY_M, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
@@ -76,6 +77,9 @@ async function main(): Promise<void> {
   // shadows on the ground (hill shadows and canopy shade stay).
   if (window.__RENDERER__ !== "webgpu") terrainMesh.mesh.receiveShadow = false;
   scene.add(terrainMesh.mesh);
+  // The horizon past the data edge (realism plan C1); not in the map view, which must match the satellite image.
+  const farTerrain = await createFarTerrain(terrain, satellite).catch((e) => { console.warn("[far terrain]", e); return null; });
+  if (farTerrain) scene.add(farTerrain.group);
   const forest = species ? createForest(terrain, heights, satellite, await species, await undergrowth!) : null;
   if (forest) scene.add(forest.group);
 
@@ -101,6 +105,7 @@ async function main(): Promise<void> {
   if (params.view) {
     const v = findView(params.view);
     camera = cameraForView(v, terrain, aspect);
+    if (farTerrain && camera instanceof THREE.OrthographicCamera) farTerrain.group.visible = false;
     // The check from prompts/02: how high is the camera above the ground the GPU draws?
     const drawn = terrain.surfaceAt(v.x_m, v.z_m, camera.position);
     window.__VIEW_INFO__ = {
@@ -202,6 +207,11 @@ async function main(): Promise<void> {
     controls?.update(Math.min(timer.getDelta(), 0.1));
     if (import.meta.env.DEV) { window.__CAMERA__ = camera; window.__SCENE__ = scene; window.__GROUND__ = terrain.groundAt; (window as unknown as { __RENDERER_OBJ__: unknown; __STREAMS__: unknown }).__RENDERER_OBJ__ = renderer; (window as unknown as { __STREAMS__: unknown }).__STREAMS__ = streams; }
     terrainMesh.update(camera);
+    // Under the canopy the horizon ring cannot be seen: not drawn (it cost about 70 000 triangles in forest-interior).
+    if (farTerrain && !(camera instanceof THREE.OrthographicCamera)) {
+      const c = camera.position, g = terrain.groundAt(c.x, c.z), canopy = terrain.rawAt(c.x, c.z) - g;
+      farTerrain.group.visible = !(canopy > 10 && c.y < g + 0.7 * canopy);
+    }
     grass.update(camera);
     streamMeshes.update(camera);
     sound?.update(camera);
