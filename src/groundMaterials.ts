@@ -14,15 +14,17 @@
 // scripts/fetch_geo.py) turns grass into burnt ground where the December 2026 image shows fresh burn scars.
 import * as THREE from "three/webgpu";
 import {
-  cameraPosition, dFdx, dFdy, float, floor, Fn, fract, If, luminance, max, mix, mx_noise_float, normalize, sin, smoothstep, texture, vec2, vec3,
+  cameraPosition, dFdx, dFdy, float, floor, Fn, fract, If, luminance, max, mix, mx_noise_float, normalize, select, sin, smoothstep, texture, vec2, vec3,
 } from "three/tsl";
 import {
   BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, GRASS_WET_CHROMA, GRASS_WET_DEEP_CHROMA, GRASS_WET_GAIN, FOREST_SOIL, FOREST_MOSS, FOREST_BARE_SHARE, FOREST_MOSS_SHARE, FOREST_FLOOR_GAIN, GRASS_BLADE_CHROMA, GRASS_BLADE_GAIN, GRASS_GREEN_CHROMA, GRASS_GREEN_SHARE, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
+  FARM_ROW_M, FARM_ROWS_NEAR_M, FARM_ROWS_FAR_M, FARM_SOIL_TINT, FARM_STUBBLE_CHROMA, FARM_CROP_CHROMA, FARM_RIDGED_SHARE, FARM_STUBBLE_SHARE,
 } from "./config";
 import { bilinear } from "./bilinear";
 import type { TerrainData } from "./terrainData";
 import type { TerrainFeatures } from "./terrainFeatures";
 import { WET } from "./season";
+import { plotAt } from "./farmPlots";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type N = any;
@@ -210,6 +212,25 @@ export async function loadGroundMaterials(data: TerrainData, features?: TerrainF
                 const litter: N = diff.mul(mix(0.82, 1.12, thick));
                 const floorCol: N = mix(litter, soil, bare);
                 col = mix(floorCol, vec3(...FOREST_MOSS).mul(grain), moss.mul(float(1).sub(bare.mul(0.5)))).mul(FOREST_FLOOR_GAIN);
+              }
+              if (m.name === "farm") {
+                // Realism plan K3, farm plots (farmPlots.ts): each plot is ridged soil, stubble or fallow (dry season),
+                // or young or taller crop in rows (wet season), with a grassy strip along its edge. Rows fade out
+                // with distance before they could shimmer. Colours and shares are GUESSES from the farm photos.
+                const plot: N = plotAt(xz);
+                const lum: N = luminance(col);
+                const ridge: N = sin(plot.w.mul(Math.PI * 2 / FARM_ROW_M)).mul(0.5).add(0.5);
+                const rows: N = float(1).sub(smoothstep(FARM_ROWS_NEAR_M, FARM_ROWS_FAR_M, dist));
+                const ridged: N = WET
+                  ? mix(col.mul(vec3(0.85, 0.75, 0.66)), lum.mul(vec3(...FARM_CROP_CHROMA)), mix(0.45, smoothstep(0.35, 0.75, ridge), rows))
+                  : col.mul(vec3(...FARM_SOIL_TINT)).mul(mix(1, mix(0.68, 1.22, ridge), rows));
+                const stubble: N = WET
+                  ? lum.mul(vec3(...FARM_CROP_CHROMA)).mul(mix(1, mix(0.8, 1.1, ridge), rows)).mul(0.95)
+                  : lum.mul(vec3(...FARM_STUBBLE_CHROMA)).mul(mix(1, mix(0.88, 1.08, ridge), rows));
+                const typed: N = select(plot.x.lessThan(FARM_RIDGED_SHARE), ridged,
+                  select(plot.x.lessThan(FARM_RIDGED_SHARE + FARM_STUBBLE_SHARE), stubble, col));
+                const inPlot: N = smoothstep(0.4, 1.3, plot.z).mul(float(1).sub(smoothstep(0.1, 0.5, wet)));
+                col = mix(col, typed, inPlot);
               }
               acc.addAssign(col.mul(wAt[i]));
             });

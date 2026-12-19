@@ -334,3 +334,14 @@ Species in brackets where the photo shows a related stand-in, not the approved s
 | species/clematis-hirsuta/seed-heads-on-foliage-chrishani-ZA-CCBYSA.jpg (Clematis brachiata) | iNaturalist observation 154398881 (https://www.inaturalist.org/observations/154398881) | CC BY-SA 4.0 | andrewgillespie |
 | species/clematis-hirsuta/seed-head-mass-pretoria-ZA-CCBYSA.jpg (Clematis brachiata) | iNaturalist observation 355164777 (https://www.inaturalist.org/observations/355164777) | CC BY-SA 4.0 | alanbedfordshaw |
 | species/clematis-hirsuta/seed-heads-close-chrishani-ZA-CCBYSA.jpg (Clematis brachiata) | iNaturalist observation 154398881 (https://www.inaturalist.org/observations/154398881) | CC BY-SA 4.0 | andrewgillespie |
+
+### Eucalyptus, planted (approved 2026-12-19)
+
+| File | Source | Licence | Author |
+|---|---|---|---|
+| species/eucalyptus/trees-on-slope-tokai-ZA-CCBYSA.jpg | https://www.inaturalist.org/observations/283482637 | CC BY-SA 4.0 | Tony Rebelo |
+| species/eucalyptus/tall-stand-by-road-overberg-ZA-CCBY.jpg | https://www.inaturalist.org/observations/193059700 | CC BY 4.0 | Shaun Swanepoel |
+| species/eucalyptus/row-eden-ZA-CCBY.jpg | https://www.inaturalist.org/observations/77227121 | CC BY 4.0 | Shaun Swanepoel |
+| species/eucalyptus/pale-trunks-bot-river-ZA-CCBYSA.jpg | https://www.inaturalist.org/observations/215926631 | CC BY-SA 4.0 | Tony Rebelo |
+| species/eucalyptus/hanging-leaves-overberg-ZA-CCBY.jpg | https://www.inaturalist.org/observations/193059700 | CC BY 4.0 | Shaun Swanepoel |
+| species/eucalyptus/leaves-buds-stellenbosch-ZA-CCBY.jpg | https://www.inaturalist.org/observations/69008059 | CC BY 4.0 | Dave Richardson |

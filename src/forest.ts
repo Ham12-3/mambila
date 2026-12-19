@@ -21,7 +21,9 @@ import {
   TREE_ALPHA_TO_COVERAGE, TREE_ALPHA_MIP_BOOST, BLOB_FAR_M, BLOB_SHADE, BLOB_CROWN_SCALE,
   BARK_ALBEDO_SCALE, BRANCH_CROWN_SHADE, CROWN_SHAPE_LIGHT, FOREST_BLEND_M, FOREST_CHUNK_M, FOREST_NEAR_M, SHADOW_CASCADES, TREE_AO_SHARE, TREE_SHADOW_RECEIVE_LOD, SHADOW_FAR_M, TREE_LOD_MID_M, TREE_LOD_NEAR_M,
   TREE_SPACING_M, EDGE_FILL_P, EDGE_SPACING_M, LOD_REF_HEIGHT_M, UNDERGROWTH, WATERFALL_CLEAR_M, WATERFALL_FOOT_XZ, WATERFALL_TOP_XZ, UNDERGROWTH_LODS_M, UNDERSTORY_M, UNDERSTORY_SPACING_M,
+  EUCALYPTUS_HEIGHT_M,
 } from "./config";
+import { windbreakTrees } from "./farmPlots";
 import type { HeightField } from "./heightField";
 import { boxBlur, type TerrainData } from "./terrainData";
 import type { TexturedTree, TreeKind } from "./treeKinds";
@@ -140,6 +142,8 @@ export function createForest(
   const JASMINUM = kinds.findIndex((k) => k.name === "jasminum");
   // Surface roots (realism plan I3) at the foot of most big trees.
   const ROOTS = kinds.findIndex((k) => k.name === "roots");
+  // Eucalyptus windbreaks (realism plan K4) along some farm plot edges (farmPlots.ts).
+  const EUCALYPTUS = kinds.findIndex((k) => k.name === "eucalyptus");
   /** A drape (Clematis or Jasminum) from a hash in 0..1, or -1 if neither loaded. */
   const drape = (h: number): number => (CLEMATIS >= 0 && (h < CLEMATIS_SHARE || JASMINUM < 0) ? CLEMATIS : JASMINUM);
   /** One of the three margin shrubs from a hash in 0..1 (shares GUESSED), or -1 if none loaded. */
@@ -309,6 +313,20 @@ export function createForest(
           }
         }
       }
+    }
+    // Eucalyptus windbreaks (realism plan K4): lines of planted trees along some of the farm plots' edges, on farm land
+    // only, off roads, yards and stream banks.
+    if (EUCALYPTUS >= 0) {
+      const x0 = cx * FOREST_CHUNK_M, z0 = cz * FOREST_CHUNK_M;
+      windbreakTrees(x0, z0, Math.min(x0 + FOREST_CHUNK_M, info.width_m), Math.min(z0 + FOREST_CHUNK_M, info.height_m), (x, z, h) => {
+        const ci = Math.min(Math.floor(z / mpp), H - 1) * W + Math.min(Math.floor(x / mpp), W - 1);
+        if (data.classes[ci] !== FARM_CLASS || data.bare[ci] > 0.5 || data.wet[ci] > 0.4 || bilinear(mask, x, z) > 0.2) return;
+        const height = EUCALYPTUS_HEIGHT_M[0] + h * (EUCALYPTUS_HEIGHT_M[1] - EUCALYPTUS_HEIGHT_M[0]);
+        const y = data.groundAt(x, z);
+        lists[EUCALYPTUS].push(x, z, height, FALLBACK_CROWN);
+        ys[EUCALYPTUS].push(y);
+        yMin = Math.min(yMin, y); yMax = Math.max(yMax, y + height);
+      });
     }
     // Edge wall (realism plan F1, F2): in the band along the forest edge (the blurred mask between about 0.3 and
     // 0.8, the outer 10-15 m), small trees of the edge species on a finer grid fill the space under the edge
@@ -1036,7 +1054,7 @@ const OPEN_EDGE_P = 0.028, OPEN_FAR_P = 0.0016, OPEN_SHRUB_P = 0.1;
 const PROTEA_P = 0.014, PROTEA_SHRUBLAND_P = 0.08, MARGIN_SHRUB_P = 0.08, EDGE_SHRUB_SHARE = 0.3;
 /** Bracken: candidate spots BRACKEN_SPACING_M apart, patches about BRACKEN_PATCH_M across, base share (GUESSES). */
 const BRACKEN_SPACING_M = 1.8, BRACKEN_PATCH_M = 14, BRACKEN_SHARE = 0.04;
-const GRASS_CLASS = 30, SHRUB_CLASS = 20;
+const GRASS_CLASS = 30, SHRUB_CLASS = 20, FARM_CLASS = 40;
 /**
  * Climbers (approved 2026-12-19): the share of big trees (Carapa, Celtis, Entandrophragma, Pouteria) inside the forest
  * that carry a liana (fewer in thin strips), half Gouania, half Landolphia; the share of edge-wall places and of margin shrubs on the grass

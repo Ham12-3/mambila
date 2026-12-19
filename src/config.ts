@@ -465,3 +465,16 @@ export const ROAD_VISIBLE_M = 6000;
 /** Houses (realism plan K2, villages.ts): the full model within VILLAGE_LOD_M, the simple one to VILLAGE_FAR_M. */
 export const VILLAGE_LOD_M = 300;
 export const VILLAGE_FAR_M = 5000;
+
+// Farm plots (realism plan K3, farmPlots.ts): rows and colours of the made-up fields on farm land. GUESSES from the
+// farm photos (ridged red soil after harvest in the dry season; maize and other crops in rows in the wet season).
+export const FARM_ROW_M = 0.9;
+export const FARM_ROWS_NEAR_M = 35, FARM_ROWS_FAR_M = 130;
+export const FARM_RIDGED_SHARE = 0.4, FARM_STUBBLE_SHARE = 0.25;
+export const FARM_SOIL_TINT: [number, number, number] = [1.18, 0.9, 0.78];
+export const FARM_STUBBLE_CHROMA: [number, number, number] = [1.38, 1.12, 0.7];
+export const FARM_CROP_CHROMA: [number, number, number] = [0.72, 1.24, 0.46];
+// Eucalyptus windbreaks along some plot edges (realism plan K4, approved 2026-12-19): heights in metres (GUESS)
+// and detail-level distances.
+export const EUCALYPTUS_HEIGHT_M: [number, number] = [15, 26];
+export const EUCALYPTUS_LODS_M: [number, number, number] = [40, 90, 200];

@@ -20,7 +20,9 @@ const hasKtx = (() => {
 const format = hasKtx ? "ktx2" : "webp";
 if (!hasKtx) console.warn("[trees] the `ktx` tool is not installed: using WebP textures instead of KTX2");
 
-for (const f of readdirSync(BUILD).filter((n) => n.endsWith(".json"))) {
+// Optional names on the command line (e.g. `node scripts/build_trees.mjs eucalyptus`) build only those.
+const only = process.argv.slice(2);
+for (const f of readdirSync(BUILD).filter((n) => n.endsWith(".json") && (!only.length || only.includes(n.replace(/\.json$/, ""))))) {
   const name = f.replace(/\.json$/, "");
   const info = JSON.parse(readFileSync(join(BUILD, f), "utf8"));
   const glbIn = join(BUILD, `${name}.glb`), glbOut = join(OUT, `${name}.glb`);

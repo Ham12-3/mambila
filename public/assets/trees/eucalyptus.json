@@ -1,0 +1,39 @@
+{
+  "species": "Eucalyptus (planted)",
+  "height_m": 24.88,
+  "crown_radius_m": 4.6,
+  "leaf_mean_linear_rgb": [
+    0.17291805148124695,
+    0.19644667208194733,
+    0.1236267164349556
+  ],
+  "leaf_shade_mean": 0.906,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 25.88,
+    "centre_y_m": 12.44,
+    "file": "eucalyptus_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 4824
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1704
+    },
+    {
+      "name": "LOD2",
+      "triangles": 598
+    }
+  ],
+  "model": "eucalyptus.glb",
+  "texture_format": "webp"
+}

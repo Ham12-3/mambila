@@ -201,6 +201,15 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/entandrophragma-angolense/trunk-up-tonkpi-CI.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/entandrophragma-angolense/whole-tree-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 
+## reference/species/eucalyptus
+
+- `reference/species/eucalyptus/hanging-leaves-overberg-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/eucalyptus/leaves-buds-stellenbosch-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/eucalyptus/pale-trunks-bot-river-ZA-CCBYSA.jpg` (1024x585): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/eucalyptus/row-eden-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/eucalyptus/tall-stand-by-road-overberg-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/eucalyptus/trees-on-slope-tokai-ZA-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/gouania-longispicata
 
 - `reference/species/gouania-longispicata/draped-foliage-nyakinama-RW-CCBY.jpg` (1040x1360): (no caption yet, add one in captions.md or notes.md)
