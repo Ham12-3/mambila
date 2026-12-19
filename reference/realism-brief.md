@@ -70,6 +70,17 @@ flora checklist (Maesa, Nuxia: forest margin).
 | *Nuxia congesta* | Shrub or small tree, pale flower heads | Forest margin |
 | *Harungana madagascariensis* | Fast-growing shrub or small tree, orange sap | Gaps and forest edges |
 
+## Climbers (approved 2026-12-19)
+
+Recorded at Ngel Nyaki in the NMFP flora checklist (Gouania: "Liane to 15 m"; the others listed without a habit note).
+
+| Plant | What it is | Where it goes |
+|---|---|---|
+| *Gouania longispicata* | Woody liana to 15 m | Hanging from big trees inside the forest |
+| *Landolphia buchananii* | Woody liana (rubber vine), thick twisting stems | Hanging from big trees inside the forest |
+| *Jasminum dichotomum* | Climbing shrub, white flowers | Draped over the forest edge |
+| *Clematis hirsuta* | Scrambling climber, fluffy white seed heads in the dry season | Draped over the forest edge and edge shrubs |
+
 ## Animals (for later)
 
 - Nigeria-Cameroon chimpanzee (*Pan troglodytes*) has been recorded in the reserve.

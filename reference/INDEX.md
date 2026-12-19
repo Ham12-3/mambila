@@ -104,6 +104,17 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/celtis-gomphophylla/whole-tree-pale-trunk-ZA-NC.jpg` (515x1024): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/celtis-gomphophylla/whole-tree-tall-ZA-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 
+## reference/species/clematis-hirsuta
+
+- `reference/species/clematis-hirsuta/draped-over-tree-pretoria-ZA-CC0.jpg` (1600x1200): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/clematis-hirsuta/flower-mezochi-ST-CCBY.jpg` (1600x1200): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/clematis-hirsuta/leaves-injisuthi-ZA-CCBYSA.jpg` (1066x1600): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/clematis-hirsuta/scrambling-injisuthi-ZA-CCBYSA.jpg` (1600x1066): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/clematis-hirsuta/seed-head-mass-pretoria-ZA-CCBYSA.jpg` (900x1600): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/clematis-hirsuta/seed-heads-close-chrishani-ZA-CCBYSA.jpg` (1600x1600): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/clematis-hirsuta/seed-heads-on-foliage-chrishani-ZA-CCBYSA.jpg` (1600x1068): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/clematis-hirsuta/stem-buds-leaves-mezochi-ST-CCBY.jpg` (1600x1200): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/croton-macrostachyus
 
 - `reference/species/croton-macrostachyus/branches-dirashe-ET-NC.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
@@ -190,6 +201,15 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/entandrophragma-angolense/trunk-up-tonkpi-CI.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/entandrophragma-angolense/whole-tree-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 
+## reference/species/gouania-longispicata
+
+- `reference/species/gouania-longispicata/draped-foliage-nyakinama-RW-CCBY.jpg` (1040x1360): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/gouania-longispicata/leafy-stems-alaotra-MG-CC0.jpg` (900x1600): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/gouania-longispicata/liana-flower-spikes-kasese-UG-CC0.jpg` (1600x1066): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/gouania-longispicata/spikes-over-thicket-volta-GH-CC0.jpg` (1200x1600): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/gouania-longispicata/tendril-hook-belalitra-MG-CCBY.jpg` (1200x1600): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/gouania-longispicata/woody-stems-tendrils-alaotra-MG-CC0.jpg` (1600x900): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/harungana-madagascariensis
 
 - `reference/species/harungana-madagascariensis/flowers-central-GH-CC0.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
@@ -207,6 +227,24 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/hyparrhenia-rufa/tall-stand-hawaii-US-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/hyparrhenia-rufa/tall-stems-sky-ihorombe-MG-CC0.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/hyparrhenia-rufa/tussocks-gladstone-AU-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/jasminum-dichotomum
+
+- `reference/species/jasminum-dichotomum/flowers-buds-miamidade-US-CC0.jpg` (1600x1200): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/jasminum-dichotomum/scrambling-foliage-miami-US-CCBY.jpg` (1600x1200): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/jasminum-dichotomum/sprawling-coralgables-US-CCBY.jpg` (1200x1600): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/jasminum-dichotomum/stem-flowers-miami-US-CCBY.jpg` (1600x1200): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/jasminum-dichotomum/twining-stem-coconutcreek-US-CCBY.jpg` (1600x1059): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/landolphia-buchananii
+
+- `reference/species/landolphia-buchananii/arching-stem-mezochi-ST-CC0.jpg` (1200x1600): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/landolphia-buchananii/leaves-enseleni-ZA-CCBYSA.jpg` (1600x1066): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/landolphia-buchananii/liana-in-forest-umkhanyakude-ZA-CCBYSA.jpg` (1600x900): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/landolphia-buchananii/stem-bark-moss-mezochi-ST-CC0.jpg` (1600x1200): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/landolphia-buchananii/stem-up-tree-mezochi-ST-CC0.jpg` (1200x1600): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/landolphia-buchananii/stems-through-canopy-umkhanyakude-ZA-CCBYSA.jpg` (1600x900): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/landolphia-buchananii/thicket-enseleni-ZA-CCBYSA.jpg` (1600x1066): (no caption yet, add one in captions.md or notes.md)
 
 ## reference/species/maesa-lanceolata
 

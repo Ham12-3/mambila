@@ -301,3 +301,36 @@ Wikimedia rate-limited the first download after 28 files; 10 more came in a seco
 | reference/photos/07-sky-mist-light/commons-settlements-in-mambilla-plateau-01-CC0.jpg | https://commons.wikimedia.org/wiki/File:Settlements_in_Mambilla_Plateau_01.jpg | Gwanki | CC0 |
 | reference/photos/08-farms-cattle-villages/commons-notable-trees-in-mambilla-plateau-CC0.jpg | https://commons.wikimedia.org/wiki/File:Notable_trees_in_Mambilla_Plateau.jpg | Gwanki | CC0 |
 | reference/photos/08-farms-cattle-villages/commons-tree-in-mambilla-plateau-21-CC0.jpg | https://commons.wikimedia.org/wiki/File:Tree_in_Mambilla_Plateau_21.jpg | Gwanki | CC0 |
+
+### Climbers (approved 2026-12-19)
+
+Species in brackets where the photo shows a related stand-in, not the approved species.
+
+| File | Source | Licence | Author |
+|---|---|---|---|
+| species/gouania-longispicata/liana-flower-spikes-kasese-UG-CC0.jpg | iNaturalist observation 198492596 (https://www.inaturalist.org/observations/198492596) | CC0 | erwinsieben |
+| species/gouania-longispicata/draped-foliage-nyakinama-RW-CCBY.jpg | iNaturalist observation 341246364 (https://www.inaturalist.org/observations/341246364) | CC BY 4.0 | jeanjacquesgodon |
+| species/gouania-longispicata/spikes-over-thicket-volta-GH-CC0.jpg (Gouania longipetala) | iNaturalist observation 103941305 (https://www.inaturalist.org/observations/103941305) | CC0 | jeanpaulboerekamps |
+| species/gouania-longispicata/tendril-hook-belalitra-MG-CCBY.jpg (Gouania) | iNaturalist observation 346345162 (https://www.inaturalist.org/observations/346345162) | CC BY 4.0 | stucable |
+| species/gouania-longispicata/leafy-stems-alaotra-MG-CC0.jpg (Gouania phillipsonii) | iNaturalist observation 2606291 (https://www.inaturalist.org/observations/2606291) | CC0 | romer |
+| species/gouania-longispicata/woody-stems-tendrils-alaotra-MG-CC0.jpg (Gouania phillipsonii) | iNaturalist observation 2606291 (https://www.inaturalist.org/observations/2606291) | CC0 | romer |
+| species/landolphia-buchananii/liana-in-forest-umkhanyakude-ZA-CCBYSA.jpg (Landolphia kirkii) | iNaturalist observation 200718714 (https://www.inaturalist.org/observations/200718714) | CC BY-SA 4.0 | suvarna |
+| species/landolphia-buchananii/stems-through-canopy-umkhanyakude-ZA-CCBYSA.jpg (Landolphia kirkii) | iNaturalist observation 200718714 (https://www.inaturalist.org/observations/200718714) | CC BY-SA 4.0 | suvarna |
+| species/landolphia-buchananii/thicket-enseleni-ZA-CCBYSA.jpg (Landolphia kirkii) | iNaturalist observation 29932029 (https://www.inaturalist.org/observations/29932029) | CC BY-SA 4.0 | tonyrebelo |
+| species/landolphia-buchananii/leaves-enseleni-ZA-CCBYSA.jpg (Landolphia kirkii) | iNaturalist observation 29932029 (https://www.inaturalist.org/observations/29932029) | CC BY-SA 4.0 | tonyrebelo |
+| species/landolphia-buchananii/stem-up-tree-mezochi-ST-CC0.jpg (Landolphia landolphioides) | iNaturalist observation 141964333 (https://www.inaturalist.org/observations/141964333) | CC0 | ricardofdelima |
+| species/landolphia-buchananii/stem-bark-moss-mezochi-ST-CC0.jpg (Landolphia landolphioides) | iNaturalist observation 141964333 (https://www.inaturalist.org/observations/141964333) | CC0 | ricardofdelima |
+| species/landolphia-buchananii/arching-stem-mezochi-ST-CC0.jpg (Landolphia landolphioides) | iNaturalist observation 141964331 (https://www.inaturalist.org/observations/141964331) | CC0 | ricardofdelima |
+| species/jasminum-dichotomum/flowers-buds-miamidade-US-CC0.jpg | iNaturalist observation 25036511 (https://www.inaturalist.org/observations/25036511) | CC0 | huntingbon |
+| species/jasminum-dichotomum/stem-flowers-miami-US-CCBY.jpg | iNaturalist observation 154291856 (https://www.inaturalist.org/observations/154291856) | CC BY 4.0 | bennypoo |
+| species/jasminum-dichotomum/scrambling-foliage-miami-US-CCBY.jpg | iNaturalist observation 154291856 (https://www.inaturalist.org/observations/154291856) | CC BY 4.0 | bennypoo |
+| species/jasminum-dichotomum/twining-stem-coconutcreek-US-CCBY.jpg | iNaturalist observation 330486323 (https://www.inaturalist.org/observations/330486323) | CC BY 4.0 | gatorhawk |
+| species/jasminum-dichotomum/sprawling-coralgables-US-CCBY.jpg | iNaturalist observation 69605680 (https://www.inaturalist.org/observations/69605680) | CC BY 4.0 | bennypoo |
+| species/clematis-hirsuta/flower-mezochi-ST-CCBY.jpg | iNaturalist observation 125199063 (https://www.inaturalist.org/observations/125199063) | CC BY 4.0 | duarte |
+| species/clematis-hirsuta/stem-buds-leaves-mezochi-ST-CCBY.jpg | iNaturalist observation 125199063 (https://www.inaturalist.org/observations/125199063) | CC BY 4.0 | duarte |
+| species/clematis-hirsuta/leaves-injisuthi-ZA-CCBYSA.jpg | iNaturalist observation 26986673 (https://www.inaturalist.org/observations/26986673) | CC BY-SA 4.0 | tonyrebelo |
+| species/clematis-hirsuta/scrambling-injisuthi-ZA-CCBYSA.jpg | iNaturalist observation 26986673 (https://www.inaturalist.org/observations/26986673) | CC BY-SA 4.0 | tonyrebelo |
+| species/clematis-hirsuta/draped-over-tree-pretoria-ZA-CC0.jpg (Clematis brachiata) | iNaturalist observation 11295014 (https://www.inaturalist.org/observations/11295014) | CC0 | beetledude |
+| species/clematis-hirsuta/seed-heads-on-foliage-chrishani-ZA-CCBYSA.jpg (Clematis brachiata) | iNaturalist observation 154398881 (https://www.inaturalist.org/observations/154398881) | CC BY-SA 4.0 | andrewgillespie |
+| species/clematis-hirsuta/seed-head-mass-pretoria-ZA-CCBYSA.jpg (Clematis brachiata) | iNaturalist observation 355164777 (https://www.inaturalist.org/observations/355164777) | CC BY-SA 4.0 | alanbedfordshaw |
+| species/clematis-hirsuta/seed-heads-close-chrishani-ZA-CCBYSA.jpg (Clematis brachiata) | iNaturalist observation 154398881 (https://www.inaturalist.org/observations/154398881) | CC BY-SA 4.0 | andrewgillespie |
