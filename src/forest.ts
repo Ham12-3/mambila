@@ -134,6 +134,8 @@ export function createForest(
   const LANDOLPHIA = kinds.findIndex((k) => k.name === "landolphia");
   const CLEMATIS = kinds.findIndex((k) => k.name === "clematis");
   const JASMINUM = kinds.findIndex((k) => k.name === "jasminum");
+  // Surface roots (realism plan I3) at the foot of most big trees.
+  const ROOTS = kinds.findIndex((k) => k.name === "roots");
   /** A drape (Clematis or Jasminum) from a hash in 0..1, or -1 if neither loaded. */
   const drape = (h: number): number => (CLEMATIS >= 0 && (h < CLEMATIS_SHARE || JASMINUM < 0) ? CLEMATIS : JASMINUM);
   /** One of the three margin shrubs from a hash in 0..1 (shares GUESSED), or -1 if none loaded. */
@@ -287,6 +289,10 @@ export function createForest(
         // A liana on some of the big trees inside the forest: at the tree's own place and height, so its stems hang
         // from that crown (make_climber.py builds it round a host tree). Its own hash: nothing above moves.
         const big = kind === CARAPA || kind === CELTIS || kind === ENTANDRO || kind === KIND.emergent;
+        if (big && ROOTS >= 0 && height >= 14 && pioneerHash(x * 0.93 - 41, z * 1.17 + 19) < ROOTS_P) {
+          lists[ROOTS].push(x, z, height, colour);
+          ys[ROOTS].push(y);
+        }
         if (big && thickness >= 0.5 && height >= 14 && (GOUANIA >= 0 || LANDOLPHIA >= 0)) {
           const hl = pioneerHash(x * 1.41 + 7, z * 0.67 - 3);
           if (hl < LIANA_P) {
@@ -508,11 +514,16 @@ export function createForest(
       const flutterAmp: N = wind.strength.mul(gustHere).mul(part).mul(local.y).mul(kind.name === "fern" ? 0.06 : understory ? 0.05 : 0.15);
       const flutter: N = vec3(sin(wind.time.mul(5.3).add(ph)), sin(wind.time.mul(6.1).add(ph.mul(1.3))).mul(0.6), sin(wind.time.mul(4.7).add(ph.mul(0.7))))
         .mul(flutterAmp);
+      const wx: N = p.x.add(lx.mul(c).sub(lz.mul(s))), wz: N = p.y.add(lx.mul(s).add(lz.mul(c)));
+      // Sunk a little so nothing floats on slopes; shrubs more, as they sit low and wide. A conforming kind (surface
+      // roots) stands each vertex on the ground beneath it instead.
+      const groundY: N = kind.conform
+        ? (() => { const hv: N = heights.sample(vec2(wx, wz)); return mix(hv.x, hv.y, w); })()
+        : baseY.sub(treeH.mul(kind.name === "shrub" ? 0.12 : 0.015));
       material.positionNode = vec3(
-        p.x.add(lx.mul(c).sub(lz.mul(s))).add(wind.direction.x.mul(bend)).add(flutter.x),
-        // Sunk a little so nothing floats on slopes; shrubs more, as they sit low and wide.
-        baseY.sub(treeH.mul(kind.name === "shrub" ? 0.12 : 0.015)).add(local.y.mul(treeH)).add(flutter.y),
-        p.y.add(lx.mul(s).add(lz.mul(c))).add(wind.direction.y.mul(bend)).add(flutter.z),
+        wx.add(wind.direction.x.mul(bend)).add(flutter.x),
+        groundY.add(local.y.mul(treeH)).add(flutter.y),
+        wz.add(wind.direction.y.mul(bend)).add(flutter.z),
       );
       // Leaf cards: light them halfway between the card and the crown shape, so cards do not flash.
       const crownOut: N = normalize(vec3(local.x, local.y.sub(kind.crown.centreY).mul(0.7), local.z));
@@ -930,6 +941,8 @@ const GRASS_CLASS = 30, SHRUB_CLASS = 20;
  * draped in a climber; and of those, the share that are Clematis (the rest Jasminum). All GUESSES: no counts for Ngel
  * Nyaki to hand.
  */
+/** Share of big trees (at least 14 m) with surface roots showing round their foot (GUESS). */
+const ROOTS_P = 0.7;
 const LIANA_P = 0.4, EDGE_DRAPE_SHARE = 0.12, SHRUB_DRAPE_P = 0.15, CLEMATIS_SHARE = 0.6;
 
 /** Occlusion under the canopy (phase 9): directions (bins), the crown layer's base as a share of canopy height,

@@ -17,7 +17,7 @@ import {
   cameraPosition, dFdx, dFdy, float, floor, Fn, fract, If, luminance, max, mix, mx_noise_float, normalize, sin, smoothstep, texture, vec2, vec3,
 } from "three/tsl";
 import {
-  BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, GRASS_BLADE_CHROMA, GRASS_BLADE_GAIN, GRASS_GREEN_CHROMA, GRASS_GREEN_SHARE, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
+  BURN_NBR_FULL, BURN_NBR_START, DETAIL_FAR_M, FOREST_SOIL, FOREST_MOSS, FOREST_BARE_SHARE, FOREST_MOSS_SHARE, FOREST_FLOOR_GAIN, GRASS_BLADE_CHROMA, GRASS_BLADE_GAIN, GRASS_GREEN_CHROMA, GRASS_GREEN_SHARE, DETAIL_NEAR_M, GRAZING_FADE_FROM, GRAZING_FADE_TO, GROUND_NORMAL_STRENGTH, LANDCOVER_EDGE_WARP_M,
 } from "./config";
 import { bilinear } from "./bilinear";
 import type { TerrainData } from "./terrainData";
@@ -131,6 +131,8 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
       // derivatives in uniform control flow); every sample below uses them explicitly.
       const dX: N = dFdx(xz), dY: N = dFdy(xz);
       const c = Math.cos(0.7), s = Math.sin(0.7);
+      // Wet stream banks (streams.ts): 1 at the water, 0 about 10 m out.
+      const wet: N = grid(wetTex, xz.div(vec2(width_m, height_m))).r;
       const turn = (v: N): N => vec2(v.x.mul(c).sub(v.y.mul(s)), v.x.mul(s).add(v.y.mul(c)));
 
       // Everything below only matters where there is detail, and only for materials that are present,
@@ -177,9 +179,27 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
               const ownMean: N = vec3(m.mean.x, m.mean.y, m.mean.z);
               // Forest floor: its own colour (the satellite sees canopy). Burnt ground: its own ash colours
               // at the satellite's brightness. Everything else: the satellite colour with the texture's detail.
-              const col: N = m.name === "forest" ? diff
+              let col: N = m.name === "forest" ? diff
                 : m.name === "burnt" ? diff.mul(satLuma.div(luminance(ownMean)))
                 : satellite.mul(diff.div(ownMean));
+              if (m.name === "forest") {
+                // Realism plan I3, floor detail: the litter lies thicker and thinner in patches a few metres
+                // across; where it is thinnest the soil shows (dark red-brown, its grain from the litter's own
+                // light and dark); towards streams and in damp hollows the floor is darker, with moss.
+                // No new textures: the ground shader is at the sampler limit. Colours and shares are GUESSES
+                // (no photos of the floor inside Ngel Nyaki).
+                const litterN: N = mx_noise_float(xz.mul(0.09)).mul(0.65).add(mx_noise_float(xz.mul(0.31).add(vec2(3.1, 7.7))).mul(0.35));
+                const thick: N = smoothstep(-0.5, 0.5, litterN);
+                const grain: N = luminance(diff).div(luminance(ownMean));
+                const soil: N = vec3(...FOREST_SOIL).mul(mix(0.6, 1.4, smoothstep(0.3, 1.8, grain)));
+                const bare: N = smoothstep(FOREST_BARE_SHARE + 0.12, FOREST_BARE_SHARE - 0.12, thick).mul(0.85); // a few leaves stay
+                const mossN: N = mx_noise_float(xz.mul(0.05).add(vec2(11.3, 2.9)));
+                const moss: N = max(smoothstep(0.05, 0.6, wet), smoothstep(1 - FOREST_MOSS_SHARE, 1.2 - FOREST_MOSS_SHARE, mossN.mul(0.5).add(0.5)))
+                  .mul(0.55);
+                const litter: N = diff.mul(mix(0.82, 1.12, thick));
+                const floorCol: N = mix(litter, soil, bare);
+                col = mix(floorCol, vec3(...FOREST_MOSS).mul(grain), moss.mul(float(1).sub(bare.mul(0.5)))).mul(FOREST_FLOOR_GAIN);
+              }
               acc.addAssign(col.mul(wAt[i]));
             });
           });
@@ -191,7 +211,6 @@ export async function loadGroundMaterials(data: TerrainData): Promise<GroundMate
       // Normal map: image right = +x (east), image up = +z (south), as the textures are laid flat.
       const bump: N = blend(true).mul(GROUND_NORMAL_STRENGTH);
       // Wet banks: darker, cooler mud (GUESS: no stream photos yet).
-      const wet: N = grid(wetTex, xz.div(vec2(width_m, height_m))).r;
       const base: N = blend(false).toVar();
       const lit: N = mix(base, base.mul(vec3(0.42, 0.4, 0.36)), wet.mul(0.85));
       return { color: lit, normal: normalize(geoNormal.add(vec3(bump.x, 0, bump.y))) };

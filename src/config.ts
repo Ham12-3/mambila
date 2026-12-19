@@ -155,6 +155,18 @@ export const GRAZING_FADE_FROM = 0.02;
 export const GRAZING_FADE_TO = 0.08;
 /** How strongly the ground textures' normal maps bend the light (0 = flat). */
 export const GROUND_NORMAL_STRENGTH = 1;
+/**
+ * Forest floor (realism plan I3, groundMaterials.ts): linear colours of bare soil where the litter is thinnest and of
+ * moss on damp ground; roughly the share of the floor that is bare (the litter-thickness value below which soil shows)
+ * and that is mossy away from streams. GUESSES: no photos of the floor inside Ngel Nyaki.
+ */
+export const FOREST_SOIL: [number, number, number] = [0.045, 0.031, 0.021];
+export const FOREST_MOSS: [number, number, number] = [0.035, 0.055, 0.015];
+export const FOREST_BARE_SHARE = 0.18;
+export const FOREST_MOSS_SHARE = 0.15;
+/** The leaf-litter photo texture is darker than dead leaves are (luminance 0.046; dry leaf litter is about 0.08-0.15),
+ *  which left the floor under the canopy almost black: scaled up, soil and moss with it. */
+export const FOREST_FLOOR_GAIN = 1.8;
 /** Land-cover edges are 10 m pixels; noise moves them by up to this much so they are not straight. */
 export const LANDCOVER_EDGE_WARP_M = 6;
 /**
@@ -313,6 +325,11 @@ export const LIANA_MAX_M = 90;
 export const LIANA_SHADOW_M = 30;
 export const LIANA_LEAF_OWN_COLOUR = 0.15;
 export const CLIMBER_LEAF_OWN_COLOUR = 0.8;
+/** Surface roots at the foot of big trees (realism plan I3, blender/scripts/make_roots.py): built round a host tree
+ *  like the lianas, drawn to ROOTS_MAX_M, shadows within ROOTS_SHADOW_M. */
+export const ROOTS_LODS_M: [number, number, number] = [12, 25, 1000];
+export const ROOTS_MAX_M = 45;
+export const ROOTS_SHADOW_M = 15;
 
 /**
  * Streams (phase 7, streams.ts): traced from the ground heights by flow accumulation. GUESSES (no stream photos

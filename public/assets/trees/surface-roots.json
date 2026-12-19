@@ -1,0 +1,39 @@
+{
+  "species": "Surface roots",
+  "height_m": 24,
+  "crown_radius_m": 3.97,
+  "leaf_mean_linear_rgb": [
+    0.16356819868087769,
+    0.11190997809171677,
+    0.05272224172949791
+  ],
+  "leaf_shade_mean": 0.857,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 8.27,
+    "centre_y_m": 0.35,
+    "file": "surface-roots_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 1376
+    },
+    {
+      "name": "LOD1",
+      "triangles": 516
+    },
+    {
+      "name": "LOD2",
+      "triangles": 114
+    }
+  ],
+  "model": "surface-roots.glb",
+  "texture_format": "webp"
+}

@@ -23,6 +23,9 @@ export interface TreeKind {
   maxDistanceM?: number;
   /** Optional: casts shadows only within this distance (m) of the camera. */
   shadowM?: number;
+  /** Optional: every vertex stands on the ground beneath it, not on the ground at the plant's centre (surface roots
+   *  lying on a slope). */
+  conform?: boolean;
   /** Real species (treeAssets.ts): textures and a baked impostor atlas instead of flat colours. */
   textured?: TexturedTree;
 }
