@@ -248,10 +248,22 @@ export interface PathMeshes {
   update(camera: THREE.Camera): void;
 }
 
-/** The paths as thin ribbons lying on the drawn ground, in tiles hidden past PATH_VISIBLE_M. */
-export function createPathMeshes(paths: Paths, data: TerrainData): PathMeshes {
+/** How a set of ribbons looks: footpaths by default; roads (roads.ts) are wider, with wheel ruts or tarmac. */
+export interface RibbonStyle {
+  name: string;
+  colour: [number, number, number];
+  visibleM: number;
+  /** Two darker worn lines a third of the way out from the middle (wheel ruts on earth roads). */
+  ruts?: boolean;
+  /** Shade of the strip's middle against its edges (footpaths: compacted and paler in the middle). */
+  middle?: number;
+}
+const FOOTPATH: RibbonStyle = { name: "paths", colour: PATH_COLOUR, visibleM: PATH_VISIBLE_M, middle: 1.12 };
+
+/** The paths as thin ribbons lying on the drawn ground, in tiles hidden past style.visibleM. */
+export function createPathMeshes(paths: Paths, data: TerrainData, style: RibbonStyle = FOOTPATH): PathMeshes {
   const material = new THREE.MeshStandardNodeMaterial({ roughness: 1, metalness: 0 });
-  material.name = "paths";
+  material.name = style.name;
   material.transparent = true;
   material.depthWrite = false;
   material.polygonOffset = true;
@@ -262,15 +274,20 @@ export function createPathMeshes(paths: Paths, data: TerrainData): PathMeshes {
   const aAcross: N = attribute("across", "float"), aSide: N = attribute("side", "vec2"), aHalf: N = attribute("halfWidth", "float"); // not "half": a reserved word in GLSL (WebGL2)
   const dist: N = positionLocal.sub(cameraPosition).length();
   const want: N = max(aHalf, dist.mul(PATH_MIN_PX_M));
-  material.positionNode = positionLocal.add(vec3(aSide.x, 0, aSide.y).mul(aAcross).mul(want.sub(aHalf)));
+  // Lifted a little more with distance: far off the terrain is drawn from coarser triangles that rise above the strip
+  // in places, and polygon offset does nothing with the logarithmic depth buffer (it writes depth itself).
+  material.positionNode = positionLocal.add(vec3(aSide.x, 0, aSide.y).mul(aAcross).mul(want.sub(aHalf)))
+    .add(vec3(0, max(dist.mul(0.0015).sub(0.04), 0), 0));
   const thin: N = varying(aHalf.div(want), "vPathThin");
   const across: N = varying(aAcross, "vPathAcross");
   const along: N = varying(attribute("along", "float"), "vPathAlong");
   // Worn and compacted in the middle, soft edges into the grass; patches where it is fainter (less used).
   const wear: N = sin(along.mul(0.11)).mul(0.5).add(sin(along.mul(0.037).add(2.1)).mul(0.5)).mul(0.5).add(0.5);
   // Wet season: darker, wetter earth.
-  material.colorNode = vec3(...PATH_COLOUR).mul(WET ? 0.7 : 1).mul(mix(0.85, 1.15, wear)).mul(mix(1.12, 0.85, abs(across)));
-  material.opacityNode = smoothstep(float(1), float(0.4), abs(across)).mul(mix(0.7, 1, wear)).mul(thin);
+  const ruts: N = style.ruts ? float(1).sub(smoothstep(0.12, 0.0, abs(abs(across).sub(0.42))).mul(0.3)) : float(1);
+  material.colorNode = vec3(...style.colour).mul(WET ? 0.7 : 1).mul(mix(0.85, 1.15, wear)).mul(mix(style.middle ?? 1.12, 0.85, abs(across))).mul(ruts);
+  // Tarmac is all there; earth roads and paths fade where they are less worn.
+  material.opacityNode = smoothstep(float(1), float(0.4), abs(across)).mul(style.name === "roads-paved" ? float(1) : mix(0.7, 1, wear)).mul(thin);
 
   type Tile = { pos: number[]; acr: number[]; alo: number[]; side: number[]; half: number[]; idx: number[]; cx: number; cz: number };
   const tiles = new Map<string, Tile>();
@@ -323,9 +340,9 @@ export function createPathMeshes(paths: Paths, data: TerrainData): PathMeshes {
     g.computeBoundingSphere();
     g.boundingSphere!.radius += 6; // strips widen with distance
     const mesh = new THREE.Mesh(g, material);
-    mesh.name = `paths-${t.cx}-${t.cz}`;
+    mesh.name = `${style.name}-${t.cx}-${t.cz}`;
     mesh.receiveShadow = true;
-    mesh.renderOrder = 1;
+    mesh.renderOrder = style.name === "roads-paved" ? 2 : 1; // tarmac over its earth shoulders
     group.add(mesh);
     built.push({ mesh, cx: (t.cx + 0.5) * TILE_M, cz: (t.cz + 0.5) * TILE_M });
   }
@@ -333,7 +350,7 @@ export function createPathMeshes(paths: Paths, data: TerrainData): PathMeshes {
   return {
     group,
     update(camera) {
-      for (const t of built) t.mesh.visible = Math.hypot(camera.position.x - t.cx, camera.position.z - t.cz) < PATH_VISIBLE_M + reach;
+      for (const t of built) t.mesh.visible = Math.hypot(camera.position.x - t.cx, camera.position.z - t.cz) < style.visibleM + reach;
     },
   };
 }

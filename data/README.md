@@ -19,6 +19,7 @@ Look at `overview.jpg` first: elevation, land cover and satellite side by side, 
 | `terrain_far/height_far.f32` | The horizon ring: heights of a 160 km square round the area, 200 m pixels (800 x 800), same layout as `height.f32`. Copernicus DEM GLO-90. Where it sits: `terrain_far/far.json` (`offset_from_main_m`) |
 | `terrain_far/classes_far.png` | WorldCover class per far pixel (from the map's coarse overview), to colour the far land |
 | `satellite_wet/satellite_rgb.jpg` | Wet-season colour for `?season=wet`: a cloud-free median of 8 Sentinel-2 scenes from June to October 2023-2026 (each pixel from the looks the scene classification calls clear). Made by `fetch_geo.py --wet-season` |
+| `roads/roads.json` | OpenStreetMap roads in and round the area as polylines in app metres (`fetch_geo.py --roads`), (c) OpenStreetMap contributors, ODbL |
 | `satellite/nbr.png` | Burn ratio from the same scene (near-infrared vs short-wave infrared), value = (NBR + 1) x 127.5. Low = freshly burnt grass: the dark purple-brown patches in the colour image are burn scars |
 
 ## Three.js convention
@@ -43,3 +44,4 @@ python3 scripts/fetch_geo.py --wet-season       # the wet-season colour image on
 - Copernicus DEM GLO-90 (the far horizon), provided under COPERNICUS by the European Union and ESA
 - (c) ESA WorldCover project / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium (CC BY 4.0)
 - Contains modified Copernicus Sentinel data (2023-2026), via Element 84 Earth Search
+- Roads: (c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)

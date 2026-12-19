@@ -23,6 +23,10 @@ Run:           python3 scripts/fetch_geo.py                     (Ngel Nyaki, 12 
                python3 scripts/fetch_geo.py --skip terrain landcover satellite   (burn ratio only)
                python3 scripts/fetch_geo.py --far-only                  (the far ring only, see below)
                python3 scripts/fetch_geo.py --wet-season                (a wet-season colour image, see below)
+               python3 scripts/fetch_geo.py --roads                     (OpenStreetMap roads, see below)
+
+Roads (--roads): every OpenStreetMap highway way in the area (Overpass API), as polylines on the app's grid, into
+  data/roads/roads.json. (c) OpenStreetMap contributors, ODbL 1.0.
 
 Wet season (--wet-season): a cloud-free mosaic of the least cloudy Sentinel-2 scenes from June to October (each pixel
   from the first scene whose scene classification calls it clear) into data/satellite_wet/ (satellite_rgb.jpg and
@@ -39,6 +43,7 @@ import json
 import math
 import os
 import sys
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -255,6 +260,43 @@ def do_far(grid, out, half_m=80_000.0, res=200.0):
     log(f"far: {n}x{n} px at {res:.0f} m, {h.min():.0f} to {h.max():.0f} m")
 
 
+# ---------- roads ----------
+
+def do_roads(bbox, grid, out):
+    """OpenStreetMap roads (highway=*) as polylines in app metres (x east of the grid's west edge, z south of its north edge)."""
+    from rasterio.warp import transform as warp_xy
+    lon0, lat0, lon1, lat1 = padded(bbox)
+    q = f"""[out:json][timeout:90];(way["highway"]({lat0},{lon0},{lat1},{lon1}););out tags geom;"""
+    data = None
+    for url in ("https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"):
+        try:
+            req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(), headers={"User-Agent": "mambilla-3d-fetch-geo/0.1"})
+            with urllib.request.urlopen(req, timeout=180) as r:
+                data = json.load(r)
+            break
+        except Exception as e:
+            log(f"roads: {url} failed ({e})")
+    if data is None:
+        sys.exit("roads: no Overpass server answered; try again later")
+    roads = []
+    for e in data["elements"]:
+        g = e.get("geometry") or []
+        if len(g) < 2:
+            continue
+        xs, ys = warp_xy("EPSG:4326", grid["crs"], [p["lon"] for p in g], [p["lat"] for p in g])
+        pts = [[round(x - grid["x0"], 1), round(grid["y1"] - y, 1)] for x, y in zip(xs, ys)]
+        t = e.get("tags", {})
+        roads.append({"id": e["id"], "highway": t.get("highway"), "surface": t.get("surface"), "name": t.get("name"), "points": pts})
+    d = out / "roads"
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "roads.json").write_text(json.dumps({
+        "attribution": "(c) OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+        "note": "x east and z south in metres from the top-left of data/terrain (the app's coordinates)",
+        "roads": roads,
+    }))
+    log(f"roads: {len(roads)} ways, " + ", ".join(f"{k} {v}" for k, v in sorted({r['highway']: sum(1 for x in roads if x['highway'] == r['highway']) for r in roads}.items())))
+
+
 # ---------- land cover ----------
 
 def worldcover_tiles(bbox):
@@ -468,6 +510,7 @@ def main():
     ap.add_argument("--landcover-file", help="use a local WorldCover GeoTIFF instead of streaming")
     ap.add_argument("--far-only", action="store_true", help="make only the far ring (data/terrain_far/)")
     ap.add_argument("--wet-season", action="store_true", help="make only a wet-season colour image (data/satellite_wet/)")
+    ap.add_argument("--roads", action="store_true", help="fetch only the OpenStreetMap roads (data/roads/)")
     a = ap.parse_args()
 
     p = PRESETS[a.preset]
@@ -481,6 +524,9 @@ def main():
 
     if a.far_only:
         do_far(grid, out)
+        return
+    if a.roads:
+        do_roads(bbox, grid, out)
         return
     if a.wet_season:
         do_satellite(bbox, grid, out, a.dates, max(a.max_cloud, 40), {6, 7, 8, 9, 10}, folder="satellite_wet", clear_only=True)

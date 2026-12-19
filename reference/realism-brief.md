@@ -105,6 +105,17 @@ Recorded at Ngel Nyaki in the NMFP flora checklist (Gouania: "Liane to 15 m"; th
 - Cattle grazing, farming and fire are the main pressures on the forest.
 - The plateau is known for cattle herding and tea growing **(check)**. Add farms, paths, cattle and huts only in version 2.
 
+## Villages, roads and planted trees (approved 2026-12-19, version 2)
+
+Approved by the user on 2026-12-19, for the land the data marks as built-up (0.2%) and farmed (2.4%):
+
+| What | Form | Where |
+|---|---|---|
+| Roads | The 12 roads OpenStreetMap has in the area (a main road, partly paved, and minor roads); red earth, the paved stretches dark grey | Along their mapped lines, graded into the slope |
+| Round huts | Mud-brick walls, conical thatch roof (photos: gembu-mountain, the-mambilla-plateau-nigeria-06) | In compounds on built-up land, a few by farms |
+| Rectangular houses | Mud-brick walls, rusty corrugated metal roof (photos: -06, -11, settlements-14) | The same |
+| *Eucalyptus* (planted) | Tall, narrow trees with pale peeling bark and thin grey-green crowns, in lines (photos: settlements-01, gembu-beautiful-landscape: dark tree lines) | Windbreak rows along farm and house edges |
+
 ## Sources
 
 - Wikipedia, Ngel Nyaki Forest Reserve: https://en.wikipedia.org/wiki/Ngel_Nyaki_Forest_Reserve

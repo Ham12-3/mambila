@@ -160,6 +160,9 @@ export function createForest(
     return Math.hypot(x - ax - vx * t, z - az - vz * t);
   };
   const byWaterfall = (x: number, z: number): boolean => waterfallDist(x, z) < WATERFALL_CLEAR_M;
+  /** On a road's strip (roads.ts marks it bare 0.97; rock and soil scars stay below that). */
+  const onRoad = (x: number, z: number): boolean =>
+    data.bare[Math.min(H - 1, Math.max(0, Math.floor(z / mpp))) * W + Math.min(W - 1, Math.max(0, Math.floor(x / mpp)))] >= 0.95;
 
   function buildChunk(cx: number, cz: number): Chunk {
     let s = (cx * 73856093) ^ (cz * 19349663) ^ 0x5bd1e995;
@@ -188,7 +191,7 @@ export function createForest(
           const near = smooth(0.02, 0.35, bilinear(nearForest, x, z));
           const pOpen = cls === SHRUB_CLASS ? OPEN_SHRUB_P : OPEN_FAR_P + OPEN_EDGE_P * near * near;
           const h1 = pioneerHash(x * 1.91 + 101, z * 0.73 - 47);
-          if (bilinear(data.wet, x, z) > 0.6) continue;
+          if (bilinear(data.wet, x, z) > 0.6 || onRoad(x, z)) continue;
           if (h1 >= pOpen) {
             // No tree here: perhaps a shrub (its own hash, so every tree above stays where it was). Protea anywhere
             // on the grass, more on shrubland; the margin shrubs near the forest only.
@@ -285,7 +288,7 @@ export function createForest(
             }
           }
         }
-        if (bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z)) continue; // stream banks (streams.ts), the waterfall
+        if (bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z) || onRoad(x, z)) continue; // stream banks (streams.ts), the waterfall, roads
         const y = data.groundAt(x, z), colour = crownColourAt(x, z);
         lists[kind].push(x, z, height, colour);
         ys[kind].push(y);
@@ -323,7 +326,7 @@ export function createForest(
         // Densest in the middle of the band, a ragged scatter outside it.
         const p = EDGE_FILL_P * (smooth(0.15, 0.4, m) - smooth(0.7, 0.95, m) * 0.85);
         const h1 = pioneerHash(x * 1.53 - 71, z * 0.61 + 19);
-        if (h1 >= p || bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z)) continue;
+        if (h1 >= p || bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z) || onRoad(x, z)) continue;
         const h2 = pioneerHash(z * 1.71 + 43, x * 0.47 - 29), h3 = (h1 * 7919 + h2 * 104729) % 1;
         let kind = KIND.small, height = 4 + h3 * 6;
         // The margin shrubs (Maesa, Nuxia, Harungana) take a share of the edge wall (GUESS: about a third).
@@ -369,7 +372,7 @@ export function createForest(
           if (cls !== GRASS_CLASS && cls !== SHRUB_CLASS) continue;
           // Densest next to the forest, thinning out over about 60 m.
           const want = BRACKEN_SHARE + 0.12 * smooth(0.15, 0.45, near) + 0.06 * smooth(0.45, 0.2, m);
-          if (patch(x, z) < 1 - want || bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z)) continue;
+          if (patch(x, z) < 1 - want || bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z) || onRoad(x, z)) continue;
           const height = 0.8 + pioneerHash(x * 1.31 - 7, z * 0.83 + 41) * 0.6;
           const y = data.groundAt(x, z);
           lists[BRACKEN].push(x, z, height, FALLBACK_CROWN);
@@ -397,7 +400,7 @@ export function createForest(
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) {
         const x = cx * FOREST_CHUNK_M + (i + rnd()) * step, z = cz * FOREST_CHUNK_M + (j + rnd()) * step;
-        if (x >= info.width_m || z >= info.height_m || bilinear(mask, x, z) < 0.6) continue;
+        if (x >= info.width_m || z >= info.height_m || bilinear(mask, x, z) < 0.6 || onRoad(x, z)) continue;
         // Close round the waterfall only the bank plants grow (ferns on wet rock), and not on the cascade itself.
         let k = -1, size = 0;
         const wet = bilinear(data.wet, x, z);

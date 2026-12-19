@@ -456,3 +456,12 @@ export const MIST_BELOW_M = 8;
 export const MIST_DEPTH_M = 40;
 export const MIST_OPACITY = 0.75;
 export const MIST_CELL_M = 80;
+/** Roads (realism plan K1, roads.ts): width by OpenStreetMap highway type, colours of red-earth and tarmac roads
+ *  (linear), drawn within ROAD_VISIBLE_M. GUESSES from the photos. */
+export const ROAD_WIDTH_M: Record<string, number> = { primary: 7, secondary: 6, tertiary: 5.5, unclassified: 4.5, residential: 4, track: 3, default: 4 };
+export const ROAD_COLOUR: [number, number, number] = [0.3, 0.13, 0.06];
+export const ROAD_PAVED_COLOUR: [number, number, number] = [0.055, 0.052, 0.05];
+export const ROAD_VISIBLE_M = 6000;
+/** Houses (realism plan K2, villages.ts): the full model within VILLAGE_LOD_M, the simple one to VILLAGE_FAR_M. */
+export const VILLAGE_LOD_M = 300;
+export const VILLAGE_FAR_M = 5000;

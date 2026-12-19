@@ -29,6 +29,8 @@ import { computeTerrainFeatures } from "./terrainFeatures";
 import { createBoulders } from "./rocks";
 import { createPathMeshes, tracePaths } from "./paths";
 import { createMist, mistAmount } from "./mist";
+import { createRoadMeshes, gradeRoads, loadRoads } from "./roads";
+import { createVillages, placeVillages } from "./villages";
 import {
   ADAPT_MAX, AO_DEPTH_M, ROOTS_LODS_M, ROOTS_MAX_M, ROOTS_SHADOW_M, LIANA_LODS_M, LIANA_MAX_M, LIANA_SHADOW_M, LIANA_LEAF_OWN_COLOUR, CLIMBER_LEAF_OWN_COLOUR, BLOOM_STRENGTH, UNDERGROWTH, UNDERGROWTH_LODS_M, SHRUB_LODS_M, BRACKEN_LODS_M, GRASSLAND_LEAF_OWN_COLOUR, BRACKEN_MAX_M, BRACKEN_SHADOW_M, UNDERGROWTH_OWN_COLOUR, UNDERSTORY_M, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
@@ -73,6 +75,10 @@ async function main(): Promise<void> {
   const scene = new THREE.Scene();
   // Streams first: they lower the ground along each stream, and everything below reads the ground.
   const streams = traceStreams(terrain);
+  // Roads next (realism plan K1): they grade the ground too, so they also come before anything reads it.
+  const roadFile = await loadRoads();
+  const roads = roadFile ? gradeRoads(terrain, roadFile) : null;
+  if (roads) console.info(`[roads] ${roads.dirt.lines.length + roads.paved.lines.length} runs, ${roads.lengthKm.toFixed(1)} km in the area`);
   console.info(`[streams] ${streams.runs.length} runs, ${streams.lengthKm.toFixed(0)} km of water, traced in ${streams.ms.toFixed(0)} ms; water under the ground at ${(streams.hidden * 100).toFixed(1)}% of points`);
   // Rock, gullies and red soil from the heights (after the streams have carved the ground).
   const features = computeTerrainFeatures(terrain, streams.acc);
@@ -83,6 +89,8 @@ async function main(): Promise<void> {
   // Footpaths (before the grass, which thins along them).
   const paths = tracePaths(terrain);
   console.info(`[paths] ${paths.lines.length} paths, ${paths.lengthKm.toFixed(0)} km, traced in ${paths.ms.toFixed(0)} ms`);
+  // Houses (realism plan K2): placed now, as their yards are bare ground the grass keeps off.
+  const buildings = placeVillages(terrain);
   const ground = await loadGroundMaterials(terrain, features);
   loading.done("ground textures");
   const heights = createHeightField(terrain);
@@ -97,6 +105,10 @@ async function main(): Promise<void> {
   scene.add(boulders.mesh);
   const pathMeshes = createPathMeshes(paths, terrain);
   scene.add(pathMeshes.group);
+  const roadMeshes = roads ? createRoadMeshes(roads, terrain) : null;
+  if (roadMeshes) scene.add(roadMeshes.group);
+  const villages = await createVillages(buildings).catch((e) => { console.warn("[villages]", e); return null; });
+  if (villages) scene.add(villages.group);
   // Morning mist in the valleys (realism plan O2); not in the map view.
   const mist = params.view && findView(params.view).projection === "orthographic" ? null
     : createMist(terrain, heights, mistAmount(params.time, params.season === "wet"));
@@ -128,7 +140,7 @@ async function main(): Promise<void> {
     const v = findView(params.view);
     camera = cameraForView(v, terrain, aspect);
     if (farTerrain && camera instanceof THREE.OrthographicCamera) farTerrain.group.visible = false;
-    if (camera instanceof THREE.OrthographicCamera) { boulders.mesh.visible = false; pathMeshes.group.visible = false; } // the map view matches the satellite
+    if (camera instanceof THREE.OrthographicCamera) { boulders.mesh.visible = false; pathMeshes.group.visible = false; if (roadMeshes) roadMeshes.group.visible = false; } // the map view matches the satellite
     // The check from prompts/02: how high is the camera above the ground the GPU draws?
     const drawn = terrain.surfaceAt(v.x_m, v.z_m, camera.position);
     window.__VIEW_INFO__ = {
@@ -235,6 +247,8 @@ async function main(): Promise<void> {
     terrainMesh.update(camera);
     boulders.update(camera);
     if (pathMeshes.group.visible) pathMeshes.update(camera);
+    if (roadMeshes?.group.visible) roadMeshes.update(camera);
+    villages?.update(camera);
     // Under the canopy the horizon ring cannot be seen: not drawn (it cost about 70 000 triangles in forest-interior).
     if (!(camera instanceof THREE.OrthographicCamera)) {
       const c = camera.position, g = terrain.groundAt(c.x, c.z), canopy = terrain.rawAt(c.x, c.z) - g;
