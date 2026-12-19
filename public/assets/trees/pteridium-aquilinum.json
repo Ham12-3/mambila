@@ -1,0 +1,39 @@
+{
+  "species": "Pteridium aquilinum",
+  "height_m": 0.66,
+  "crown_radius_m": 1.64,
+  "leaf_mean_linear_rgb": [
+    0.14799027144908905,
+    0.1569899171590805,
+    0.048753492534160614
+  ],
+  "leaf_shade_mean": 0.868,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 3.41,
+    "centre_y_m": 0.33,
+    "file": "pteridium-aquilinum_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 4104
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1300
+    },
+    {
+      "name": "LOD2",
+      "triangles": 672
+    }
+  ],
+  "model": "pteridium-aquilinum.glb",
+  "texture_format": "webp"
+}

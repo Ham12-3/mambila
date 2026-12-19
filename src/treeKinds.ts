@@ -19,6 +19,10 @@ export interface TreeKind {
   crown: { centreY: number; radiusXZ: number; radiusY: number };
   /** Distances (m) where near, mid and far end; defaults from config.ts. */
   lodDistances?: [number, number, number];
+  /** Optional: not drawn beyond this distance (m), e.g. low plants in dense patches (bracken). */
+  maxDistanceM?: number;
+  /** Optional: casts shadows only within this distance (m) of the camera. */
+  shadowM?: number;
   /** Real species (treeAssets.ts): textures and a baked impostor atlas instead of flat colours. */
   textured?: TexturedTree;
 }

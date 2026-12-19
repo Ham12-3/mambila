@@ -1,0 +1,39 @@
+{
+  "species": "Protea madiensis",
+  "height_m": 3.23,
+  "crown_radius_m": 1.71,
+  "leaf_mean_linear_rgb": [
+    0.14676566421985626,
+    0.18161113560199738,
+    0.11293479055166245
+  ],
+  "leaf_shade_mean": 0.849,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 3.55,
+    "centre_y_m": 1.62,
+    "file": "protea-madiensis_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 546
+    },
+    {
+      "name": "LOD1",
+      "triangles": 192
+    },
+    {
+      "name": "LOD2",
+      "triangles": 222
+    }
+  ],
+  "model": "protea-madiensis.glb",
+  "texture_format": "webp"
+}

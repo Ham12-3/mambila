@@ -1,0 +1,39 @@
+{
+  "species": "Maesa lanceolata",
+  "height_m": 3.61,
+  "crown_radius_m": 3.06,
+  "leaf_mean_linear_rgb": [
+    0.13264186680316925,
+    0.2018902748823166,
+    0.07708383351564407
+  ],
+  "leaf_shade_mean": 0.832,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 6.36,
+    "centre_y_m": 1.8,
+    "file": "maesa-lanceolata_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 2954
+    },
+    {
+      "name": "LOD1",
+      "triangles": 1210
+    },
+    {
+      "name": "LOD2",
+      "triangles": 432
+    }
+  ],
+  "model": "maesa-lanceolata.glb",
+  "texture_format": "webp"
+}

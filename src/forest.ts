@@ -122,6 +122,20 @@ export function createForest(
   const DOMBEYA = kinds.findIndex((k) => k.name === "dombeya"); // optional: Dombeya ledermannii
   const CELTIS = kinds.findIndex((k) => k.name === "celtis"); // optional: Celtis gomphophylla
   const CROTON = kinds.findIndex((k) => k.name === "croton"); // optional: Croton macrostachyus
+  // Grassland plants (approved 2026-12-18): Protea on open grass, Maesa, Nuxia and Harungana at the forest margin,
+  // bracken in patches on the grass along the forest edge.
+  const PROTEA = kinds.findIndex((k) => k.name === "protea");
+  const MAESA = kinds.findIndex((k) => k.name === "maesa");
+  const NUXIA = kinds.findIndex((k) => k.name === "nuxia");
+  const HARUNGANA = kinds.findIndex((k) => k.name === "harungana");
+  const BRACKEN = kinds.findIndex((k) => k.name === "bracken");
+  /** One of the three margin shrubs from a hash in 0..1 (shares GUESSED), or -1 if none loaded. */
+  const marginShrub = (h: number): [number, number] => {
+    if (MAESA >= 0 && h < 0.4) return [MAESA, 2.5 + (h * 37 % 1) * 2];
+    if (NUXIA >= 0 && h < 0.7) return [NUXIA, 3.5 + (h * 53 % 1) * 3];
+    if (HARUNGANA >= 0) return [HARUNGANA, 3.5 + (h * 71 % 1) * 3.5];
+    return [-1, 0];
+  };
 
   const chunks = new Map<number, Chunk>();
   const chunksX = Math.ceil(info.width_m / FOREST_CHUNK_M), chunksZ = Math.ceil(info.height_m / FOREST_CHUNK_M);
@@ -161,7 +175,23 @@ export function createForest(
           const near = smooth(0.02, 0.35, bilinear(nearForest, x, z));
           const pOpen = cls === SHRUB_CLASS ? OPEN_SHRUB_P : OPEN_FAR_P + OPEN_EDGE_P * near * near;
           const h1 = pioneerHash(x * 1.91 + 101, z * 0.73 - 47);
-          if (h1 >= pOpen || bilinear(data.wet, x, z) > 0.6) continue;
+          if (bilinear(data.wet, x, z) > 0.6) continue;
+          if (h1 >= pOpen) {
+            // No tree here: perhaps a shrub (its own hash, so every tree above stays where it was). Protea anywhere
+            // on the grass, more on shrubland; the margin shrubs near the forest only.
+            const hs = pioneerHash(x * 0.67 - 211, z * 1.37 + 97), hk = pioneerHash(z * 0.59 + 13, x * 1.73 - 61);
+            const pProtea = cls === SHRUB_CLASS ? PROTEA_SHRUBLAND_P : PROTEA_P;
+            const pMargin = MARGIN_SHRUB_P * near * near;
+            let kind = -1, height = 0;
+            if (PROTEA >= 0 && hs < pProtea) { kind = PROTEA; height = 2 + hk * 2.5; }
+            else if (hs < pProtea + pMargin) [kind, height] = marginShrub(hk);
+            if (kind < 0) continue;
+            const y = data.groundAt(x, z);
+            lists[kind].push(x, z, height, FALLBACK_CROWN);
+            ys[kind].push(y);
+            yMin = Math.min(yMin, y); yMax = Math.max(yMax, y + height);
+            continue;
+          }
           const h2 = pioneerHash(z * 1.17 - 59, x * 0.89 + 83), h3 = (h1 * 7919 + h2 * 104729) % 1;
           let kind = KIND.small, height = 5 + h3 * 5;
           if (DOMBEYA >= 0 && h2 < 0.45) { kind = DOMBEYA; height = 5 + h3 * 4; }
@@ -263,13 +293,51 @@ export function createForest(
         if (h1 >= p || bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z)) continue;
         const h2 = pioneerHash(z * 1.71 + 43, x * 0.47 - 29), h3 = (h1 * 7919 + h2 * 104729) % 1;
         let kind = KIND.small, height = 4 + h3 * 6;
-        if (DOMBEYA >= 0 && h2 < 0.4) { kind = DOMBEYA; height = 4 + h3 * 5; }
+        // The margin shrubs (Maesa, Nuxia, Harungana) take a share of the edge wall (GUESS: about a third).
+        const [shrub, shrubH] = h2 >= 1 - EDGE_SHRUB_SHARE ? marginShrub(h3) : [-1, 0];
+        if (shrub >= 0) { kind = shrub; height = shrubH; }
+        else if (DOMBEYA >= 0 && h2 < 0.4) { kind = DOMBEYA; height = 4 + h3 * 5; }
         else if (CROTON >= 0 && h2 < 0.75) { kind = CROTON; height = 5 + h3 * 5; }
         else if (PIONEER >= 0) { kind = PIONEER; height = 5 + h3 * 5; }
         const y = data.groundAt(x, z);
         lists[kind].push(x, z, height, crownColourAt(x, z));
         ys[kind].push(y);
         yMin = Math.min(yMin, y); yMax = Math.max(yMax, y + height);
+      }
+    }
+    // Bracken (approved 2026-12-18): patches on the grass along the forest edge, where it spreads out of the forest
+    // (restoration study). One model is a patch about 2 m across; patches 10-40 m across from a coarse noise of
+    // position hashes. Position hashes only, so nothing placed above moves.
+    if (BRACKEN >= 0) {
+      const nb = Math.round(FOREST_CHUNK_M / BRACKEN_SPACING_M);
+      const patch = (px: number, pz: number) => {
+        const gx = Math.floor(px / BRACKEN_PATCH_M), gz = Math.floor(pz / BRACKEN_PATCH_M);
+        const fx = px / BRACKEN_PATCH_M - gx, fz = pz / BRACKEN_PATCH_M - gz;
+        const v = (i: number, j: number) => pioneerHash((gx + i) * 13.7 + 5, (gz + j) * 7.3 - 11);
+        const sx = fx * fx * (3 - 2 * fx), sz = fz * fz * (3 - 2 * fz);
+        return (v(0, 0) * (1 - sx) + v(1, 0) * sx) * (1 - sz) + (v(0, 1) * (1 - sx) + v(1, 1) * sx) * sz;
+      };
+      for (let j = 0; j < nb; j++) {
+        for (let i = 0; i < nb; i++) {
+          const gx = cx * FOREST_CHUNK_M + i * BRACKEN_SPACING_M, gz = cz * FOREST_CHUNK_M + j * BRACKEN_SPACING_M;
+          const x = gx + pioneerHash(gx * 0.71 + 3, gz * 1.13 - 9) * BRACKEN_SPACING_M;
+          const z = gz + pioneerHash(gz * 0.43 - 17, gx * 0.97 + 29) * BRACKEN_SPACING_M;
+          if (x >= info.width_m || z >= info.height_m) continue;
+          const m = bilinear(mask, x, z);
+          if (m > 0.45) continue;                       // the forest itself and its edge wall
+          const near = bilinear(nearForest, x, z);
+          if (near < 0.15) continue;
+          const cls = data.classes[Math.min(Math.floor(z / mpp), H - 1) * W + Math.min(Math.floor(x / mpp), W - 1)];
+          if (cls !== GRASS_CLASS && cls !== SHRUB_CLASS) continue;
+          // Densest next to the forest, thinning out over about 60 m.
+          const want = BRACKEN_SHARE + 0.12 * smooth(0.15, 0.45, near) + 0.06 * smooth(0.45, 0.2, m);
+          if (patch(x, z) < 1 - want || bilinear(data.wet, x, z) > 0.6 || byWaterfall(x, z)) continue;
+          const height = 0.8 + pioneerHash(x * 1.31 - 7, z * 0.83 + 41) * 0.6;
+          const y = data.groundAt(x, z);
+          lists[BRACKEN].push(x, z, height, FALLBACK_CROWN);
+          ys[BRACKEN].push(y);
+          yMin = Math.min(yMin, y); yMax = Math.max(yMax, y + height);
+        }
       }
     }
     return { trees: lists.map((l) => new Float32Array(l)), ys: ys.map((l) => new Float32Array(l)), yMin, yMax };
@@ -346,6 +414,8 @@ export function createForest(
   // Per kind: near, mid, far (only kinds that have a far mesh; others go straight to the impostor), impostor.
   const batches: (Batch | null)[][] = kinds.map((kind) =>
     ([0, 1, 2, 3] as Lod[]).map((lod) => (lod === 2 && !kind.far ? null : makeBatch(kind, lod))));
+  const maxD2 = kinds.map((kind) => Math.min(RANGE_M, kind.maxDistanceM ?? RANGE_M) ** 2);
+  const shadowD2 = kinds.map((kind) => (kind.shadowM ?? Infinity) ** 2);
   const lodLimits = kinds.map((kind) => {
     const [n, m, f] = kind.lodDistances ?? [TREE_LOD_NEAR_M, TREE_LOD_MID_M, TREE_LOD_MID_M];
     return [n * n, m * m, f * f];
@@ -700,10 +770,15 @@ export function createForest(
           }
           for (let k = 0; k < kinds.length; k++) {
             const t = chunk.trees[k], ys = chunk.ys[k], [n2, m2, f2] = lodLimits[k], row = batches[k];
+            const kr2 = maxD2[k];
+            if (nx * nx + nz * nz > kr2) continue; // the whole chunk is beyond this kind's distance
             for (let i = 0; i < ys.length; i++) {
               const dx = t[i * STRIDE] - cam.x, dz = t[i * STRIDE + 1] - cam.z, dy = ys[i] + 10 - cam.y;
               const d2 = dx * dx + dy * dy + dz * dz;
-              if (d2 > r2) continue;
+              if (d2 > kr2) continue;
+              // A low plant the camera stands in is hidden (as if pushed aside), like the undergrowth.
+              const ph = t[i * STRIDE + 2];
+              if (ph < 3 && dx * dx + dz * dz < (ph + 0.6) ** 2 && cam.y - ys[i] < ph + 0.8) continue;
               if (reach && d2 > OCCLUSION_MIN_M * OCCLUSION_MIN_M) {
                 const bin = Math.floor(((Math.atan2(dx, -dz) / (2 * Math.PI)) + 1) * REACH_BINS) % REACH_BINS;
                 const far = Math.max(reach[bin], reach[(bin + 1) % REACH_BINS], reach[(bin + REACH_BINS - 1) % REACH_BINS]);
@@ -736,11 +811,11 @@ export function createForest(
             box.max.set((cx + 1) * FOREST_CHUNK_M + 15, chunk.yMax + 60, (cz + 1) * FOREST_CHUNK_M + 15);
             if (!shadowFrusta.some((f) => f.intersectsBox(box))) continue;
             for (let k = 0; k < kinds.length; k++) {
-              const t = chunk.trees[k], ys = chunk.ys[k];
+              const t = chunk.trees[k], ys = chunk.ys[k], kR2 = Math.min(R2, shadowD2[k]);
               for (let i = 0; i < ys.length; i++) {
                 const x = t[i * STRIDE], z = t[i * STRIDE + 1], h = t[i * STRIDE + 2];
                 const dx = x - cam.x, dz = z - cam.z;
-                if (dx * dx + dz * dz > R2) continue;
+                if (dx * dx + dz * dz > kR2) continue;
                 if (reach) {
                   // Under the canopy only what the eye can reach is seen, so a tree whose shadow cannot land
                   // there casts for nothing. Its shadow reaches about 1.5 tree heights (sun above about 35
@@ -811,6 +886,15 @@ const CROTON_EDGE = 0.15, CROTON_INSIDE = 0.01;
  * forest. From the 2012 Ngel Nyaki photo; the numbers are GUESSES.
  */
 const OPEN_EDGE_P = 0.028, OPEN_FAR_P = 0.0016, OPEN_SHRUB_P = 0.1;
+/**
+ * Grassland shrubs (approved 2026-12-18), as a chance per 64 m2 spot with no tree: Protea madiensis scattered over
+ * the grass (about 2 per hectare, more on shrubland), the margin shrubs near the forest (about 12 per hectare next
+ * to it, fewer out to about 150 m); and their share of the edge wall. GUESSES: no counts for Ngel Nyaki to hand;
+ * the slopes below the reserve in the 2012 photo are dotted with shrubs.
+ */
+const PROTEA_P = 0.014, PROTEA_SHRUBLAND_P = 0.08, MARGIN_SHRUB_P = 0.08, EDGE_SHRUB_SHARE = 0.3;
+/** Bracken: candidate spots BRACKEN_SPACING_M apart, patches about BRACKEN_PATCH_M across, base share (GUESSES). */
+const BRACKEN_SPACING_M = 1.8, BRACKEN_PATCH_M = 14, BRACKEN_SHARE = 0.04;
 const GRASS_CLASS = 30, SHRUB_CLASS = 20;
 
 /** Occlusion under the canopy (phase 9): directions (bins), the crown layer's base as a share of canopy height,

@@ -25,7 +25,7 @@ import { createMinimap } from "./minimap";
 import { createRenderScale } from "./renderScale";
 import { createTerrainMesh } from "./terrainMesh";
 import {
-  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, UNDERGROWTH, UNDERGROWTH_LODS_M, UNDERGROWTH_OWN_COLOUR, UNDERSTORY_M, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
+  ADAPT_MAX, AO_DEPTH_M, BLOOM_STRENGTH, UNDERGROWTH, UNDERGROWTH_LODS_M, SHRUB_LODS_M, BRACKEN_LODS_M, GRASSLAND_LEAF_OWN_COLOUR, BRACKEN_MAX_M, BRACKEN_SHADOW_M, UNDERGROWTH_OWN_COLOUR, UNDERSTORY_M, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
 import { loadSpecies } from "./treeAssets";
 import { placeholderKinds, understoryKinds } from "./treeKinds";
@@ -261,6 +261,13 @@ async function loadAllSpecies() {
     loadSpecies("celtis-gomphophylla", "celtis", CELTIS_LODS_M, CELTIS_LEAF_OWN_COLOUR),
     // Croton macrostachyus: a ninth kind, a share of the canopy places at the forest edge.
     loadSpecies("croton-macrostachyus", "croton", CROTON_LODS_M, CROTON_LEAF_OWN_COLOUR),
+    // Grassland plants (approved 2026-12-18): shrubs on the grass and at the forest margin, bracken patches.
+    loadSpecies("protea-madiensis", "protea", SHRUB_LODS_M, GRASSLAND_LEAF_OWN_COLOUR),
+    loadSpecies("maesa-lanceolata", "maesa", SHRUB_LODS_M, GRASSLAND_LEAF_OWN_COLOUR),
+    loadSpecies("nuxia-congesta", "nuxia", SHRUB_LODS_M, GRASSLAND_LEAF_OWN_COLOUR),
+    loadSpecies("harungana-madagascariensis", "harungana", SHRUB_LODS_M, GRASSLAND_LEAF_OWN_COLOUR),
+    loadSpecies("pteridium-aquilinum", "bracken", BRACKEN_LODS_M, GRASSLAND_LEAF_OWN_COLOUR)
+      .then((k) => ({ ...k, maxDistanceM: BRACKEN_MAX_M, shadowM: BRACKEN_SHADOW_M })),
   ]);
   kinds[kinds.findIndex((k) => k.name === "emergent")] = pouteria;
   kinds.push(...more);

@@ -1,0 +1,39 @@
+{
+  "species": "Nuxia congesta",
+  "height_m": 5.27,
+  "crown_radius_m": 3.37,
+  "leaf_mean_linear_rgb": [
+    0.13340920209884644,
+    0.18972370028495789,
+    0.10161177814006805
+  ],
+  "leaf_shade_mean": 0.82,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 7,
+    "centre_y_m": 2.64,
+    "file": "nuxia-congesta_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 2140
+    },
+    {
+      "name": "LOD1",
+      "triangles": 936
+    },
+    {
+      "name": "LOD2",
+      "triangles": 318
+    }
+  ],
+  "model": "nuxia-congesta.glb",
+  "texture_format": "webp"
+}

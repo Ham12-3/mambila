@@ -1,0 +1,39 @@
+{
+  "species": "Harungana madagascariensis",
+  "height_m": 6.38,
+  "crown_radius_m": 3.59,
+  "leaf_mean_linear_rgb": [
+    0.11974212527275085,
+    0.1777898073196411,
+    0.05661781132221222
+  ],
+  "leaf_shade_mean": 0.883,
+  "impostor": {
+    "columns": 4,
+    "rows": 4,
+    "azimuths": 8,
+    "elevations_deg": [
+      8,
+      45
+    ],
+    "size_m": 7.47,
+    "centre_y_m": 3.19,
+    "file": "harungana-madagascariensis_impostor.webp"
+  },
+  "lods": [
+    {
+      "name": "LOD0",
+      "triangles": 1736
+    },
+    {
+      "name": "LOD1",
+      "triangles": 802
+    },
+    {
+      "name": "LOD2",
+      "triangles": 270
+    }
+  ],
+  "model": "harungana-madagascariensis.glb",
+  "texture_format": "webp"
+}

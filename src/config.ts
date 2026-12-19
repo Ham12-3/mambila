@@ -182,6 +182,20 @@ export const GRASS_FAR_SPACING_M = 2.4;
  */
 export const GRASS_HEIGHT_MIN_M = 0.35;
 export const GRASS_HEIGHT_MAX_M = 0.9;
+/**
+ * The two grasses of the brief (approved 2026-12-18). Sporobolus pyramidalis, the main grass of the grazed
+ * grassland, is the ordinary tussock, a little shorter (SPOROBOLUS_HEIGHT_SCALE) with pale, narrow seed spikes.
+ * Hyparrhenia rufa, the tall grass of less-grazed ground near the forest, grows in patches (TALL_GRASS_PATCH_M
+ * across), more of them near the forest (TALL_GRASS_NEAR_BOOST): 1.0-1.8 m tall with rusty-red heads
+ * (reference/species/hyparrhenia-rufa). Patch size, share and heights are GUESSES (no map of the two grasses).
+ */
+export const SPOROBOLUS_HEIGHT_SCALE = 0.85;
+export const TALL_GRASS_PATCH_M = 90;
+export const TALL_GRASS_SHARE = 0.18;
+export const TALL_GRASS_NEAR_BOOST = 0.35;
+export const TALL_GRASS_HEIGHT_M: [number, number] = [1.0, 1.8];
+/** Linear chroma of the Hyparrhenia heads: rusty red-brown (flower-heads-betafo-MG, tall-stand-hawaii-US). */
+export const TALL_GRASS_HEAD_CHROMA: [number, number, number] = [1.8, 0.68, 0.42];
 
 /** Wind for grass now and trees in phase 7. 0 = still, 1 = strong breeze. */
 export const WIND_STRENGTH = 0.35;
@@ -274,6 +288,18 @@ export const CELTIS_LEAF_OWN_COLOUR = 0.15;
 export const CROTON_LODS_M: [number, number, number] = [30, 70, 150];
 /** How much Croton leaves keep their own (pale grey-green) colour rather than the satellite colour. */
 export const CROTON_LEAF_OWN_COLOUR = 0.2;
+/**
+ * Grassland plants (approved 2026-12-18): Protea madiensis, Maesa lanceolata, Nuxia congesta, Harungana
+ * madagascariensis (blender/scripts/make_shrub.py) and bracken (make_bracken.py). Detail distances are before the
+ * apparent-size scaling in forest.ts (a 3 m shrub switches at 0.3 of these). On open grass there is no forest colour
+ * in the satellite image to tint them to, so they keep most of their own colour.
+ */
+export const SHRUB_LODS_M: [number, number, number] = [40, 100, 250];
+export const BRACKEN_LODS_M: [number, number, number] = [30, 70, 150];
+export const GRASSLAND_LEAF_OWN_COLOUR = 0.8;
+/** Bracken is not drawn beyond this, and casts shadows only within BRACKEN_SHADOW_M (patches of many plants). */
+export const BRACKEN_MAX_M = 350;
+export const BRACKEN_SHADOW_M = 25;
 
 /**
  * Streams (phase 7, streams.ts): traced from the ground heights by flow accumulation. GUESSES (no stream photos

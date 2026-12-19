@@ -17,11 +17,12 @@ import {
   sin, smoothstep, texture, uniform, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import {
+  SPOROBOLUS_HEIGHT_SCALE, TALL_GRASS_HEAD_CHROMA, TALL_GRASS_HEIGHT_M, TALL_GRASS_NEAR_BOOST, TALL_GRASS_PATCH_M, TALL_GRASS_SHARE,
   GRASS_FAR_M, GRASS_FAR_SPACING_M, GRASS_GREEN_CHROMA, GRASS_SEED_CHROMA, GRASS_SIDE_MAX, GRASS_HEIGHT_MAX_M, GRASS_HEIGHT_MIN_M, GRASS_MID_M, GRASS_MID_SPACING_M, GRASS_NEAR_M, GRASS_NEAR_SPACING_M,
 } from "./config";
 import { grassChroma, type GroundMaterials } from "./groundMaterials";
 import type { HeightField } from "./heightField";
-import type { TerrainData } from "./terrainData";
+import { boxBlur, type TerrainData } from "./terrainData";
 import { wind } from "./wind";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -86,9 +87,18 @@ export function createGrass(
     const inside: N = p.x.greaterThan(0).and(p.y.greaterThan(0)).and(p.x.lessThan(extent.x)).and(p.y.lessThan(extent.y));
     const present: N = inside.and(h(2).lessThan(grassDensity.mul(mix(0.2, 1, patchy))));
     const burnt: N = ground.burnt(p);
+    // Hyparrhenia rufa patches (config.ts): big soft patches, more of them near the forest (density map: B).
+    const big: N = texture(noise, p.div(TALL_GRASS_PATCH_M)).level(float(0)).r.mul(0.7)
+      .add(texture(noise, p.div(TALL_GRASS_PATCH_M * 0.37)).level(float(0)).r.mul(0.3));
+    const near: N = densityWet.b;
+    const tallCut: N = float(1 - TALL_GRASS_SHARE).sub(near.mul(TALL_GRASS_NEAR_BOOST));
+    const tall: N = smoothstep(tallCut, tallCut.add(0.08), big).mul(float(1).sub(smoothstep(0.2, 0.5, burnt)));
     let fade: N = float(1).sub(smoothstep(o.outer - fadeBand, o.outer, dist));
     if (o.inner > 0) fade = fade.mul(smoothstep(o.inner - 3, o.inner, dist));
-    const height: N = mix(GRASS_HEIGHT_MIN_M, GRASS_HEIGHT_MAX_M, h(3)).mul(mix(0.6, 1.3, patchy))
+    // Sporobolus: the ordinary tussock, a little shorter (grazed). Hyparrhenia: tall, in its patches.
+    const shortH: N = mix(GRASS_HEIGHT_MIN_M, GRASS_HEIGHT_MAX_M, h(3)).mul(mix(0.6, 1.3, patchy)).mul(SPOROBOLUS_HEIGHT_SCALE);
+    const tallH: N = mix(TALL_GRASS_HEIGHT_M[0], TALL_GRASS_HEIGHT_M[1], h(3));
+    const height: N = mix(shortH, tallH, tall)
       .mul(mix(1, 0.25, burnt)).mul(fade).mul(select(present, 1, 0));
 
     // --- per vertex ---
@@ -96,7 +106,8 @@ export function createGrass(
     const t: N = attribute("bladeT", "float");
     const yaw: N = h(4).mul(Math.PI * 2);
     const cy: N = cos(yaw), sy: N = sin(yaw);
-    const spread: N = height.mul(0.9).add(0.4).mul(mix(0.8, 1.2, h(5))).mul(mix(0.85, 1.3, patchy)).mul(o.spreadScale ?? 1);
+    // Tall Hyparrhenia stems rise more upright than they spread (photos: clump-hawaii-US, tussocks-gladstone-AU).
+    const spread: N = height.mul(mix(0.9, 0.45, tall)).add(0.4).mul(mix(0.8, 1.2, h(5))).mul(mix(0.85, 1.3, patchy)).mul(o.spreadScale ?? 1);
     const lx: N = local.x.mul(spread), lz: N = local.z.mul(spread);
     const phase: N = p.dot(wind.direction).mul(0.35).add(h(6).mul(6.28));
     const gust: N = sin(wind.time.mul(1.7).add(phase)).mul(0.35).add(sin(wind.time.mul(4.1).add(phase.mul(1.7))).mul(0.12)).add(0.25);
@@ -121,8 +132,14 @@ export function createGrass(
     const tipShade: N = mix(0.62, 1.35, pow(t, 0.8));
     // Gold blades with the ground's green patches; greener at the base, pale gold seed heads on most tips.
     const lum: N = luminance(sat);
-    const base: N = mix(grassChroma(p), vec3(...GRASS_GREEN_CHROMA), float(1).sub(smoothstep(0.0, 0.45, t)).mul(0.5));
-    const blade: N = mix(base, vec3(...GRASS_SEED_CHROMA).mul(1.2), smoothstep(0.72, 0.95, t).mul(select(h(9).lessThan(0.65), 0.8, 0)));
+    const base0: N = mix(grassChroma(p), vec3(...GRASS_GREEN_CHROMA), float(1).sub(smoothstep(0.0, 0.45, t)).mul(0.5));
+    // Hyparrhenia stands read red-brown overall in the dry season (tall-stand-hawaii-US, dry-stand-sainte-anne-RE).
+    const base: N = mix(base0, vec3(...TALL_GRASS_HEAD_CHROMA), tall.mul(0.3));
+    // Heads: Sporobolus pale narrow spikes on most tussocks; Hyparrhenia rusty red on nearly all, lower down the stem.
+    const headCol: N = mix(vec3(...GRASS_SEED_CHROMA).mul(1.2), vec3(...TALL_GRASS_HEAD_CHROMA), tall);
+    const headFrom: N = mix(0.72, 0.5, tall);
+    const headAmt: N = select(h(9).lessThan(mix(0.65, 0.9, tall)), 0.8, 0);
+    const blade: N = mix(base, headCol, smoothstep(headFrom, headFrom.add(0.23), t).mul(headAmt));
     // Some red-brown kept, as on the ground beyond (GRASS_SIDE_MAX), so the tussocks match it.
     const colour: N = mix(sat, blade.mul(lum), GRASS_SIDE_MAX).mul(tint).mul(mix(vec3(1, 1, 1), regrowth, burnt.mul(0.6))).mul(tipShade).mul(GRASS_BRIGHTNESS);
 
@@ -240,9 +257,14 @@ function buildDensity(data: TerrainData): THREE.DataTexture {
   // No grass on wet stream banks (data.wet, from streams.ts).
   // G holds the wet value itself: a stream is narrower than one 10 m cell, so the shader also drops tussocks
   // where the filtered wet value is high (the water and about 2 m of bare bank either side).
+  // B: nearness to forest over about 150 m (as forest.ts uses for single trees on grass), for the tall grass.
+  const forest = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) forest[i] = data.classes[i] === 10 ? 1 : 0;
+  const near = boxBlur(boxBlur(forest, W, H, 8), W, H, 8);
   for (let i = 0; i < W * H; i++) {
     px[i * 4] = Math.round((CLASS_DENSITY[data.classes[i]] ?? 0) * (1 - smoothWet(data.wet[i])) * 255);
     px[i * 4 + 1] = Math.round(data.wet[i] * 255);
+    px[i * 4 + 2] = Math.round(Math.min(1, near[i] * 3) * 255);
   }
   const tex = new THREE.DataTexture(px, W, H, THREE.RGBAFormat, THREE.UnsignedByteType);
   tex.colorSpace = THREE.NoColorSpace;
