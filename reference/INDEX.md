@@ -32,6 +32,7 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 ## reference/photos/05-streams-gullies
 
 - `reference/photos/05-streams-gullies/commons-donga-river-taraba-state-BYSA.jpg` (1200x675): The Donga River in its valley below Gembu, from above, June 2019 (wet season) | Muddy orange-brown water in the rains; farms and forest on the valley sides; much bigger than our streams | CC BY-SA 4.0, Big Daddy Osh, https://commons.wikimedia.org/wiki/File:Donga_River,_Taraba_state.jpg
+- `reference/photos/05-streams-gullies/commons-leme-waterfall-BYSA.jpg` (900x1200): Leme waterfall, Leme Tela, Mambilla Plateau (about 37 km SSE of Ngel Nyaki), 22 May 2019 (start of the wet season), morning | KEY PHOTO for the waterfall: a white veil of water over a dark rock step about 8-10 m high, wider at the foot, mist at the base, a muddy red-brown pool, brown boulders, thick green growth on the gorge sides | CC BY-SA 4.0, Dotun55, https://commons.wikimedia.org/wiki/File:Leme_Waterfall.jpg
 
 ## reference/photos/06-escarpment-views
 
@@ -189,6 +190,33 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/entandrophragma-angolense/trunk-up-tonkpi-CI.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/entandrophragma-angolense/whole-tree-taraba-NG-NC.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 
+## reference/species/harungana-madagascariensis
+
+- `reference/species/harungana-madagascariensis/flowers-central-GH-CC0.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/harungana-madagascariensis/leaves-ihorombe-MG-CCBY.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/harungana-madagascariensis/shrubs-central-GH-CC0.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/harungana-madagascariensis/shrubs-ihorombe-MG-CCBY.jpg` (1024x835): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/harungana-madagascariensis/small-tree-grass-mufulira-ZM-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/harungana-madagascariensis/small-tree-mufulira-ZM-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/hyparrhenia-rufa
+
+- `reference/species/hyparrhenia-rufa/clump-hawaii-US-CCBY.jpg` (769x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/hyparrhenia-rufa/dry-stand-sainte-anne-RE-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/hyparrhenia-rufa/flower-heads-betafo-MG-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/hyparrhenia-rufa/tall-stand-hawaii-US-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/hyparrhenia-rufa/tall-stems-sky-ihorombe-MG-CC0.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/hyparrhenia-rufa/tussocks-gladstone-AU-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/maesa-lanceolata
+
+- `reference/species/maesa-lanceolata/leaves-flowers-ehlanzeni-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/maesa-lanceolata/shrub-cele-ZA-CCBYSA.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/maesa-lanceolata/shrub-everton-ZA-CCBYSA.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/maesa-lanceolata/shrub-queen-elizabeth-ZA-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/maesa-lanceolata/shrub-rocky-slope-makhelwane-SZ-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/maesa-lanceolata/small-tree-chambe-MW-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/marattia-fraxinea
 
 - `reference/species/marattia-fraxinea/fronds-everton-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
@@ -197,6 +225,15 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/marattia-fraxinea/plant-dark-forest-sava-MG-CC0.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/marattia-fraxinea/plant-forest-everton-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/marattia-fraxinea/stipes-base-cumberland-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/nuxia-congesta
+
+- `reference/species/nuxia-congesta/crown-ezemvelo-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/nuxia-congesta/flowers-faerie-glen-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/nuxia-congesta/shrub-ezemvelo-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/nuxia-congesta/shrub-rock-mountain-sanctuary-ZA-CCBYSA.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/nuxia-congesta/tree-makhelwane-SZ-CCBYSA.jpg` (684x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/nuxia-congesta/trunk-ehlanzeni-ZA-CC0.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 
 ## reference/species/piper-capense
 
@@ -225,9 +262,37 @@ Auto-made by scripts/index_references.py. Each folder also has contact_sheet.jpg
 - `reference/species/pouteria-altissima/herbarium-guinea-WAG1829396.jpg` (1229x1920): pressed shoot of a young tree, Simandou, Guinea, 822 m, Feb 2012 (Naturalis) | leaf shape and spacing along the twig; leaves green when dried; pointed tips
 - `reference/species/pouteria-altissima/herbarium-ngel-nyaki-LUH9591.jpg` (2000x1377): pressed shoot collected IN Ngel Nyaki Forest Reserve, 13 July 2020 (G. Nodza, Lagos University Herbarium) | the most local reference we have. Label: "grow up about 45 meters tall, up to 200cm in diameter". Large simple elliptic leaves (roughly 20-30 cm), clustered near the shoot tip on long stalks, many straight parallel side veins, dark when dried
 
+## reference/species/protea-madiensis
+
+- `reference/species/protea-madiensis/flower-kakamega-KE-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/protea-madiensis/flower-laminga-NG-CCBY.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/protea-madiensis/flower-leaves-ngara-TZ-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/protea-madiensis/leaves-mbala-ZM-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/protea-madiensis/shrub-laminga-NG-CCBY.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/protea-madiensis/small-tree-grassland-kakamega-KE-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+
 ## reference/species/psychotria-peduncularis
 
 - `reference/species/psychotria-peduncularis/flower-bracts-martinique-MQ-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/psychotria-peduncularis/illustration-paradisus-londinensis-PD.jpg` (960x1357): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/psychotria-peduncularis/leaf-martinique-MQ-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
 - `reference/species/psychotria-peduncularis/shrub-leaves-uvinza-TZ-CCBY.jpg` (683x1024): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/pteridium-aquilinum
+
+- `reference/species/pteridium-aquilinum/dry-bracken-mechroha-DZ-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/pteridium-aquilinum/forest-edge-rock-pigeon-ZA-CCBYSA.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/pteridium-aquilinum/fronds-grootbos-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/pteridium-aquilinum/fronds-watsonia-ZA-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/pteridium-aquilinum/patch-grahamstown-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/pteridium-aquilinum/slope-grahamstown-ZA-CCBY.jpg` (1024x768): (no caption yet, add one in captions.md or notes.md)
+
+## reference/species/sporobolus-pyramidalis
+
+- `reference/species/sporobolus-pyramidalis/grassland-forest-edge-mpila-ZA-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/sporobolus-pyramidalis/grassland-hills-mpila-ZA-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/sporobolus-pyramidalis/grassland-shrubs-nyalazi-ZA-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/sporobolus-pyramidalis/grassland-trees-mpila-ZA-CCBYSA.jpg` (1024x684): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/sporobolus-pyramidalis/seed-head-hazelmere-ZA-CC0.jpg` (1024x683): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/sporobolus-pyramidalis/tufts-rufiji-TZ-CCBYSA.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)
+- `reference/species/sporobolus-pyramidalis/tussocks-kzn-ZA-CCBY.jpg` (768x1024): (no caption yet, add one in captions.md or notes.md)

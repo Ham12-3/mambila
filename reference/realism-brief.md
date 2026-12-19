@@ -53,6 +53,23 @@ peduncularis* are among the commonest seedlings in the ForestGEO plot (seedling 
 
 Also allowed without a species: saplings of the seven trees above, fallen logs and dead branches.
 
+## Grassland plants (approved 2026-12-18)
+
+The grassland round Ngel Nyaki is dominated by *Sporobolus pyramidalis* and *Hyparrhenia rufa*; heavy grazing has
+pushed it towards *Sporobolus* with bare ground between tufts, and bracken spreads into it from the forest (Darwin
+Initiative management plan; Canterbury thesis; restoration study). The shrubs are recorded at Ngel Nyaki in the NMFP
+flora checklist (Maesa, Nuxia: forest margin).
+
+| Plant | What it is | Where it goes |
+|---|---|---|
+| *Sporobolus pyramidalis* | Tufted grass, short where grazed, narrow spike-like heads | Most open grassland: the main grass |
+| *Hyparrhenia rufa* | Tall grass, 1-2.5 m, red-brown in the dry season | Less-grazed patches, slopes near the forest |
+| *Pteridium aquilinum* | Bracken, dense patches 0.5-1.5 m | Grassland next to the forest edge |
+| *Protea madiensis* | Fire-tolerant shrub or small tree, leathery leaves | Scattered on open grassland |
+| *Maesa lanceolata* | Shrub or small tree | Forest margin |
+| *Nuxia congesta* | Shrub or small tree, pale flower heads | Forest margin |
+| *Harungana madagascariensis* | Fast-growing shrub or small tree, orange sap | Gaps and forest edges |
+
 ## Animals (for later)
 
 - Nigeria-Cameroon chimpanzee (*Pan troglodytes*) has been recorded in the reserve.
@@ -85,6 +102,7 @@ Also allowed without a species: saplings of the seven trees above, fallen logs a
 - Akinsoji (2013), Vegetation Analysis of Ngel Nyaki Forest Reserve: https://core.ac.uk/download/234654279.pdf
 - Afromontane forest diversity and grassland-forest transition (Diversity, MDPI): https://www.mdpi.com/1424-2818/12/1/30
 - Chapman and Chapman, The Forests of Adamawa and Taraba States (book PDF, has profile drawings of Ngel Nyaki): https://www.canterbury.ac.nz/content/dam/uoc-main-site/documents/faculties/science/biological-sciences/afromontane/The%20Forests%20of%20Adamawa%20and%20Taraba%20States%20Nigeria%20-%20Chapman%20and%20Chapman%20-WEB.pdf
+- Ngel Nyaki management plan (grassland: Sporobolus pyramidalis, Hyparrhenia rufa): https://www.darwininitiative.org.uk/documents/DAR14049/5426/14-049%20FR%20Ann%206.%20DRAFT%20Sample%20Managment%20Plan%20%20Ngel-Nyaki%20Plan.pdf
 - Nigerian Montane Forest Project flora checklist (undergrowth list): https://www.canterbury.ac.nz/research/about-uc-research/research-groups-and-centres/afromontane/biodiversity/flora-checklist
 - Seedling study, Ngel Nyaki plot (Dracaena, Psychotria peduncularis): https://repository.si.edu/server/api/core/bitstreams/b755a0cf-0f27-427d-a337-1d9888eba2a7/content
 - Nigerian Montane Forest Project species checklists: https://www.canterbury.ac.nz/research/about-uc-research/research-groups-and-centres/afromontane/biodiversity

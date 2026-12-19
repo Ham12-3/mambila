@@ -213,6 +213,55 @@ from Kapchorwa, the Ibadan (FHI) sheets (no licence given), the Kew sheets (bloc
 |---|---|---|---|
 | photos/05-streams-gullies/commons-leme-waterfall-BYSA.jpg | Wikimedia Commons, File:Leme Waterfall.jpg (https://commons.wikimedia.org/wiki/File:Leme_Waterfall.jpg), Leme Tela, Mambilla Plateau, 6.7602 N 11.1907 E, 22 May 2019 | CC BY-SA 4.0 | Dotun55 |
 
+
+### Grassland plants (approved 2026-12-18)
+
+| File | Source | Licence | Author |
+|---|---|---|---|
+| species/sporobolus-pyramidalis/tussocks-kzn-ZA-CCBY.jpg | iNaturalist observation 112493564 (https://www.inaturalist.org/observations/112493564) | CC BY 4.0 | daverichardson |
+| species/sporobolus-pyramidalis/seed-head-hazelmere-ZA-CC0.jpg | iNaturalist observation 274075341 (https://www.inaturalist.org/observations/274075341) | CC0 | erwinsieben |
+| species/sporobolus-pyramidalis/grassland-forest-edge-mpila-ZA-CCBYSA.jpg | iNaturalist observation 361514735 (https://www.inaturalist.org/observations/361514735) | CC BY-SA 4.0 | tonyrebelo |
+| species/sporobolus-pyramidalis/grassland-hills-mpila-ZA-CCBYSA.jpg | iNaturalist observation 361518019 (https://www.inaturalist.org/observations/361518019) | CC BY-SA 4.0 | tonyrebelo |
+| species/sporobolus-pyramidalis/tufts-rufiji-TZ-CCBYSA.jpg | iNaturalist observation 169973125 (https://www.inaturalist.org/observations/169973125) | CC BY-SA 4.0 | andreameucci |
+| species/sporobolus-pyramidalis/grassland-trees-mpila-ZA-CCBYSA.jpg | iNaturalist observation 361518030 (https://www.inaturalist.org/observations/361518030) | CC BY-SA 4.0 | tonyrebelo |
+| species/sporobolus-pyramidalis/grassland-shrubs-nyalazi-ZA-CCBYSA.jpg | iNaturalist observation 368117539 (https://www.inaturalist.org/observations/368117539) | CC BY-SA 4.0 | tonyrebelo |
+| species/hyparrhenia-rufa/flower-heads-betafo-MG-CCBY.jpg | iNaturalist observation 151726593 (https://www.inaturalist.org/observations/151726593) | CC BY 4.0 | samanthabazan |
+| species/hyparrhenia-rufa/tall-stems-sky-ihorombe-MG-CC0.jpg | iNaturalist observation 66481435 (https://www.inaturalist.org/observations/66481435) | CC0 | vorontsovams |
+| species/hyparrhenia-rufa/dry-stand-sainte-anne-RE-CCBY.jpg | iNaturalist observation 171737050 (https://www.inaturalist.org/observations/171737050) | CC BY 4.0 | augustinsoulard |
+| species/hyparrhenia-rufa/tussocks-gladstone-AU-CCBY.jpg | iNaturalist observation 51325692 (https://www.inaturalist.org/observations/51325692) | CC BY 4.0 | elawrey |
+| species/hyparrhenia-rufa/tall-stand-hawaii-US-CCBY.jpg | iNaturalist observation 196256275 (https://www.inaturalist.org/observations/196256275) | CC BY 4.0 | kevinfaccenda |
+| species/hyparrhenia-rufa/clump-hawaii-US-CCBY.jpg | iNaturalist observation 229164618 (https://www.inaturalist.org/observations/229164618) | CC BY 4.0 | kevinfaccenda |
+| species/pteridium-aquilinum/fronds-watsonia-ZA-CCBYSA.jpg | iNaturalist observation 179563304 (https://www.inaturalist.org/observations/179563304) | CC BY-SA 4.0 | tonyrebelo |
+| species/pteridium-aquilinum/patch-grahamstown-ZA-CCBY.jpg | iNaturalist observation 69303157 (https://www.inaturalist.org/observations/69303157) | CC BY 4.0 | shauns |
+| species/pteridium-aquilinum/slope-grahamstown-ZA-CCBY.jpg | iNaturalist observation 69303157 (https://www.inaturalist.org/observations/69303157) | CC BY 4.0 | shauns |
+| species/pteridium-aquilinum/forest-edge-rock-pigeon-ZA-CCBYSA.jpg | iNaturalist observation 103195327 (https://www.inaturalist.org/observations/103195327) | CC BY-SA 4.0 | tonyrebelo |
+| species/pteridium-aquilinum/fronds-grootbos-ZA-CCBY.jpg | iNaturalist observation 182597727 (https://www.inaturalist.org/observations/182597727) | CC BY 4.0 | yusra_joubert |
+| species/pteridium-aquilinum/dry-bracken-mechroha-DZ-CCBY.jpg | iNaturalist observation 98789354 (https://www.inaturalist.org/observations/98789354) | CC BY 4.0 | karimhaddad |
+| species/protea-madiensis/small-tree-grassland-kakamega-KE-CCBY.jpg | iNaturalist observation 4922308 (https://www.inaturalist.org/observations/4922308) | CC BY 4.0 | mothmaniac |
+| species/protea-madiensis/flower-laminga-NG-CCBY.jpg | iNaturalist observation 45169494 (https://www.inaturalist.org/observations/45169494) | CC BY 4.0 | fabio_olmos |
+| species/protea-madiensis/shrub-laminga-NG-CCBY.jpg | iNaturalist observation 45169494 (https://www.inaturalist.org/observations/45169494) | CC BY 4.0 | fabio_olmos |
+| species/protea-madiensis/flower-leaves-ngara-TZ-CCBY.jpg | iNaturalist observation 346554009 (https://www.inaturalist.org/observations/346554009) | CC BY 4.0 | lisahester |
+| species/protea-madiensis/leaves-mbala-ZM-CCBY.jpg | iNaturalist observation 35602222 (https://www.inaturalist.org/observations/35602222) | CC BY 4.0 | mikemusgrave |
+| species/protea-madiensis/flower-kakamega-KE-CCBY.jpg | iNaturalist observation 4922308 (https://www.inaturalist.org/observations/4922308) | CC BY 4.0 | mothmaniac |
+| species/maesa-lanceolata/shrub-everton-ZA-CCBYSA.jpg | iNaturalist observation 76870363 (https://www.inaturalist.org/observations/76870363) | CC BY-SA 4.0 | horses27- |
+| species/maesa-lanceolata/leaves-flowers-ehlanzeni-ZA-CCBY.jpg | iNaturalist observation 194742965 (https://www.inaturalist.org/observations/194742965) | CC BY 4.0 | katuchka |
+| species/maesa-lanceolata/shrub-rocky-slope-makhelwane-SZ-CCBYSA.jpg | iNaturalist observation 189768722 (https://www.inaturalist.org/observations/189768722) | CC BY-SA 4.0 | tonyrebelo |
+| species/maesa-lanceolata/shrub-cele-ZA-CCBYSA.jpg | iNaturalist observation 327354578 (https://www.inaturalist.org/observations/327354578) | CC BY-SA 4.0 | andrew_hankey |
+| species/maesa-lanceolata/small-tree-chambe-MW-CCBYSA.jpg | iNaturalist observation 242817264 (https://www.inaturalist.org/observations/242817264) | CC BY-SA 4.0 | tonyrebelo |
+| species/maesa-lanceolata/shrub-queen-elizabeth-ZA-CCBYSA.jpg | iNaturalist observation 301019291 (https://www.inaturalist.org/observations/301019291) | CC BY-SA 4.0 | tonyrebelo |
+| species/nuxia-congesta/tree-makhelwane-SZ-CCBYSA.jpg | iNaturalist observation 189768834 (https://www.inaturalist.org/observations/189768834) | CC BY-SA 4.0 | tonyrebelo |
+| species/nuxia-congesta/flowers-faerie-glen-ZA-CCBY.jpg | iNaturalist observation 50394449 (https://www.inaturalist.org/observations/50394449) | CC BY 4.0 | mattf1996 |
+| species/nuxia-congesta/shrub-rock-mountain-sanctuary-ZA-CCBYSA.jpg | iNaturalist observation 37302077 (https://www.inaturalist.org/observations/37302077) | CC BY-SA 4.0 | tonyrebelo |
+| species/nuxia-congesta/crown-ezemvelo-ZA-CCBY.jpg | iNaturalist observation 48792670 (https://www.inaturalist.org/observations/48792670) | CC BY 4.0 | mattf1996 |
+| species/nuxia-congesta/shrub-ezemvelo-ZA-CCBY.jpg | iNaturalist observation 48792670 (https://www.inaturalist.org/observations/48792670) | CC BY 4.0 | mattf1996 |
+| species/nuxia-congesta/trunk-ehlanzeni-ZA-CC0.jpg | iNaturalist observation 63565399 (https://www.inaturalist.org/observations/63565399) | CC0 | jimmy_whatmore |
+| species/harungana-madagascariensis/shrubs-central-GH-CC0.jpg | iNaturalist observation 104399930 (https://www.inaturalist.org/observations/104399930) | CC0 | jeanpaulboerekamps |
+| species/harungana-madagascariensis/flowers-central-GH-CC0.jpg | iNaturalist observation 104399930 (https://www.inaturalist.org/observations/104399930) | CC0 | jeanpaulboerekamps |
+| species/harungana-madagascariensis/shrubs-ihorombe-MG-CCBY.jpg | iNaturalist observation 142728523 (https://www.inaturalist.org/observations/142728523) | CC BY 4.0 | avocat |
+| species/harungana-madagascariensis/leaves-ihorombe-MG-CCBY.jpg | iNaturalist observation 142728523 (https://www.inaturalist.org/observations/142728523) | CC BY 4.0 | avocat |
+| species/harungana-madagascariensis/small-tree-mufulira-ZM-CCBY.jpg | iNaturalist observation 71077853 (https://www.inaturalist.org/observations/71077853) | CC BY 4.0 | m_d |
+| species/harungana-madagascariensis/small-tree-grass-mufulira-ZM-CCBY.jpg | iNaturalist observation 71077853 (https://www.inaturalist.org/observations/71077853) | CC BY 4.0 | m_d |
+
 ## Place photos fetched by Claude (looking only, never shipped)
 
 Wikimedia Commons, category Mambilla Plateau, fetched 2026-12-17 with the user's approval. Resized to at most 2400 px.
