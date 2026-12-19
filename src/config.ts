@@ -187,6 +187,19 @@ export const GULLY_TINT: [number, number, number] = [0.72, 0.86, 0.62];
 /** Boulders on the rock (rocks.ts): up to BOULDERS_PER_CELL per 10 m cell of full rock, drawn within BOULDER_M. */
 export const BOULDERS_PER_CELL = 7;
 export const BOULDER_M = 600;
+/** Footpaths (realism plan D2, paths.ts): width of a minor path and of a trunk several routes share; linear colour of
+ *  the worn red earth (photos: orange-red laterite); drawn within PATH_VISIBLE_M. GUESSES. */
+export const PATH_WIDTH_M: [number, number] = [0.9, 1.8];
+export const PATH_COLOUR: [number, number, number] = [0.32, 0.13, 0.055];
+export const PATH_VISIBLE_M = 4000;
+/** Half-width a path keeps at least, per metre of distance (about 0.75 px at 1440p, 60 degrees): it fades instead. */
+export const PATH_MIN_PX_M = 0.0006;
+/** Cattle tracks (terrainMesh.ts): vertical spacing of the contour steps on steep grass, the width of each worn step,
+ *  how dark and red they are (multiplier), and how strongly they show. GUESSES from the 2012 Ngel Nyaki photo. */
+export const TRACK_SPACING_M = 0.8;
+export const TRACK_WIDTH_M = 0.35;
+export const TRACK_TINT: [number, number, number] = [0.8, 0.64, 0.54];
+export const TRACK_STRENGTH = 0.8;
 /** Land-cover edges are 10 m pixels; noise moves them by up to this much so they are not straight. */
 export const LANDCOVER_EDGE_WARP_M = 6;
 /**

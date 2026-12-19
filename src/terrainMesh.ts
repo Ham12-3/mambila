@@ -11,11 +11,11 @@
 //   by land cover and tinted to the satellite colour (groundMaterials.ts).
 import * as THREE from "three/webgpu";
 import {
-  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, clamp, dFdx, dFdy, float, luminance, max, min, mix,
+  attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, cameraWorldMatrix, clamp, dFdx, dFdy, float, fract, luminance, max, min, mix, sqrt,
   Fn, If, mx_noise_float, normalize, smoothstep, texture, varying, vec2, vec3, vec4,
 } from "three/tsl";
 import {
-  BURN_REGROWTH_LIFT, BURN_REGROWTH_MIX, GULLY_TINT, ROCK_COLOUR, SCAR_COLOUR, GRASS_GREEN_CHROMA, MID_DETAIL_STRENGTH, GRASS_SIDE_FROM, GRASS_SIDE_MAX, GRASS_SIDE_TO, LOD_SPLIT_FACTOR, NODE_GRID,
+  BURN_REGROWTH_LIFT, BURN_REGROWTH_MIX, GULLY_TINT, TRACK_SPACING_M, TRACK_STRENGTH, TRACK_TINT, TRACK_WIDTH_M, ROCK_COLOUR, SCAR_COLOUR, GRASS_GREEN_CHROMA, MID_DETAIL_STRENGTH, GRASS_SIDE_FROM, GRASS_SIDE_MAX, GRASS_SIDE_TO, LOD_SPLIT_FACTOR, NODE_GRID,
 } from "./config";
 import { grassChroma, type GroundMaterials } from "./groundMaterials";
 import type { HeightField } from "./heightField";
@@ -145,7 +145,29 @@ export function createTerrainMesh(
     });
     return c;
   })();
-  material.colorNode = sited;
+  // Cattle tracks (realism plan D2, terracettes): narrow level steps worn along the contours of steep grass slopes,
+  // as on the slopes below the forest in the 2012 Ngel Nyaki photo: lines of constant height, a little wavy, broken,
+  // on some slopes only, fading out where they would be finer than a pixel. Not in the map view.
+  const nUp: N = normalize(vNormal).y;
+  const tanSlope: N = sqrt(max(float(1).sub(nUp.mul(nUp)), 0)).div(max(nUp, 0.2));
+  const steepness: N = smoothstep(Math.cos((8 * Math.PI) / 180), Math.cos((15 * Math.PI) / 180), nUp)
+    .mul(float(1).sub(smoothstep(Math.cos((36 * Math.PI) / 180), Math.cos((44 * Math.PI) / 180), nUp)));
+  // Line width from the height's own screen derivative (taken outside any branch: WGSL needs uniform control flow);
+  // the noise that bends the lines is too slow to change it. The noise itself only where tracks can show.
+  const tfw: N = dFdx(vWorld.y).abs().add(dFdy(vWorld.y).abs()).div(TRACK_SPACING_M);
+  const tWeight: N = steepness.mul(float(1).sub(smoothstep(0.25, 0.5, tfw))).mul(vGrass).mul(notMap).mul(TRACK_STRENGTH);
+  material.colorNode = Fn(() => {
+    const c: N = sited.toVar();
+    If(tWeight.greaterThan(0.002), () => {
+      const tv: N = vWorld.y.div(TRACK_SPACING_M).add(mx_noise_float(xzPx.div(35)).mul(0.6));
+      const tline: N = float(1).sub(smoothstep(0, tfw.add(0.001), min(fract(tv), float(1).sub(fract(tv))).sub(tanSlope.mul(TRACK_WIDTH_M / TRACK_SPACING_M / 2))));
+      const tracks: N = tline.mul(tWeight)
+        .mul(smoothstep(-0.25, 0.1, mx_noise_float(xzPx.div(150).add(vec2(41.3, 7.7)))))
+        .mul(smoothstep(-0.3, 0.1, mx_noise_float(vec2(xzPx.x.add(xzPx.y).div(9), tv.mul(1.7)))));
+      c.assign(mix(c, c.mul(vec3(...TRACK_TINT)), tracks));
+    });
+    return c;
+  })();
 
   // --- geometry: one tile with a skirt ring ---
   const geometry = new THREE.InstancedBufferGeometry();
