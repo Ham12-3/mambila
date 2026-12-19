@@ -1,6 +1,7 @@
 // Free-fly and walk camera.
-//   Click to look around (pointer lock), Esc to release.
-//   WASD move · Q/E down/up (fly) · Shift faster · mouse wheel changes fly speed · F walk/fly
+//   Click to look around (pointer lock), Esc to release. While looking, hold the left mouse button to move forward
+//   and the right one to move back.
+//   WASD or the arrow keys move · Q/E down/up (fly) · Shift faster · mouse wheel changes fly speed · F walk/fly
 // Walk mode keeps the eye EYE_HEIGHT_M above the ground the app actually draws.
 import * as THREE from "three/webgpu";
 import { EYE_HEIGHT_M } from "./config";
@@ -16,6 +17,8 @@ export class FlyWalkControls {
   private yaw = 0;
   private pitch = 0;
   private keys = new Set<string>();
+  /** Mouse buttons held while looking: 1 forward (left), -1 back (right), 0 none. */
+  private mouseMove = 0;
   private onModeChange: (mode: "fly" | "walk") => void;
 
   constructor(
@@ -30,17 +33,27 @@ export class FlyWalkControls {
     this.pitch = e.x;
 
     dom.addEventListener("click", () => { if (document.pointerLockElement !== dom) dom.requestPointerLock(); });
+    // Mouse buttons move only once looking (the first click just starts looking).
+    dom.addEventListener("mousedown", (ev) => {
+      if (document.pointerLockElement !== dom) return;
+      if (ev.button === 0) this.mouseMove = 1;
+      else if (ev.button === 2) this.mouseMove = -1;
+    });
+    window.addEventListener("mouseup", () => { this.mouseMove = 0; });
+    dom.addEventListener("contextmenu", (ev) => ev.preventDefault());
+    document.addEventListener("pointerlockchange", () => { if (document.pointerLockElement !== dom) this.mouseMove = 0; });
     document.addEventListener("mousemove", (ev) => {
       if (document.pointerLockElement !== dom) return;
       this.yaw -= ev.movementX * 0.0022;
       this.pitch = THREE.MathUtils.clamp(this.pitch - ev.movementY * 0.0022, -Math.PI / 2 + 0.01, Math.PI / 2 - 0.01);
     });
     window.addEventListener("keydown", (ev) => {
+      if (ev.code.startsWith("Arrow")) ev.preventDefault(); // no page scrolling
       this.keys.add(ev.code);
       if (ev.code === "KeyF") this.toggleMode();
     });
     window.addEventListener("keyup", (ev) => this.keys.delete(ev.code));
-    window.addEventListener("blur", () => this.keys.clear());
+    window.addEventListener("blur", () => { this.keys.clear(); this.mouseMove = 0; });
     dom.addEventListener("wheel", (ev) => {
       ev.preventDefault();
       this.flySpeed = THREE.MathUtils.clamp(this.flySpeed * (ev.deltaY > 0 ? 0.85 : 1.18), 2, 3000);
@@ -55,8 +68,9 @@ export class FlyWalkControls {
   update(dt: number): void {
     const k = this.keys;
     const fast = k.has("ShiftLeft") || k.has("ShiftRight");
-    const forward = (k.has("KeyW") ? 1 : 0) - (k.has("KeyS") ? 1 : 0);
-    const right = (k.has("KeyD") ? 1 : 0) - (k.has("KeyA") ? 1 : 0);
+    const forward = Math.max(-1, Math.min(1,
+      (k.has("KeyW") || k.has("ArrowUp") ? 1 : 0) - (k.has("KeyS") || k.has("ArrowDown") ? 1 : 0) + this.mouseMove));
+    const right = (k.has("KeyD") || k.has("ArrowRight") ? 1 : 0) - (k.has("KeyA") || k.has("ArrowLeft") ? 1 : 0);
     const up = (k.has("KeyE") ? 1 : 0) - (k.has("KeyQ") ? 1 : 0);
     const cam = this.camera, info = this.terrain.info;
 

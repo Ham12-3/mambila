@@ -308,7 +308,7 @@ async function loadAllSpecies() {
 }
 
 const helpText = (mode: string) =>
-  `${mode === "walk" ? "WALK" : "FLY"} · click to look · WASD move · ${mode === "walk" ? "" : "Q/E down/up · wheel speed · "}Shift fast · F ${mode === "walk" ? "fly" : "walk"} · M sound · N map · C credits`;
+  `${mode === "walk" ? "WALK" : "FLY"} · click to look · hold mouse: left forward, right back · WASD / arrows move · ${mode === "walk" ? "" : "Q/E down/up · wheel speed · "}Shift fast · F ${mode === "walk" ? "fly" : "walk"} · M sound · N map · C credits`;
 
 /** The Credits button and the C key; the screen itself is loaded when first opened. */
 function addCreditsButton(): void {
