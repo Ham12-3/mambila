@@ -32,6 +32,7 @@ import { createMist, mistAmount } from "./mist";
 import { createRoadMeshes, gradeRoads, loadRoads } from "./roads";
 import { createVillages, placeVillages } from "./villages";
 import { createCattle, placeHerds } from "./cattle";
+import { createNearLife } from "./nearLife";
 import {
   ADAPT_MAX, AO_DEPTH_M, ROOTS_LODS_M, ROOTS_MAX_M, ROOTS_SHADOW_M, LIANA_LODS_M, LIANA_MAX_M, LIANA_SHADOW_M, LIANA_LEAF_OWN_COLOUR, CLIMBER_LEAF_OWN_COLOUR, BLOOM_STRENGTH, UNDERGROWTH, UNDERGROWTH_LODS_M, SHRUB_LODS_M, BRACKEN_LODS_M, GRASSLAND_LEAF_OWN_COLOUR, BRACKEN_MAX_M, BRACKEN_SHADOW_M, UNDERGROWTH_OWN_COLOUR, UNDERSTORY_M, GRADE_BLACK, GRADE_CONTRAST, GRADE_PIVOT, GRADE_SATURATION, CLOUD_COVER_DRY, CLOUD_COVER_WET, BLOOM_THRESHOLD, EXPOSURE, CARAPA_LEAF_OWN_COLOUR, CARAPA_LODS_M, CELTIS_LEAF_OWN_COLOUR, CELTIS_LODS_M, CROTON_LEAF_OWN_COLOUR, CROTON_LODS_M, EUCALYPTUS_LODS_M, DOMBEYA_LEAF_OWN_COLOUR, DOMBEYA_LODS_M, ENTANDROPHRAGMA_LEAF_OWN_COLOUR, ENTANDROPHRAGMA_LODS_M, POLYSCIAS_LEAF_OWN_COLOUR, POLYSCIAS_LODS_M, POUTERIA_LEAF_OWN_COLOUR, POUTERIA_LODS_M,
 } from "./config";
@@ -114,6 +115,9 @@ async function main(): Promise<void> {
   const cattle = params.view && findView(params.view).projection === "orthographic" ? null
     : await createCattle(terrain, placeHerds(terrain)).catch((e) => { console.warn("[cattle]", e); return null; });
   if (cattle) scene.add(cattle.group);
+  // Birds in the trees and butterflies near the camera (realism plan L2-L3); not in the map view.
+  const nearLife = params.view && findView(params.view).projection === "orthographic" ? null : createNearLife(terrain, params.time);
+  if (nearLife) scene.add(nearLife.group);
   // Morning mist in the valleys (realism plan O2); not in the map view.
   const mist = params.view && findView(params.view).projection === "orthographic" ? null
     : createMist(terrain, heights, mistAmount(params.time, params.season === "wet"));
@@ -257,6 +261,7 @@ async function main(): Promise<void> {
     // Clock stopped in ?view captures; on the dev server test scripts may set window.__CATTLE_T__ to see any moment.
     const cattleT = import.meta.env.DEV ? (window as unknown as { __CATTLE_T__?: number }).__CATTLE_T__ : undefined;
     cattle?.update(camera, cattleT ?? (controls ? timer.getElapsed() : 0));
+    nearLife?.update(camera, cattleT ?? (controls ? timer.getElapsed() : 0)); // the same test clock as the cattle
     // Under the canopy the horizon ring cannot be seen: not drawn (it cost about 70 000 triangles in forest-interior).
     if (!(camera instanceof THREE.OrthographicCamera)) {
       const c = camera.position, g = terrain.groundAt(c.x, c.z), canopy = terrain.rawAt(c.x, c.z) - g;

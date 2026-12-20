@@ -106,7 +106,7 @@ export function createSkyBirds(data: TerrainData): SkyBirds {
 }
 
 /** A small bird seen from below: body along +x, two swept wings, a tail. "wing" = 0 body .. 1 tip. */
-function birdGeometry(): THREE.BufferGeometry {
+export function birdGeometry(): THREE.BufferGeometry {
   const P: number[] = [], Wt: number[] = [];
   const tri = (a: number[], b: number[], c: number[]) => { P.push(...a, ...b, ...c); Wt.push(a[3], b[3], c[3]); };
   const head = [0.17, 0, 0, 0], tail = [-0.16, 0, 0, 0];
